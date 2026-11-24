@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
+import AppKit
 import Sparkle
 
 @MainActor
@@ -44,8 +45,28 @@ final class SparkleUpdateService: NSObject, UpdateServicing {
         }
     }
 
+    /// With an update window already open, Sparkle only refocuses it in place, which can be
+    /// on another display and leaves this Dock-less app inactive, so the click looks dead.
     func checkForUpdates() {
-        controller.updater.checkForUpdates()
+        WindowPresentation.present(open: {
+            controller.updater.checkForUpdates()
+            moveSparkleWindowsToScreenUnderPointer()
+        })
+    }
+
+    private func moveSparkleWindowsToScreenUnderPointer() {
+        let pointer = NSEvent.mouseLocation
+        guard let target = NSScreen.screens.first(where: { NSMouseInRect(pointer, $0.frame, false) }) else { return }
+        let sparkle = Bundle(for: SPUUpdater.self)
+        for window in NSApp.windows where window.isVisible && window.screen != target {
+            guard let owner = window.windowController, Bundle(for: type(of: owner)) == sparkle else { continue }
+            let area = target.visibleFrame
+            window.setFrameOrigin(NSPoint(
+                x: area.midX - window.frame.width / 2,
+                y: area.midY - window.frame.height / 2
+            ))
+            window.makeKeyAndOrderFront(nil)
+        }
     }
 }
 
