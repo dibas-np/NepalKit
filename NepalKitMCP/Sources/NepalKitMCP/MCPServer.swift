@@ -3,8 +3,8 @@
 import Foundation
 import NepalKitCore
 
-/// A Model Context Protocol server on stdio: newline-delimited JSON-RPC 2.0,
-/// answering AD↔BS conversions from NepalKitCore's table.
+/// A Model Context Protocol server that reads newline-delimited JSON-RPC 2.0
+/// on stdin and answers AD↔BS conversions from NepalKitCore's table.
 public struct MCPServer: Sendable {
     static let latestProtocolVersion = "2025-06-18"
     static let supportedProtocolVersions: Set = [latestProtocolVersion, "2025-03-26"]

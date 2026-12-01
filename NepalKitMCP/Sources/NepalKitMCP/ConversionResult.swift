@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
 
-/// One day in both calendars, as a tool returns it. Optional fields are left
-/// out of the JSON when nil.
+/// One day in both calendars, as a tool returns it. The JSON omits optional
+/// fields that are nil.
 public struct ConversionResult: Codable, Equatable, Sendable {
     public let bs: BikramSambatPart
     public let ad: GregorianPart

@@ -73,7 +73,7 @@ enum JSONRPC {
         let message: String
     }
 
-    /// A reply. `id` is written as null when the request's id was unreadable.
+    /// A reply. `encode(to:)` writes `id` as null when the request's id can't be read.
     struct Response: Encodable {
         let id: RequestID?
         let result: JSONValue?

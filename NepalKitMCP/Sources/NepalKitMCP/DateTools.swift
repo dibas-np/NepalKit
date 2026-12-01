@@ -52,7 +52,7 @@ public enum DateTools {
         return describe(bikramSambat, gregorian: gregorian, dataset: dataset)
     }
 
-    /// Today in Nepal Time.
+    /// Returns today's date in Nepal Time.
     public static func todayBS(now: Date = Date(), dataset: CalendarDataset = .bundled) throws(ToolError) -> ConversionResult {
         guard let gregorian = GregorianDate.today(now: now, timeZone: .nepal),
               let bikramSambat = BikramSambatDate(gregorian, in: dataset)

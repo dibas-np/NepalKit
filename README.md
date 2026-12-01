@@ -57,7 +57,7 @@ To add it to Claude Code, run:
 claude mcp add --scope user nepalkit -- /Applications/NepalKit.app/Contents/Helpers/nepalkit-mcp
 ```
 
-To add it to Claude Desktop, add this to `claude_desktop_config.json`:
+To add it to Claude Desktop, put this entry in `claude_desktop_config.json`, then restart Claude Desktop:
 
 ```json
 {
@@ -69,7 +69,7 @@ To add it to Claude Desktop, add this to `claude_desktop_config.json`:
 }
 ```
 
-If NepalKit is somewhere other than **Applications**, use that path instead.
+If NepalKit isn't in **Applications**, replace `/Applications/NepalKit.app` in the command or the config entry with the app's location.
 
 ## Apple Watch
 

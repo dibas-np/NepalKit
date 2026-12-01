@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Dibas Sigdel
-"""Check the exported app's entitlements, Sparkle keys, Sparkle version, Sparkle helpers and MCP helper."""
+"""Check the exported app's entitlements, Sparkle keys, Sparkle version, Sparkle helpers, and MCP helper."""
 
 import argparse
 import base64
