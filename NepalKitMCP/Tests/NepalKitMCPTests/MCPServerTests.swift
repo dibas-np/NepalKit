@@ -6,7 +6,7 @@ import NepalKitCore
 @testable import NepalKitMCP
 
 struct MCPServerTests {
-    private let server = MCPServer(dataset: .v2, executableURL: nil)
+    private let server = MCPServer(dataset: .v2)
 
     private func reply(_ line: String) throws -> [String: Any] {
         let text = try #require(server.handle(line))
@@ -31,7 +31,7 @@ struct MCPServerTests {
         let result = try initialize(version: "2025-06-18")
         let info = try #require(result["serverInfo"] as? [String: Any])
         #expect(info["name"] as? String == "nepalkit")
-        #expect(info["version"] as? String == "dev")
+        #expect(info["version"] as? String == MCPServer.version)
         #expect((result["instructions"] as? String)?.contains("do not search the web") == true)
     }
 

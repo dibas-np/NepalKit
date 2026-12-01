@@ -10,12 +10,14 @@ public struct MCPServer: Sendable {
     /// client gets the first.
     static let supportedProtocolVersions = ["2025-06-18", "2025-03-26"]
 
-    let version: String
+    /// The server's own version, not the app's: bump it when the tools or
+    /// their output change.
+    static let version = "1.0.0"
+
     let tools: [Tool]
     let instructions: String
 
-    public init(dataset: CalendarDataset = .bundled, executableURL: URL? = Bundle.main.executableURL) {
-        version = AppVersion.resolve(executableURL: executableURL)
+    public init(dataset: CalendarDataset = .bundled) {
         tools = Tool.all(dataset: dataset)
         instructions = "Use these tools for any conversion between Gregorian (AD/English) and Bikram Sambat "
             + "(BS/Nepali/Vikram Samvat) dates, and for today's Nepali date. They work offline from NepalKit's "
@@ -82,7 +84,7 @@ public struct MCPServer: Sendable {
         return .object([
             "protocolVersion": .string(negotiated),
             "capabilities": .object(["tools": .object(["listChanged": .bool(false)])]),
-            "serverInfo": .object(["name": .string("nepalkit"), "version": .string(version)]),
+            "serverInfo": .object(["name": .string("nepalkit"), "version": .string(Self.version)]),
             "instructions": .string(instructions),
         ])
     }
