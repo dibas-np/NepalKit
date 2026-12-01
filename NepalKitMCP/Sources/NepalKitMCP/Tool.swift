@@ -18,8 +18,19 @@ struct Tool: Sendable {
         ])
     }
 
+    /// "2083 BS only", "2083 and 2084 BS", or "no year yet".
+    static func describeYears(_ years: Set<Int>) -> String {
+        let sorted = years.sorted().map(String.init)
+        switch sorted.count {
+        case 0: return "no year yet"
+        case 1: return "\(sorted[0]) BS only"
+        default: return "\(sorted.dropLast().joined(separator: ", ")) and \(sorted[sorted.count - 1]) BS"
+        }
+    }
+
     static func all(dataset: CalendarDataset) -> [Tool] {
         let range = dataset.rangeDescription
+        let observanceYears = describeYears(FestivalCalendar.panchanga.years.union(PublicHolidayCalendar.gazette.years))
         let dateSchema = JSONValue.object([
             "type": .string("object"),
             "properties": .object([
@@ -32,7 +43,7 @@ struct Tool: Sendable {
                 name: "ad_to_bs",
                 description: "Convert a Gregorian (AD/English) date to Bikram Sambat (BS/Nepali). "
                     + "Input YYYY-MM-DD in AD. Returns the BS date, Nepali and transliterated month names, weekday, "
-                    + "and festivals/public holidays where known (2083 only). Offline; supported range \(range).",
+                    + "and festivals/public holidays for \(observanceYears). Offline; supported range \(range).",
                 inputSchema: dateSchema
             ) { arguments throws(ToolError) in
                 try DateTools.adToBS(arguments?["date"]?.string, dataset: dataset)

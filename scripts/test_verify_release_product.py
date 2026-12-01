@@ -119,7 +119,9 @@ class VerifyReleaseProductTests(unittest.TestCase):
                 return SimpleNamespace(stdout=xml, stderr=b"codesign failed", returncode=codesign_exit)
             if is_mcp:
                 entitlements = MCP_ENTITLEMENTS if mcp_entitlements is None else mcp_entitlements
-                return SimpleNamespace(stdout=plistlib.dumps(entitlements), stderr=b"", returncode=0)
+                # codesign prints no plist at all for a binary with no entitlements.
+                stdout = plistlib.dumps(entitlements) if entitlements else b"Executable=nepalkit-mcp\n"
+                return SimpleNamespace(stdout=stdout, stderr=b"", returncode=0)
             return SimpleNamespace(stdout=plistlib.dumps(helper_entitlements or {}), stderr=b"", returncode=0)
 
         out = io.StringIO()

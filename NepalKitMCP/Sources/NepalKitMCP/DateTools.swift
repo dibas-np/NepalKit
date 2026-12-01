@@ -14,8 +14,10 @@ public enum DateTools {
                 GregorianDate(year: argument.year, month: argument.month, day: argument.day),
                 in: dataset
             )
-        } catch {
+        } catch DayResolutionError.invalidCivilDay {
             throw ToolError(message: "\(argument.iso) is not a real Gregorian date.")
+        } catch {
+            throw ToolError(message: "Couldn't convert \(argument.iso) AD.")
         }
         switch resolved.bikramSambat {
         case .supported(let bikramSambat):
@@ -37,6 +39,9 @@ public enum DateTools {
             throw ToolError(message: "BS month must be 1 (Baisakh) through 12 (Chaitra); got \(month).")
         }
         let length = lengths[month - 1]
+        guard length >= 1 else {
+            throw ToolError(message: "Couldn't convert \(argument.iso) BS.")
+        }
         guard (1 ... length).contains(day) else {
             let name = BikramSambatDate.monthName(month, style: .transliterated)
             throw ToolError(message: "\(name) \(year) BS has \(length) days; day \(day) does not exist.")

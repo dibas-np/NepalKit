@@ -28,7 +28,8 @@ MCP_SMOKE_INPUT = (
 MCP_SMOKE_ANSWER = "2026-04-14"
 
 
-def signed_entitlements(app, run=subprocess.run):
+def signed_entitlements(app, run=subprocess.run, none_ok=False):
+    """The signed entitlements; with `none_ok`, {} when codesign prints none."""
     result = run(
         ["codesign", "-d", "--entitlements", "-", "--xml", str(app)],
         capture_output=True,
@@ -39,6 +40,8 @@ def signed_entitlements(app, run=subprocess.run):
     out = result.stdout
     start = out.find(b"<?xml")
     if start < 0:
+        if none_ok:
+            return {}
         raise ValueError("codesign printed no XML entitlements plist")
     return plistlib.loads(out[start:])
 
@@ -179,8 +182,11 @@ def check_mcp_helper(app, run):
         return [("FAIL", f"MCP helper {MCP_HELPER} is missing")]
     try:
         team, _ = signature_details(app, run)
+    except ValueError as exc:
+        return [("FAIL", f"could not read the app's signature: {exc}")]
+    try:
         helper_team, runtime = signature_details(helper, run)
-        entitlements = signed_entitlements(helper, run)
+        entitlements = signed_entitlements(helper, run, none_ok=True)
     except ValueError as exc:
         return [("FAIL", f"could not read the MCP helper's signature: {exc}")]
     results = []

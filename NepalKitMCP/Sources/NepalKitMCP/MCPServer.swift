@@ -33,15 +33,24 @@ public struct MCPServer: Sendable {
         }
     }
 
-    /// The reply line for `line`, or nil for a notification or input that is
-    /// not a JSON-RPC request.
+    /// The reply line for `line`, or nil for a notification or a blank line.
+    /// Input that is not JSON, or not a valid request, gets a JSON-RPC error.
     public func handle(_ line: String) -> String? {
-        guard let request = try? JSONDecoder().decode(JSONRPC.Request.self, from: Data(line.utf8)),
-              let id = request.id
-        else {
-            return nil
+        guard !line.allSatisfy(\.isWhitespace) else { return nil }
+        guard let message = try? JSONDecoder().decode(JSONValue.self, from: Data(line.utf8)) else {
+            return encode(JSONRPC.Response(id: nil, error: .parseError))
         }
-        let response = respond(to: request, id: id)
+        let request: JSONRPC.Request
+        do {
+            request = try JSONRPC.Request(message)
+        } catch {
+            return encode(JSONRPC.Response(id: error.id, error: .invalidRequest))
+        }
+        guard let id = request.id else { return nil }
+        return encode(respond(to: request, id: id))
+    }
+
+    private func encode(_ response: JSONRPC.Response) -> String? {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         guard let data = try? encoder.encode(response) else { return nil }
@@ -89,8 +98,14 @@ public struct MCPServer: Sendable {
     private func textContent(_ payload: some Encodable, isError: Bool) -> JSONValue {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-        let text = (try? encoder.encode(payload)).flatMap { String(bytes: $0, encoding: .utf8) } ?? "{}"
-        return .object([
+        guard let data = try? encoder.encode(payload), let text = String(bytes: data, encoding: .utf8) else {
+            return content(#"{"error" : "Couldn't encode the result."}"#, isError: true)
+        }
+        return content(text, isError: isError)
+    }
+
+    private func content(_ text: String, isError: Bool) -> JSONValue {
+        .object([
             "content": .array([.object(["type": .string("text"), "text": .string(text)])]),
             "isError": .bool(isError),
         ])

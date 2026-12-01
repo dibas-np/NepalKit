@@ -49,6 +49,10 @@ struct DateToolsTests {
         ("2090-01-01", "2090 BS is outside the supported range, 1975–2084 BS (1918-04-13 to 2028-04-12 AD)."),
         ("", "Missing 'date'. Pass it as YYYY-MM-DD."),
         ("Baisakh 1", "Couldn't read 'Baisakh 1'. Pass the date as YYYY-MM-DD, for example 2083-01-01."),
+        ("2083--01-01", "Couldn't read '2083--01-01'. Pass the date as YYYY-MM-DD, for example 2083-01-01."),
+        ("2083-01-01-", "Couldn't read '2083-01-01-'. Pass the date as YYYY-MM-DD, for example 2083-01-01."),
+        ("2083-01/01", "Couldn't read '2083-01/01'. Pass the date as YYYY-MM-DD, for example 2083-01-01."),
+        ("+2083-01-01", "Couldn't read '+2083-01-01'. Pass the date as YYYY-MM-DD, for example 2083-01-01."),
     ])
     func bsErrors(input: String, message: String) {
         #expect(throws: ToolError(message: message)) {
@@ -59,11 +63,37 @@ struct DateToolsTests {
     @Test(arguments: [
         ("2030-01-01", "2030-01-01 AD is outside the supported range, 1975–2084 BS (1918-04-13 to 2028-04-12 AD)."),
         ("2026-02-30", "2026-02-30 is not a real Gregorian date."),
+        ("-0500-03-01", "Couldn't read '-0500-03-01'. Pass the date as YYYY-MM-DD, for example 2083-01-01."),
     ])
     func adErrors(input: String, message: String) {
         #expect(throws: ToolError(message: message)) {
             try DateTools.adToBS(input, dataset: dataset)
         }
+    }
+
+    @Test func surroundingWhitespaceAndNewlinesAreIgnored() throws {
+        #expect(try DateTools.bsToAD(" 2083-01-01\n", dataset: dataset).ad.date == "2026-04-14")
+    }
+
+    @Test func aMonthTheTableDoesNotKnowIsAnErrorNotACrash() {
+        let partial = CalendarDataset(
+            version: "partial",
+            years: [2083: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 0]],
+            anchorBikramSambat: BikramSambatDate(year: 2083, month: 1, day: 1),
+            anchorGregorian: GregorianDate(year: 2026, month: 4, day: 14),
+            supportedRange: 2083 ... 2083
+        )
+        #expect(throws: ToolError(message: "Couldn't convert 2083-12-01 BS.")) {
+            try DateTools.bsToAD("2083-12-01", dataset: partial)
+        }
+    }
+
+    @Test func festivalYearsAreDescribedFromTheCalendars() {
+        #expect(Tool.describeYears([]) == "no year yet")
+        #expect(Tool.describeYears([2083]) == "2083 BS only")
+        #expect(Tool.describeYears([2084, 2083, 2085]) == "2083, 2084 and 2085 BS")
+        let description = Tool.all(dataset: dataset)[0].description
+        #expect(description.contains("festivals/public holidays for 2083 BS only"))
     }
 
     @Test func aMissingDateArgumentIsAToolError() {

@@ -79,11 +79,35 @@ struct MCPServerTests {
     @Test(arguments: [
         #"{"jsonrpc":"2.0","method":"notifications/initialized"}"#,
         #"{"jsonrpc":"2.0","method":"bogus"}"#,
-        "not json",
         "",
+        "   ",
     ])
-    func notificationsAndGarbageGetNoReply(line: String) {
+    func notificationsAndBlankLinesGetNoReply(line: String) {
         #expect(server.handle(line) == nil)
+    }
+
+    @Test func invalidJSONIsAParseErrorWithANullID() throws {
+        let message = try reply("not json")
+        #expect((message["error"] as? [String: Any])?["code"] as? Int == -32700)
+        #expect(message["id"] is NSNull)
+    }
+
+    @Test func aRequestWithoutAMethodIsInvalidAndKeepsItsID() throws {
+        let message = try reply(#"{"jsonrpc":"2.0","id":5,"params":{}}"#)
+        #expect((message["error"] as? [String: Any])?["code"] as? Int == -32600)
+        #expect(message["id"] as? Int == 5)
+    }
+
+    @Test(arguments: [
+        #"{"jsonrpc":"2.0","id":1.5,"method":"ping"}"#,
+        #"{"jsonrpc":"2.0","id":{},"method":"ping"}"#,
+        "[1, 2]",
+        "42",
+    ])
+    func anUnreadableRequestIsInvalidWithANullID(line: String) throws {
+        let message = try reply(line)
+        #expect((message["error"] as? [String: Any])?["code"] as? Int == -32600)
+        #expect(message["id"] is NSNull)
     }
 
     @Test func aStringIDRoundTripsAsAString() throws {
