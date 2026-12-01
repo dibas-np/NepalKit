@@ -103,6 +103,10 @@ jobs:
         working-directory: NepalKitWatchSupport
         run: swift test
 
+      - name: MCP helper suite
+        working-directory: NepalKitMCP
+        run: swift test
+
       - name: Build the application and the hosted test bundle
         run: |
           set -euo pipefail
