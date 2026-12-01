@@ -49,7 +49,7 @@ To ask Siri, say "What is today's Nepali date with NepalKit" or "What is tomorro
 
 ## Use with AI assistants
 
-NepalKit includes a [Model Context Protocol](https://modelcontextprotocol.io) server, so an assistant such as Claude converts dates with the same table as the menu bar instead of searching the web. It works offline and updates with the app. It offers three tools: `ad_to_bs`, `bs_to_ad`, and `today_bs`. They cover the same dates as the app (see [Supported dates](#supported-dates)).
+NepalKit includes a [Model Context Protocol](https://modelcontextprotocol.io) server. An assistant such as Claude uses it to convert dates with the same table as the menu bar, instead of searching the web. The server works offline and updates with the app. It offers three tools: `ad_to_bs`, `bs_to_ad`, and `today_bs`. They cover the dates listed under [Supported dates](#supported-dates).
 
 To add it to Claude Code, run:
 
