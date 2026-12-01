@@ -18,13 +18,13 @@ struct MCPServerTests {
         return try #require(message["result"] as? [String: Any])
     }
 
-    @Test(arguments: MCPServer.supportedProtocolVersions)
+    @Test(arguments: Array(MCPServer.supportedProtocolVersions))
     func initializeAcceptsASupportedVersion(version: String) throws {
         #expect(try initialize(version: version)["protocolVersion"] as? String == version)
     }
 
     @Test func initializeOffersItsNewestVersionForAnUnknownOne() throws {
-        #expect(try initialize(version: "1999-01-01")["protocolVersion"] as? String == MCPServer.supportedProtocolVersions[0])
+        #expect(try initialize(version: "1999-01-01")["protocolVersion"] as? String == MCPServer.latestProtocolVersion)
     }
 
     @Test func initializeNamesTheServerAndSteersAwayFromWebSearch() throws {

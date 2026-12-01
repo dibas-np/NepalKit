@@ -29,7 +29,6 @@ MCP_SMOKE_ANSWER = "2026-04-14"
 
 
 def signed_entitlements(app, run=subprocess.run, none_ok=False):
-    """The signed entitlements; with `none_ok`, {} when codesign prints none."""
     result = run(
         ["codesign", "-d", "--entitlements", "-", "--xml", str(app)],
         capture_output=True,
@@ -160,8 +159,7 @@ def check_sparkle_helpers(app, run):
     return results
 
 
-def mcp_answer(helper, run):
-    """The Gregorian date the helper gives for 1 Baisakh 2083."""
+def mcp_smoke_ad_date(helper, run):
     try:
         result = run([str(helper)], input=MCP_SMOKE_INPUT, capture_output=True, timeout=10)
     except subprocess.TimeoutExpired:
@@ -200,7 +198,7 @@ def check_mcp_helper(app, run):
         if entitlements.get(key) != value:
             results.append(("FAIL", f"MCP helper entitlement {key} is {entitlements.get(key)!r}, expected {value!r}"))
     try:
-        answer = mcp_answer(helper, run)
+        answer = mcp_smoke_ad_date(helper, run)
     except ValueError as exc:
         results.append(("FAIL", f"MCP helper did not convert 2083-01-01 BS: {exc}"))
     else:

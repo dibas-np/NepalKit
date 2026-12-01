@@ -3,8 +3,6 @@
 import NepalKitCore
 
 extension CalendarDataset {
-    /// The supported range for messages, for example
-    /// "1975–2084 BS (1918-04-13 to 2028-04-12 AD)".
     var rangeDescription: String {
         let years = "\(supportedRange.lowerBound)–\(supportedRange.upperBound) BS"
         guard let start = gregorianStart, let end = gregorianEnd else {

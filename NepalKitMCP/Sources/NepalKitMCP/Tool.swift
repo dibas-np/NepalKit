@@ -2,8 +2,6 @@
 // Copyright (C) 2026 Dibas Sigdel
 import NepalKitCore
 
-/// A tool the server offers, as `tools/list` describes it and `tools/call`
-/// runs it.
 struct Tool: Sendable {
     let name: String
     let description: String
@@ -18,7 +16,6 @@ struct Tool: Sendable {
         ])
     }
 
-    /// "2083 BS only", "2083 and 2084 BS", or "no year yet".
     static func describeYears(_ years: Set<Int>) -> String {
         let sorted = years.sorted().map(String.init)
         switch sorted.count {

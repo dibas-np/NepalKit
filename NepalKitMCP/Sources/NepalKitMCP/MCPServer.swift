@@ -6,12 +6,9 @@ import NepalKitCore
 /// A Model Context Protocol server on stdio: newline-delimited JSON-RPC 2.0,
 /// answering AD↔BS conversions from NepalKitCore's table.
 public struct MCPServer: Sendable {
-    /// Newest first. A client asking for one of these gets it; any other
-    /// client gets the first.
-    static let supportedProtocolVersions = ["2025-06-18", "2025-03-26"]
+    static let latestProtocolVersion = "2025-06-18"
+    static let supportedProtocolVersions: Set = [latestProtocolVersion, "2025-03-26"]
 
-    /// The server's own version, not the app's: bump it when the tools or
-    /// their output change.
     static let version = "1.0.0"
 
     let tools: [Tool]
@@ -42,14 +39,14 @@ public struct MCPServer: Sendable {
         guard let message = try? JSONDecoder().decode(JSONValue.self, from: Data(line.utf8)) else {
             return encode(JSONRPC.Response(id: nil, error: .parseError))
         }
-        let request: JSONRPC.Request
         do {
-            request = try JSONRPC.Request(message)
+            switch try JSONRPC.Message(message) {
+            case .request(let request): return encode(respond(to: request))
+            case .notification: return nil
+            }
         } catch {
             return encode(JSONRPC.Response(id: error.id, error: .invalidRequest))
         }
-        guard let id = request.id else { return nil }
-        return encode(respond(to: request, id: id))
     }
 
     private func encode(_ response: JSONRPC.Response) -> String? {
@@ -59,7 +56,8 @@ public struct MCPServer: Sendable {
         return String(bytes: data, encoding: .utf8)
     }
 
-    private func respond(to request: JSONRPC.Request, id: JSONRPC.RequestID) -> JSONRPC.Response {
+    private func respond(to request: JSONRPC.Request) -> JSONRPC.Response {
+        let id = request.id
         switch request.method {
         case "initialize":
             return JSONRPC.Response(id: id, result: initializeResult(requested: request.params?["protocolVersion"]?.string))
@@ -80,7 +78,7 @@ public struct MCPServer: Sendable {
 
     private func initializeResult(requested: String?) -> JSONValue {
         let negotiated = requested.flatMap { Self.supportedProtocolVersions.contains($0) ? $0 : nil }
-            ?? Self.supportedProtocolVersions[0]
+            ?? Self.latestProtocolVersion
         return .object([
             "protocolVersion": .string(negotiated),
             "capabilities": .object(["tools": .object(["listChanged": .bool(false)])]),

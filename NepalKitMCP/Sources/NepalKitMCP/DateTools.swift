@@ -3,7 +3,6 @@
 import Foundation
 import NepalKitCore
 
-/// The conversions behind the server's tools.
 public enum DateTools {
     /// Converts a Gregorian `YYYY-MM-DD` date to Bikram Sambat.
     public static func adToBS(_ date: String?, dataset: CalendarDataset = .bundled) throws(ToolError) -> ConversionResult {

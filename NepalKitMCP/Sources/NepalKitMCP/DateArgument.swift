@@ -2,8 +2,6 @@
 // Copyright (C) 2026 Dibas Sigdel
 import Foundation
 
-/// A tool's `date` argument, read as year, month and day without checking
-/// them against any calendar.
 struct DateArgument: Equatable {
     private static let separators: Set<Character> = ["-", "/", "."]
 
@@ -11,8 +9,6 @@ struct DateArgument: Equatable {
     let month: Int
     let day: Int
 
-    /// Accepts `YYYY-MM-DD`, also with `/` or `.` between the parts, as long
-    /// as the same separator is used twice. A leading sign is not a year.
     init(_ raw: String?) throws(ToolError) {
         let text = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !text.isEmpty else {

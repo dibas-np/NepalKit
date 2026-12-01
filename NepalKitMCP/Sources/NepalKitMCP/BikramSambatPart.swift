@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
 
-/// The Bikram Sambat half of a `ConversionResult`.
 public struct BikramSambatPart: Codable, Equatable, Sendable {
     public let date: String
     public let year: Int

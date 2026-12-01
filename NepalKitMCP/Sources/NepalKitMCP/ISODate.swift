@@ -2,7 +2,6 @@
 // Copyright (C) 2026 Dibas Sigdel
 import Foundation
 
-/// `YYYY-MM-DD` text, with Latin digits whatever the user's locale.
 enum ISODate {
     private static let locale = Locale(identifier: "en_US_POSIX")
 

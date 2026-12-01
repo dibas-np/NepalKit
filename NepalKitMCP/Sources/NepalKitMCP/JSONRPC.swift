@@ -1,14 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
 
-/// The JSON-RPC 2.0 messages the server reads and writes, one per line.
 enum JSONRPC {
-    /// A request id, which MCP allows to be an integer or a string.
     enum RequestID: Codable, Equatable, Sendable {
         case number(Int)
         case string(String)
 
-        /// Nil for anything but a string or a whole number.
         init?(_ value: JSONValue) {
             switch value {
             case .string(let text):
@@ -38,17 +35,19 @@ enum JSONRPC {
         }
     }
 
-    /// A message that is JSON but not a valid request. `id` is the id to
-    /// answer, or nil when it could not be read.
     struct InvalidRequest: Error {
         let id: RequestID?
     }
 
-    /// A request, or a notification when `id` is nil.
     struct Request {
-        let id: RequestID?
+        let id: RequestID
         let method: String
         let params: JSONValue?
+    }
+
+    enum Message {
+        case request(Request)
+        case notification
 
         init(_ message: JSONValue) throws(InvalidRequest) {
             guard case .object(let object) = message else {
@@ -58,9 +57,11 @@ enum JSONRPC {
             guard object["id"] == nil || id != nil, let method = object["method"]?.string else {
                 throw InvalidRequest(id: id)
             }
-            self.id = id
-            self.method = method
-            self.params = object["params"]
+            guard let id else {
+                self = .notification
+                return
+            }
+            self = .request(Request(id: id, method: method, params: object["params"]))
         }
     }
 

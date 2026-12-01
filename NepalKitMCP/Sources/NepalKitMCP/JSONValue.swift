@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
 
-/// Any JSON value, for the parts of a message whose shape varies.
 public enum JSONValue: Codable, Equatable, Sendable {
     case null
     case bool(Bool)
