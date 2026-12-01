@@ -21,6 +21,7 @@
 - Latin or Devanagari digits, and Nepali or transliterated month and weekday names.
 - Siri and Shortcuts actions for today's, tomorrow's, and yesterday's date, and for conversion.
 - A standalone Apple Watch app with complications.
+- An MCP server, so Claude and other AI assistants convert dates with NepalKit's table instead of searching the web.
 
 NepalKit works offline and has no account, analytics, or telemetry. It goes online only to check for updates.
 
@@ -45,6 +46,30 @@ Click the date in the menu bar to open NepalKit.
 The date follows Nepal Time by default. To follow your Mac's time zone instead, choose **Settings** > **General** > **Time zone** > **My time zone**.
 
 To ask Siri, say "What is today's Nepali date with NepalKit" or "What is tomorrow's Nepali date with NepalKit". **Settings** > **General** > **Siri & Shortcuts** lists a phrase for each action.
+
+## Use with AI assistants
+
+NepalKit includes a [Model Context Protocol](https://modelcontextprotocol.io) server, so an assistant such as Claude converts dates with the same table as the menu bar instead of searching the web. It works offline and updates with the app. It offers three tools: `ad_to_bs`, `bs_to_ad`, and `today_bs`. They cover the same dates as the app (see [Supported dates](#supported-dates)).
+
+To add it to Claude Code, run:
+
+```sh
+claude mcp add --scope user nepalkit -- /Applications/NepalKit.app/Contents/Helpers/nepalkit-mcp
+```
+
+To add it to Claude Desktop, add this to `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "nepalkit": {
+      "command": "/Applications/NepalKit.app/Contents/Helpers/nepalkit-mcp"
+    }
+  }
+}
+```
+
+If NepalKit is somewhere other than **Applications**, use that path instead.
 
 ## Apple Watch
 
