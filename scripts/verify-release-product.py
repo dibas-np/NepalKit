@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Dibas Sigdel
-"""Check the exported app's entitlements, Sparkle keys, Sparkle version and Sparkle helpers."""
+"""Check the exported app's entitlements, Sparkle keys, Sparkle version, Sparkle helpers and MCP helper."""
 
 import argparse
 import base64
 import binascii
+import json
 import plistlib
 import subprocess
 import sys
@@ -18,6 +19,13 @@ SPARKLE_FRAMEWORK_PLIST = "Contents/Frameworks/Sparkle.framework/Resources/Info.
 SPARKLE_VERSION_DIR = "Contents/Frameworks/Sparkle.framework/Versions/B"
 SPARKLE_HELPERS = ("Autoupdate", "Updater.app", "XPCServices/Downloader.xpc", "XPCServices/Installer.xpc")
 HELPER_ENTITLEMENTS = {"com.apple.application-identifier"}
+MCP_HELPER = "Contents/Helpers/nepalkit-mcp"
+MCP_HELPER_ENTITLEMENTS = {"com.apple.security.app-sandbox": True}
+MCP_SMOKE_INPUT = (
+    b'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}\n'
+    b'{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"bs_to_ad","arguments":{"date":"2083-01-01"}}}\n'
+)
+MCP_SMOKE_ANSWER = "2026-04-14"
 
 
 def signed_entitlements(app, run=subprocess.run):
@@ -149,6 +157,55 @@ def check_sparkle_helpers(app, run):
     return results
 
 
+def mcp_answer(helper, run):
+    """The Gregorian date the helper gives for 1 Baisakh 2083."""
+    try:
+        result = run([str(helper)], input=MCP_SMOKE_INPUT, capture_output=True, timeout=10)
+    except subprocess.TimeoutExpired:
+        raise ValueError("it did not answer within 10 seconds")
+    if result.returncode != 0:
+        raise ValueError(f"it exited {result.returncode}")
+    lines = (result.stdout or b"").decode("utf-8", "replace").splitlines()
+    try:
+        text = json.loads(lines[1])["result"]["content"][0]["text"]
+        return json.loads(text)["ad"]["date"]
+    except (IndexError, KeyError, TypeError, ValueError):
+        raise ValueError("its tools/call reply is not a conversion result")
+
+
+def check_mcp_helper(app, run):
+    helper = app / MCP_HELPER
+    if not helper.exists():
+        return [("FAIL", f"MCP helper {MCP_HELPER} is missing")]
+    try:
+        team, _ = signature_details(app, run)
+        helper_team, runtime = signature_details(helper, run)
+        entitlements = signed_entitlements(helper, run)
+    except ValueError as exc:
+        return [("FAIL", f"could not read the MCP helper's signature: {exc}")]
+    results = []
+    if helper_team != team:
+        results.append(("FAIL", f"MCP helper is signed by team {helper_team}, the app by {team}"))
+    if not runtime:
+        results.append(("FAIL", "MCP helper lacks the hardened runtime"))
+    for key in sorted(set(entitlements) - set(MCP_HELPER_ENTITLEMENTS) - HELPER_ENTITLEMENTS):
+        results.append(("FAIL", f"MCP helper has entitlement {key}"))
+    for key, value in MCP_HELPER_ENTITLEMENTS.items():
+        if entitlements.get(key) != value:
+            results.append(("FAIL", f"MCP helper entitlement {key} is {entitlements.get(key)!r}, expected {value!r}"))
+    try:
+        answer = mcp_answer(helper, run)
+    except ValueError as exc:
+        results.append(("FAIL", f"MCP helper did not convert 2083-01-01 BS: {exc}"))
+    else:
+        if answer != MCP_SMOKE_ANSWER:
+            results.append(("FAIL", f"MCP helper converts 2083-01-01 BS to {answer}, expected {MCP_SMOKE_ANSWER}"))
+    if not results:
+        results.append(("ok", f"MCP helper: team {team}, hardened runtime, sandboxed, "
+                              f"converts 2083-01-01 BS to {MCP_SMOKE_ANSWER}"))
+    return results
+
+
 def verify(app, project, entitlements, source_info, run=subprocess.run):
     app = Path(app)
     with open(app / "Contents/Info.plist", "rb") as fh:  # NOSONAR
@@ -159,6 +216,7 @@ def verify(app, project, entitlements, source_info, run=subprocess.run):
     results += check_entitlements(app, info, entitlements, run)
     results += check_sparkle_keys(info, source)
     results += check_sparkle_helpers(app, run)
+    results += check_mcp_helper(app, run)
     project_text = Path(project).read_text()  # NOSONAR
     results += check_sparkle_version(app, project_text)
     return results

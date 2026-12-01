@@ -6,7 +6,9 @@ import base64
 import contextlib
 import importlib.util
 import io
+import json
 import plistlib
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -45,6 +47,15 @@ GOOD_INFO = {
 }
 
 
+MCP_ENTITLEMENTS = {"com.apple.security.app-sandbox": True}
+
+
+def mcp_reply(date="2026-04-14"):
+    result = {"content": [{"type": "text", "text": json.dumps({"ad": {"date": date}}, indent=2)}], "isError": False}
+    lines = [{"jsonrpc": "2.0", "id": 1, "result": {}}, {"jsonrpc": "2.0", "id": 2, "result": result}]
+    return "".join(json.dumps(line) + "\n" for line in lines).encode()
+
+
 def pbxproj(kind="exactVersion", version="2.10.0"):
     return (
         '/* XCRemoteSwiftPackageReference "Sparkle" */ = {\n'
@@ -61,12 +72,17 @@ class VerifyReleaseProductTests(unittest.TestCase):
         self.root = Path(self._tmp.name)
 
     def run_case(self, signed=None, info=None, sparkle="2.10.0", pin=None, expected=None, codesign_exit=0,
-                 source_key=None, helpers=None, helper_signature=None, helper_entitlements=None):
+                 source_key=None, helpers=None, helper_signature=None, helper_entitlements=None,
+                 mcp=True, mcp_signature=None, mcp_entitlements=None, mcp_stdout=None, mcp_error=None):
         app = self.root / "NepalKit.app"
         (app / "Contents/Frameworks/Sparkle.framework/Resources").mkdir(parents=True, exist_ok=True)
         for name in vrp.SPARKLE_HELPERS if helpers is None else helpers:
             (app / vrp.SPARKLE_VERSION_DIR / name).parent.mkdir(parents=True, exist_ok=True)
             (app / vrp.SPARKLE_VERSION_DIR / name).touch()
+        mcp_helper = app / vrp.MCP_HELPER
+        if mcp:
+            mcp_helper.parent.mkdir(parents=True, exist_ok=True)
+            mcp_helper.touch()
         source = self.root / "Info.plist"
         with open(source, "wb") as fh:
             plistlib.dump({**GOOD_INFO, **({"SUPublicEDKey": source_key} if source_key else {})}, fh)
@@ -84,13 +100,26 @@ class VerifyReleaseProductTests(unittest.TestCase):
         app_signature = b"CodeDirectory v=20500 flags=0x10000(runtime)\nTeamIdentifier=CA89X9954L\n"
 
         def stub(cmd, **kwargs):
+            if cmd == [str(mcp_helper)]:
+                self.assertEqual(kwargs["input"], vrp.MCP_SMOKE_INPUT)
+                self.assertEqual(kwargs["timeout"], 10)
+                if mcp_error:
+                    raise mcp_error
+                return SimpleNamespace(stdout=mcp_stdout or mcp_reply(), stderr=b"", returncode=0)
             self.assertEqual(cmd[:2], ["codesign", "-d"])
             is_app = cmd[-1] == str(app)
+            is_mcp = cmd[-1] == str(mcp_helper)
             if "--verbose=2" in cmd:
-                signature = app_signature if is_app else (helper_signature or app_signature)
+                if is_mcp:
+                    signature = mcp_signature or app_signature
+                else:
+                    signature = app_signature if is_app else (helper_signature or app_signature)
                 return SimpleNamespace(stdout=b"", stderr=signature, returncode=0)
             if is_app:
                 return SimpleNamespace(stdout=xml, stderr=b"codesign failed", returncode=codesign_exit)
+            if is_mcp:
+                entitlements = MCP_ENTITLEMENTS if mcp_entitlements is None else mcp_entitlements
+                return SimpleNamespace(stdout=plistlib.dumps(entitlements), stderr=b"", returncode=0)
             return SimpleNamespace(stdout=plistlib.dumps(helper_entitlements or {}), stderr=b"", returncode=0)
 
         out = io.StringIO()
@@ -99,10 +128,11 @@ class VerifyReleaseProductTests(unittest.TestCase):
                              "--info-plist", str(source)], run=stub)
         return code, out.getvalue()
 
-    def test_exact_match_passes_with_four_ok_lines(self):
+    def test_exact_match_passes_with_five_ok_lines(self):
         code, out = self.run_case()
         self.assertEqual(code, 0, out)
-        self.assertEqual(out.count("  ok "), 4, out)
+        self.assertEqual(out.count("  ok "), 5, out)
+        self.assertIn("MCP helper: team CA89X9954L", out)
         self.assertNotIn("FAIL", out)
 
     def test_a_failed_codesign_run_is_a_failure_even_with_xml(self):
@@ -173,6 +203,50 @@ class VerifyReleaseProductTests(unittest.TestCase):
         code, out = self.run_case(helper_entitlements={"com.apple.security.cs.disable-library-validation": True})
         self.assertEqual(code, 1)
         self.assertIn("disable-library-validation", out)
+
+    def test_a_missing_mcp_helper_fails(self):
+        code, out = self.run_case(mcp=False)
+        self.assertEqual(code, 1)
+        self.assertIn("MCP helper Contents/Helpers/nepalkit-mcp is missing", out)
+
+    def test_an_mcp_helper_from_another_team_fails(self):
+        code, out = self.run_case(mcp_signature=b"CodeDirectory flags=0x10000(runtime)\nTeamIdentifier=OTHER\n")
+        self.assertEqual(code, 1)
+        self.assertIn("MCP helper is signed by team OTHER", out)
+
+    def test_an_mcp_helper_without_the_hardened_runtime_fails(self):
+        code, out = self.run_case(mcp_signature=b"CodeDirectory flags=0x0(none)\nTeamIdentifier=CA89X9954L\n")
+        self.assertEqual(code, 1)
+        self.assertIn("MCP helper lacks the hardened runtime", out)
+
+    def test_an_mcp_helper_with_an_extra_entitlement_fails(self):
+        code, out = self.run_case(mcp_entitlements={**MCP_ENTITLEMENTS, "com.apple.security.get-task-allow": True})
+        self.assertEqual(code, 1)
+        self.assertIn("MCP helper has entitlement com.apple.security.get-task-allow", out)
+
+    def test_an_unsandboxed_mcp_helper_fails(self):
+        code, out = self.run_case(mcp_entitlements={})
+        self.assertEqual(code, 1)
+        self.assertIn("MCP helper entitlement com.apple.security.app-sandbox is None", out)
+
+    def test_an_mcp_helper_may_carry_an_application_identifier(self):
+        code, out = self.run_case(mcp_entitlements={**MCP_ENTITLEMENTS, "com.apple.application-identifier": "X.y"})
+        self.assertEqual(code, 0, out)
+
+    def test_an_mcp_helper_with_the_wrong_answer_fails(self):
+        code, out = self.run_case(mcp_stdout=mcp_reply("2026-04-13"))
+        self.assertEqual(code, 1)
+        self.assertIn("converts 2083-01-01 BS to 2026-04-13", out)
+
+    def test_an_mcp_helper_without_a_conversion_reply_fails(self):
+        code, out = self.run_case(mcp_stdout=b'{"jsonrpc":"2.0","id":1,"result":{}}\n')
+        self.assertEqual(code, 1)
+        self.assertIn("reply is not a conversion result", out)
+
+    def test_an_mcp_helper_that_hangs_fails(self):
+        code, out = self.run_case(mcp_error=subprocess.TimeoutExpired("nepalkit-mcp", 10))
+        self.assertEqual(code, 1)
+        self.assertIn("did not answer within 10 seconds", out)
 
     def test_wrong_feed_url_fails(self):
         code, out = self.run_case(info={"SUFeedURL": "http://example.com/appcast.xml"})
