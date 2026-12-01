@@ -20,6 +20,8 @@
 		5EA7C4000000000000000013 /* NepalKitWatchSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 5EA7C4000000000000000023 /* NepalKitWatchSupport */; };
 		CAFEF00D0000000000000036 /* NepalKitWatch Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = CAFEF00D0000000000000008 /* NepalKitWatch Watch App.app */; };
 		CAFEF00D0000000000000037 /* NepalKitComplications.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CAFEF00D0000000000000009 /* NepalKitComplications.appex */; };
+		4D4350000000000000000001 /* nepalkit-mcp in Embed Helpers */ = {isa = PBXBuildFile; fileRef = 4D4350000000000000000005 /* nepalkit-mcp */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		4D4350000000000000000002 /* NepalKitMCP in Frameworks */ = {isa = PBXBuildFile; productRef = 4D4350000000000000000021 /* NepalKitMCP */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -51,6 +53,13 @@
 			remoteGlobalIDString = CAFEF00D0000000000000015;
 			remoteInfo = "NepalKitWatch Watch App";
 		};
+		4D4350000000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 233B3DBF306975960098472F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4D4350000000000000000010;
+			remoteInfo = "nepalkit-mcp";
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -72,6 +81,15 @@
 			);
 			name = "Embed Foundation Extensions";
 		};
+		4D4350000000000000000004 /* Embed Helpers */ = {
+			isa = PBXCopyFilesBuildPhase;
+			dstPath = Contents/Helpers;
+			dstSubfolder = Wrapper;
+			files = (
+				4D4350000000000000000001 /* nepalkit-mcp in Embed Helpers */,
+			);
+			name = "Embed Helpers";
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -83,6 +101,7 @@
 		CAFEF00D0000000000000008 /* NepalKitWatch Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "NepalKitWatch Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		CAFEF00D0000000000000009 /* NepalKitComplications.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NepalKitComplications.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		CAFEF00D000000000000000A /* NepalKitWatch Watch AppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "NepalKitWatch Watch AppTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D4350000000000000000005 /* nepalkit-mcp */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "nepalkit-mcp"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -158,6 +177,11 @@
 			path = "NepalKitWatch Fixtures";
 			sourceTree = "<group>";
 		};
+		4D4350000000000000000006 /* NepalKitMCPTool */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = NepalKitMCPTool;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -195,6 +219,12 @@
 				5EA7C4000000000000000013 /* NepalKitWatchSupport in Frameworks */,
 			);
 		};
+		4D4350000000000000000007 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				4D4350000000000000000002 /* NepalKitMCP in Frameworks */,
+			);
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -208,6 +238,7 @@
 				CAFEF00D0000000000000010 /* NepalKitWatch Watch AppTests */,
 				CAFEF00D0000000000000038 /* NepalKitWatch Fixtures */,
 				A110C001C0DE000000000001 /* AppIcon.icon */,
+				4D4350000000000000000006 /* NepalKitMCPTool */,
 				4C1E7A0100000000000000A1 /* LICENSE */,
 				233B3DC8306975960098472F /* Products */,
 			);
@@ -222,6 +253,7 @@
 				CAFEF00D0000000000000008 /* NepalKitWatch Watch App.app */,
 				CAFEF00D0000000000000009 /* NepalKitComplications.appex */,
 				CAFEF00D000000000000000A /* NepalKitWatch Watch AppTests.xctest */,
+				4D4350000000000000000005 /* nepalkit-mcp */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -236,8 +268,12 @@
 				233B3DC3306975960098472F /* Sources */,
 				233B3DC4306975960098472F /* Frameworks */,
 				233B3DC5306975960098472F /* Resources */,
+				4D4350000000000000000004 /* Embed Helpers */,
 			);
 			buildRules = (
+			);
+			dependencies = (
+				4D4350000000000000000009 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				233B3DC9306975960098472F /* NepalKit */,
@@ -369,6 +405,26 @@
 			productReference = CAFEF00D0000000000000007 /* NepalKitWatch.app */;
 			productType = "com.apple.product-type.application.watchapp2-container";
 		};
+		4D4350000000000000000010 /* nepalkit-mcp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4D4350000000000000000013 /* Build configuration list for PBXNativeTarget "nepalkit-mcp" */;
+			buildPhases = (
+				4D4350000000000000000008 /* Sources */,
+				4D4350000000000000000007 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				4D4350000000000000000006 /* NepalKitMCPTool */,
+			);
+			name = "nepalkit-mcp";
+			packageProductDependencies = (
+				4D4350000000000000000021 /* NepalKitMCP */,
+			);
+			productName = "nepalkit-mcp";
+			productReference = 4D4350000000000000000005 /* nepalkit-mcp */;
+			productType = "com.apple.product-type.tool";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -397,6 +453,9 @@
 					CAFEF00D0000000000000018 = {
 						CreatedOnToolsVersion = 27.0;
 					};
+					4D4350000000000000000010 = {
+						CreatedOnToolsVersion = 27.0;
+					};
 				};
 			};
 			buildConfigurationList = 233B3DC2306975960098472F /* Build configuration list for PBXProject "NepalKit" */;
@@ -412,6 +471,7 @@
 				A17E000000000000000000A1 /* XCRemoteSwiftPackageReference "Sparkle" */,
 				233B3DE0306975960098472F /* XCLocalSwiftPackageReference "NepalKitCore" */,
 				5EA7C4000000000000000001 /* XCLocalSwiftPackageReference "NepalKitWatchSupport" */,
+				4D4350000000000000000020 /* XCLocalSwiftPackageReference "NepalKitMCP" */,
 			);
 			preferredProjectObjectVersion = 100;
 			productRefGroup = 233B3DC8306975960098472F /* Products */;
@@ -424,6 +484,7 @@
 				CAFEF00D0000000000000016 /* NepalKitComplications */,
 				CAFEF00D0000000000000017 /* NepalKitWatch Watch AppTests */,
 				CAFEF00D0000000000000018 /* NepalKitWatch */,
+				4D4350000000000000000010 /* nepalkit-mcp */,
 			);
 		};
 /* End PBXProject section */
@@ -489,6 +550,11 @@
 			files = (
 			);
 		};
+		4D4350000000000000000008 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -511,6 +577,11 @@
 			isa = PBXTargetDependency;
 			target = CAFEF00D0000000000000015 /* NepalKitWatch Watch App */;
 			targetProxy = CAFEF00D0000000000000006 /* PBXContainerItemProxy */;
+		};
+		4D4350000000000000000009 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4D4350000000000000000010 /* nepalkit-mcp */;
+			targetProxy = 4D4350000000000000000003 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -968,6 +1039,44 @@
 			};
 			name = Release;
 		};
+		4D4350000000000000000011 /* Debug configuration for PBXNativeTarget "nepalkit-mcp" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = NepalKitMCPTool/NepalKitMCPTool.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = CA89X9954L;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.6;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.mcp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		4D4350000000000000000012 /* Release configuration for PBXNativeTarget "nepalkit-mcp" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = NepalKitMCPTool/NepalKitMCPTool.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = CA89X9954L;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.6;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.mcp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1027,6 +1136,14 @@
 			);
 			defaultConfigurationName = Release;
 		};
+		4D4350000000000000000013 /* Build configuration list for PBXNativeTarget "nepalkit-mcp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4D4350000000000000000011 /* Debug configuration for PBXNativeTarget "nepalkit-mcp" */,
+				4D4350000000000000000012 /* Release configuration for PBXNativeTarget "nepalkit-mcp" */,
+			);
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -1037,6 +1154,10 @@
 		5EA7C4000000000000000001 /* XCLocalSwiftPackageReference "NepalKitWatchSupport" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = NepalKitWatchSupport;
+		};
+		4D4350000000000000000020 /* XCLocalSwiftPackageReference "NepalKitMCP" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = NepalKitMCP;
 		};
 /* End XCLocalSwiftPackageReference section */
 
@@ -1096,6 +1217,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 5EA7C4000000000000000001 /* XCLocalSwiftPackageReference "NepalKitWatchSupport" */;
 			productName = NepalKitWatchSupport;
+		};
+		4D4350000000000000000021 /* NepalKitMCP */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4D4350000000000000000020 /* XCLocalSwiftPackageReference "NepalKitMCP" */;
+			productName = NepalKitMCP;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
