@@ -75,7 +75,7 @@ private struct TodayInNepalCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(12)
-                .background(.quaternary.opacity(0.6), in: .rect(cornerRadius: 12))
+                .glassEffect(in: .rect(cornerRadius: 12))
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(spoken(now: context.date))
             }

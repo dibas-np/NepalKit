@@ -8,6 +8,18 @@ struct ClocksDestination: View {
     let digits: DigitScript
 
     var body: some View {
+        GlassEffectContainer(spacing: 12) {
+            ClockList(clock: clock, digits: digits)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct ClockList: View {
+    let clock: ClockModel
+    let digits: DigitScript
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             ClockRow(label: clock.headerClockLabel, time: clock.headerTimeString(digits: digits),
                      spokenTime: clock.headerTimeString(digits: .latin))
@@ -20,7 +32,6 @@ struct ClocksDestination: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -41,7 +52,7 @@ private struct ClockRow: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 14))
+        .glassEffect(in: .rect(cornerRadius: 14))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(label): \(spokenTime)")
     }

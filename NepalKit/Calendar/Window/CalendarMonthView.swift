@@ -107,7 +107,7 @@ private struct CalendarDayNumber: View {
             .monospacedDigit()
             .foregroundStyle(isToday ? AnyShapeStyle(.white) : isHoliday ? AnyShapeStyle(.holiday) : AnyShapeStyle(.primary))
             .padding(.horizontal, isToday ? 7 : 0)
-            .background(isToday ? AnyShapeStyle(.crimson) : AnyShapeStyle(.clear), in: .capsule)
+            .glassEffect(isToday ? .regular.tint(.crimson) : .identity, in: .capsule)
     }
 }
 
@@ -122,6 +122,6 @@ private struct CalendarChipView: View {
             .padding(.horizontal, 5)
             .padding(.vertical, 1)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.crimson.opacity(chip.isHoliday ? 0.2 : 0.1), in: .rect(cornerRadius: 4))
+            .glassEffect(.regular.tint(.crimson.opacity(chip.isHoliday ? 0.35 : 0.15)), in: .rect(cornerRadius: 5))
     }
 }

@@ -11,37 +11,53 @@ struct TodayDestination: View {
 
     var body: some View {
         if let today = clock.todayBSDate(in: dataset), let overview = TodayOverview(today, settings: settings, dataset: dataset) {
-            VStack(alignment: .leading, spacing: 10) {
-                TodayDateCard(clock: clock, overview: overview, settings: settings, dataset: dataset)
-                HStack(alignment: .top, spacing: 10) {
-                    NepalTimeTile(clock: clock, digits: settings.digits)
-                    TithiTile(overview: overview, settings: settings)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                if let facts = overview.facts {
-                    Label(Strings.sunTimes(sunrise: facts.sunrise, sunset: facts.sunset), systemImage: Symbols.sunrise.rawValue)
-                        .font(.callout)
-                        .padding(10)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 14))
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(overview.spokenSunTimes(monthNames: settings.monthNames) ?? "")
-                }
-                ComingUpList(items: overview.comingUp(settings: settings), settings: settings)
-                HStack {
-                    Button { WindowPresentation.present(open: openCalendar) } label: {
-                        Text(Strings.openCalendarLabel).frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.glass)
-                    .help(Strings.openCalendarHelp)
-                    Button(Strings.copyTodayLabel, systemImage: Symbols.copy.rawValue) { overview.copy(settings: settings) }
-                        .labelStyle(.iconOnly)
-                        .buttonStyle(.glass)
-                        .help(Strings.copyTodayHelp)
-                }
+            GlassEffectContainer(spacing: 2) {
+                TodayOverviewContent(
+                    clock: clock, overview: overview, settings: settings, dataset: dataset, openCalendar: openCalendar
+                )
             }
         } else {
             RangeBoundaryView(clock: clock, settings: settings, dataset: dataset)
+        }
+    }
+}
+
+private struct TodayOverviewContent: View {
+    let clock: ClockModel
+    let overview: TodayOverview
+    let settings: DisplaySettings
+    let dataset: CalendarDataset
+    let openCalendar: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            TodayDateCard(clock: clock, overview: overview, settings: settings, dataset: dataset)
+            HStack(alignment: .top, spacing: 10) {
+                NepalTimeTile(clock: clock, digits: settings.digits)
+                TithiTile(overview: overview, settings: settings)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            if let facts = overview.facts {
+                Label(Strings.sunTimes(sunrise: facts.sunrise, sunset: facts.sunset), systemImage: Symbols.sunrise.rawValue)
+                    .font(.callout)
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .glassEffect(in: .rect(cornerRadius: 14))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(overview.spokenSunTimes(monthNames: settings.monthNames) ?? "")
+            }
+            ComingUpList(items: overview.comingUp(settings: settings), settings: settings)
+            HStack {
+                Button { WindowPresentation.present(open: openCalendar) } label: {
+                    Text(Strings.openCalendarLabel).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.glass)
+                .help(Strings.openCalendarHelp)
+                Button(Strings.copyTodayLabel, systemImage: Symbols.copy.rawValue) { overview.copy(settings: settings) }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.glass)
+                    .help(Strings.copyTodayHelp)
+            }
         }
     }
 }
@@ -136,7 +152,7 @@ private struct PopoverTile<Value: View, Detail: View>: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 14))
+        .glassEffect(in: .rect(cornerRadius: 14))
     }
 }
 
@@ -174,7 +190,7 @@ private struct ComingUpRow: View {
                     .font(.headline)
             }
             .frame(width: 40, height: 40)
-            .background(.quaternary, in: .rect(cornerRadius: 10))
+            .glassEffect(in: .rect(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.title)
                     .font(.callout.weight(.semibold))

@@ -65,7 +65,7 @@ struct MonthGridDayDetailCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
-        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 8))
+        .glassEffect(in: .rect(cornerRadius: 8))
         .accessibilityElement(children: .contain)
     }
 }
