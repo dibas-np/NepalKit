@@ -48,6 +48,14 @@ final class RemindersModel {
         remindsCallWindow = store?.remindsCallWindow ?? false
     }
 
+    /// Takes the reminder switches saved elsewhere, such as by another Mac.
+    func reload() {
+        guard let store else { return }
+        if store.remindsHolidays != remindsHolidays { remindsHolidays = store.remindsHolidays }
+        if store.remindsFestivals != remindsFestivals { remindsFestivals = store.remindsFestivals }
+        if store.remindsBirthdays != remindsBirthdays { remindsBirthdays = store.remindsBirthdays }
+    }
+
     var planner: ReminderPlanner {
         ReminderPlanner(
             remindsHolidays: remindsHolidays, remindsFestivals: remindsFestivals, remindsBirthdays: remindsBirthdays,

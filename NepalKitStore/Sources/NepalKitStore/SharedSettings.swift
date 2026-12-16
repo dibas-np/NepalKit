@@ -8,6 +8,10 @@ public enum SharedSettings {
     public static let digitScriptKey = "digitScript"
     public static let monthNameStyleKey = "monthNameStyle"
     public static let timeReferenceKey = "timeReference"
+    public static let followedFestivalsKey = "followedFestivals"
+    public static let remindsHolidaysKey = "remindsHolidays"
+    public static let remindsFestivalsKey = "remindsFestivals"
+    public static let remindsBirthdaysKey = "remindsBirthdays"
     /// The time reference value for "my time zone"; anything else is Nepal Time.
     public static let localTimeReference = "local"
 

@@ -35,6 +35,11 @@ final class FestivalsModel {
         selectionID = upcoming.first?.id
     }
 
+    /// Takes the followed festivals saved elsewhere, such as by another Mac.
+    func reload() {
+        if let saved = store?.followedFestivals, saved != followed { followed = saved }
+    }
+
     func refreshToday(now: Date) {
         today = BikramSambatDate.today(now: now, timeZone: timeZone, in: dataset)
     }

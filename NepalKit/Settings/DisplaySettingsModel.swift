@@ -29,6 +29,12 @@ final class DisplaySettingsModel {
 
     var timeZone: TimeZone { timeReference.timeZone }
 
+    /// Takes the digits and month names saved elsewhere, such as by another Mac.
+    func reload() {
+        let saved = store.settings
+        if saved != settings { settings = saved }
+    }
+
     func save(_ reference: TimeReference) {
         store.save(reference)
         timeReference = reference

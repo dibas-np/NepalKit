@@ -19,11 +19,11 @@ nonisolated struct SettingsStore {
     static let calendarShowsFestivalsKey = "calendarShowsFestivals"
     static let calendarShowsHolidaysKey = "calendarShowsHolidays"
     static let hiddenCalendarIDsKey = "hiddenCalendarIDs"
-    static let followedFestivalsKey = "followedFestivals"
+    static let followedFestivalsKey = SharedSettings.followedFestivalsKey
     static let greetingFromKey = "greetingFrom"
-    static let remindsHolidaysKey = "remindsHolidays"
-    static let remindsFestivalsKey = "remindsFestivals"
-    static let remindsBirthdaysKey = "remindsBirthdays"
+    static let remindsHolidaysKey = SharedSettings.remindsHolidaysKey
+    static let remindsFestivalsKey = SharedSettings.remindsFestivalsKey
+    static let remindsBirthdaysKey = SharedSettings.remindsBirthdaysKey
     static let remindsCallWindowKey = "remindsCallWindow"
     static let onboardingCompletedKey = "onboardingCompleted"
     /// The defaults SwiftUI's `@AppStorage` reads, the same App Group defaults.

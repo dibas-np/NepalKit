@@ -66,6 +66,7 @@ final class AppModels {
         Task { await reminders.keepScheduled() }
         FollowFestivalIntent.festivals = festivals
         Task { await Self.refreshFestivalsDaily() }
+        startSettingsSync()
         AppDelegate.statusItem = StatusItemController(
             menuBar: menuBar, settings: settings, updates: updates, clock: clock, converter: converter, monthGrid: monthGrid,
             appleCalendar: appleCalendar, calendarWindow: calendarWindow, family: family
@@ -81,5 +82,32 @@ final class AppModels {
             guard let midnight = TimeZone.nepal.nextMidnight(after: .now) else { return }
             try? await Task.sleep(for: .seconds(midnight.timeIntervalSinceNow + 60))
         }
+    }
+
+    /// Mirrors digits, month names, followed festivals and reminder switches
+    /// through iCloud, once the app is signed for it (SettingsMirror).
+    private func startSettingsSync() {
+        guard SettingsMirror.isEnabled() else { return }
+        let mirror = SettingsMirror(local: AppGroup.defaults, cloud: NSUbiquitousKeyValueStore.default)
+        NSUbiquitousKeyValueStore.default.synchronize()
+        if mirror.pull() { reloadSyncedSettings() }
+        mirror.push()
+        Task { [weak self] in
+            for await note in NotificationCenter.default.notifications(named: NSUbiquitousKeyValueStore.didChangeExternallyNotification) {
+                let keys = note.userInfo?[NSUbiquitousKeyValueStoreChangedKeysKey] as? [String]
+                if mirror.pull(keys) { self?.reloadSyncedSettings() }
+            }
+        }
+        Task {
+            for await _ in NotificationCenter.default.notifications(named: UserDefaults.didChangeNotification) {
+                mirror.push()
+            }
+        }
+    }
+
+    private func reloadSyncedSettings() {
+        settings.reload()
+        festivals.reload()
+        reminders.reload()
     }
 }
