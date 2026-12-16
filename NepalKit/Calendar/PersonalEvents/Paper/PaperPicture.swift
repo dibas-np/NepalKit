@@ -15,7 +15,18 @@ nonisolated struct PaperPicture: Transferable {
         FileRepresentation(importedContentType: .image) { PaperPicture(data: try Data(contentsOf: $0.file)) }
     }
 
+    /// The picture upright: a phone photo's EXIF orientation applied, so its
+    /// text reaches Vision the right way up.
     var image: CGImage? {
-        CGImageSourceCreateWithData(data as CFData, nil).flatMap { CGImageSourceCreateImageAtIndex($0, 0, nil) }
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: Self.longestSide,
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
+
+    /// Big enough for Vision to read a page, small enough to read it quickly.
+    static let longestSide = 4096
 }

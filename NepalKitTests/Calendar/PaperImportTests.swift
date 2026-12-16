@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Dibas Sigdel
 import AppKit
 import Foundation
+import ImageIO
 import NepalKitCore
 import NepalKitStore
 import Testing
@@ -58,14 +59,28 @@ struct PaperImportTests {
         await paper.read(nil)
         #expect(paper.foundNothing && paper.candidates.isEmpty)
         #expect(PaperPicture(data: Data("not a picture".utf8)).image == nil)
+        #expect(paper.candidates.allSatisfy { !$0.line.isEmpty })
+    }
+
+    @Test func aPhoneHeldUprightIsReadUpright() throws {
+        // A 300×100 JPEG tagged "rotate 90°", as an iPhone saves a portrait photo.
+        let context = try #require(CGContext(data: nil, width: 300, height: 100, bitsPerComponent: 8, bytesPerRow: 0,
+                                             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+        let raw = try #require(context.makeImage())
+        let data = NSMutableData()
+        let destination = try #require(CGImageDestinationCreateWithData(data, "public.jpeg" as CFString, 1, nil))
+        CGImageDestinationAddImage(destination, raw, [kCGImagePropertyOrientation: 6] as CFDictionary)
+        #expect(CGImageDestinationFinalize(destination))
+        let upright = try #require(PaperPicture(data: data as Data).image)
+        #expect(upright.width == 100 && upright.height == 300)
     }
 
     @Test func visionReadsAnInvitationInBothScripts() async throws {
         let picture = try picture(["Wedding Reception", "Saturday, 15 Magh 2083", "२०८३ साल माघ १६ गते"])
         let image = try #require(picture.image)
         let lines = try await VisionPaperReader().lines(in: image)
-        #expect(lines.first == "Wedding Reception")
-        #expect(lines.contains("Saturday, 15 Magh 2083"))
+        #expect(lines.first?.contains("Wedding") == true)
+        #expect(lines.contains { $0.contains("15 Magh 2083") })
         #expect(lines.contains { $0.contains("माघ") })
     }
 

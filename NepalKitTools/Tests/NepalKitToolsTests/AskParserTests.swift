@@ -132,6 +132,16 @@ struct AskAnswerTests {
         #expect(tomorrow.daysFromToday == 1)
     }
 
+    @Test func aFestivalsNameIsMatchedByWholeWords() {
+        #expect(CalendarTools.name("Holi (Tarai)", matches: "holi"))
+        #expect(!CalendarTools.name("Dashain holiday", matches: "holi"))
+        #expect(CalendarTools.name("Ghatasthapana", matches: "ghatas"))
+        #expect(CalendarTools.name("कागतिहार", matches: "तिहार"))
+        #expect(!CalendarTools.name("Maghe Sankranti", matches: "()"))
+        let spring = CalendarTools(today: GregorianDate(year: 2026, month: 4, day: 14))
+        #expect((try? spring.festival(named: "Holi"))?.observances.contains { $0.english.hasPrefix("Holi") } == true)
+    }
+
     @Test func theModelsFestivalListIsWhatLiesAhead() {
         let names = tools.festivalNames()
         #expect(names.contains("Maghe Sankranti") && Set(names).count == names.count)

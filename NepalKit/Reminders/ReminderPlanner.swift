@@ -23,6 +23,9 @@ struct ReminderPlanner {
     var followedFestivals: Set<String> = []
     /// Minutes after midnight for the morning brief, or nil while it's off.
     var briefMinute: Int?
+    /// The clock the brief's time is read on: the Mac's own, as the time picker
+    /// shows it, even when the day it describes is Nepal's.
+    var briefTimeZone: TimeZone = .current
     /// The person's Apple Calendar events on the brief's days.
     var appleEvents: [GregorianDate: [AppleCalendarEvent]] = [:]
     var dataset: CalendarDataset = AppData.dataset
@@ -108,7 +111,7 @@ struct ReminderPlanner {
         days: [(BikramSambatDate, GregorianDate)], minute: Int, events: [PersonalEvent], timeZone: TimeZone, settings: DisplaySettings
     ) -> [ReminderRequest] {
         days.compactMap { day, gregorian in
-            guard let midnight = CalendarTimeLayout.midnight(gregorian, in: timeZone),
+            guard let midnight = CalendarTimeLayout.midnight(gregorian, in: briefTimeZone),
                   let brief = DailyBrief(
                     day, events: events, appleEvents: appleEvents[gregorian] ?? [], timeZone: timeZone, settings: settings,
                     dataset: dataset, festivals: festivals, holidays: holidays

@@ -7,6 +7,8 @@ import NepalKitCore
 public struct PaperDate: Equatable, Sendable {
     public let title: String
     public let date: AskDate
+    /// The line the date was read from, to show beside it.
+    public let line: String
 }
 
 /// Finds the dates in text read from paper, a line at a time, without a model.
@@ -23,7 +25,7 @@ public enum PaperDates {
                 continue
             }
             let rest = remainder(of: text, without: reading)
-            let paper = PaperDate(title: rest.count > 2 ? rest : heading, date: reading.value)
+            let paper = PaperDate(title: rest.count > 2 ? rest : heading, date: reading.value, line: text)
             if !found.contains(paper) { found.append(paper) }
         }
         return found

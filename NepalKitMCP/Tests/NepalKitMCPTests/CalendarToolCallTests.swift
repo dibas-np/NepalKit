@@ -40,6 +40,8 @@ struct CalendarToolCallTests {
         #expect(upcoming.count == 2)
         let tithi = try object(try call("tithi", #"{"date":"2083-09-01"}"#).text)
         #expect(tithi["tithi"] as? String == "Shukla Saptami")
+        let sunrise = try #require(tithi["sunrise"] as? String)
+        #expect(sunrise.hasPrefix("2026-12-16T01:") && sunrise.hasSuffix("Z"))
         let next = try #require(JSONSerialization.jsonObject(
             with: Data(try call("next_tithi", #"{"paksha":"shukla","day":15,"count":2}"#).text.utf8)
         ) as? [Any])

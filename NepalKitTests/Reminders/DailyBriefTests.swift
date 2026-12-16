@@ -53,12 +53,17 @@ struct DailyBriefTests {
         var planner = ReminderPlanner(remindsHolidays: false, remindsFestivals: false, remindsBirthdays: false)
         #expect(planner.plan(events: [], now: now, timeZone: .nepal, settings: latin).isEmpty)
         planner.briefMinute = 7 * 60 + 30
+        planner.briefTimeZone = .nepal
         let plan = planner.plan(events: [], now: now, timeZone: .nepal, settings: latin)
         #expect(plan.count == ReminderPlanner.briefDays)
         #expect(plan.allSatisfy { $0.category == .brief })
         // 7:30 on 16 December in Nepal is 1:45 UTC.
         #expect(plan.first?.fireDate == (try TestDates.utc(2026, 12, 16, 1, 45)))
         #expect(plan.first?.id == "brief-2083-9-1")
+        // On a Mac in New York keeping Nepal's day, 7:30 is 7:30 on the Mac's clock.
+        planner.briefTimeZone = try #require(TimeZone(identifier: "America/New_York"))
+        let away = planner.plan(events: [], now: now, timeZone: .nepal, settings: latin)
+        #expect(away.first?.fireDate == (try TestDates.utc(2026, 12, 16, 12, 30)))
     }
 
     @Test func theSwitchAndTimeAreSavedAndTheBriefReadsYourCalendar() async throws {

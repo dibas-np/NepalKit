@@ -83,12 +83,18 @@ public struct CalendarTools: Sendable {
         return days.flatMap { holidays.observances(on: $0, festivals: festivals).map(\.english) }.filter { seen.insert($0).inserted }
     }
 
-    /// Whether `name` holds the query, or each of its words once punctuation
-    /// is set aside: "holi tarai" finds "Holi (Tarai)".
+    /// Whether every word of the query is in `name`, punctuation aside: "holi
+    /// tarai" finds "Holi (Tarai)". A Latin word must be a whole word of the
+    /// name, or the start of one from five letters, so "Holi" isn't "holiday";
+    /// Devanagari may be part of a word, as names like कागतिहार run together.
     static func name(_ name: String, matches query: String) -> Bool {
-        if name.localizedStandardContains(query) { return true }
-        let nameWords = AskParser.words(name).joined(separator: " "), queryWords = AskParser.words(query)
-        return !queryWords.isEmpty && queryWords.allSatisfy { nameWords.localizedStandardContains($0) }
+        let nameWords = AskParser.words(name), queryWords = AskParser.words(query)
+        return !queryWords.isEmpty && queryWords.allSatisfy { word in
+            if word.unicodeScalars.contains(where: { (0x0900 ... 0x097F).contains($0.value) }) {
+                return nameWords.contains { $0.contains(word) }
+            }
+            return nameWords.contains { $0 == word || (word.count >= 5 && $0.hasPrefix(word)) }
+        }
     }
 
     /// The next `count` days with a festival or public holiday after today.

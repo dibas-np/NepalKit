@@ -11,6 +11,8 @@ struct PaperCandidate: Identifiable, Equatable {
     let id = UUID()
     var title: String
     let date: BikramSambatDate
+    /// The line it was read from.
+    var line = ""
     var isIncluded = true
 }
 
@@ -52,7 +54,7 @@ final class PaperImportModel {
         return PaperDates.find(in: lines).compactMap { paper in
             guard let day = try? tools.day(tools.resolve(paper.date)) else { return nil }
             let date = BikramSambatDate(year: day.bikramSambat.year, month: day.bikramSambat.month, day: day.bikramSambat.day)
-            return PaperCandidate(title: paper.title, date: date)
+            return PaperCandidate(title: paper.title, date: date, line: paper.line)
         }
     }
 

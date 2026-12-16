@@ -4,27 +4,42 @@ import Foundation
 import NepalKitCore
 
 extension AskParser {
-    /// A date written with a month name, or as numbers like 2083-09-15.
+    /// A date written with a month name, or as numbers like 2083-09-15. The
+    /// day is the number beside the month name, with nothing but filler
+    /// between, so "6 PM, 15 Magh" is the 15th and "you may bring 2 guests"
+    /// is no date.
     static func date(_ words: [String]) -> Reading<AskDate>? {
         let marks = indices(words, AskVocabulary.bikramSambatMarks).union(indices(words, AskVocabulary.gregorianMarks))
         for index in words.indices {
             if let numeric = numericDate(words[index], words: words) { return Reading(value: numeric, used: marks.union([index])) }
         }
-        guard let day = words.indices.first(where: { Int(words[$0]).map { (1 ... 32).contains($0) } ?? false }),
-              let dayValue = Int(words[day])
-        else { return nil }
-        let year = words.indices.first { Int(words[$0]).map { $0 >= 1000 } ?? false }
-        let yearValue = year.flatMap { Int(words[$0]) }
-        let used = marks.union([day]).union(year.map { [$0] } ?? [])
-        if let month = words.indices.first(where: { AskVocabulary.bikramSambatMonths[words[$0]] != nil }),
-           let value = AskVocabulary.bikramSambatMonths[words[month]] {
-            return Reading(value: AskDate(.bikramSambat, year: yearValue, month: value, day: dayValue), used: used.union([month]))
-        }
-        if let month = words.indices.first(where: { AskVocabulary.gregorianMonths[words[$0]] != nil }),
-           let value = AskVocabulary.gregorianMonths[words[month]] {
-            return Reading(value: AskDate(.gregorian, year: yearValue, month: value, day: dayValue), used: used.union([month]))
-        }
-        return nil
+        let named = words.indices.lazy.compactMap { index in
+            AskVocabulary.bikramSambatMonths[words[index]].map { NamedMonth(index: index, calendar: .bikramSambat, month: $0) }
+        }.first ?? words.indices.lazy.compactMap { index in
+            AskVocabulary.gregorianMonths[words[index]].map { NamedMonth(index: index, calendar: .gregorian, month: $0) }
+        }.first
+        guard let named, let day = dayBeside(named.index, in: words), let dayValue = Int(words[day]) else { return nil }
+        let year = words.indices.first { $0 != day && Int(words[$0]).map { $0 >= 1000 } ?? false }
+        let used = marks.union([day, named.index]).union(year.map { [$0] } ?? [])
+        return Reading(value: AskDate(named.calendar, year: year.flatMap { Int(words[$0]) }, month: named.month, day: dayValue), used: used)
+    }
+
+    /// A month name in the question, and where it is.
+    private struct NamedMonth {
+        let index: Int
+        let calendar: CalendarKind
+        let month: Int
+    }
+
+    /// The nearest number from 1 to 32 to the month name at `month`, with only filler between.
+    private static func dayBeside(_ month: Int, in words: [String]) -> Int? {
+        words.indices
+            .filter { index in
+                guard let number = Int(words[index]), (1 ... 32).contains(number) else { return false }
+                let between = index < month ? words[(index + 1) ..< month] : words[(month + 1) ..< index]
+                return between.allSatisfy(AskVocabulary.filler.contains)
+            }
+            .min { abs($0 - month) < abs($1 - month) }
     }
 
     /// "2083-09-15", "15/1/2027", "1/15/2027". A year NepalKit's Gregorian

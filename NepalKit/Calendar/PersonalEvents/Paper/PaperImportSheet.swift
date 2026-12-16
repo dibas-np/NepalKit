@@ -26,9 +26,10 @@ struct PaperImportSheet: View {
                         Toggle(isOn: $candidate.isIncluded) {
                             VStack(alignment: .leading) {
                                 TextField(Strings.eventTitleLabel, text: $candidate.title)
-                                Text(candidate.date.formatted(settings))
+                                Text("\(candidate.date.formatted(settings)) · \(candidate.line)")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
+                                    .lineLimit(1)
                             }
                         }
                     }
@@ -60,8 +61,8 @@ struct PaperImportSheet: View {
 #Preview("Dates from a picture") {
     let paper = PaperImportModel(reader: VisionPaperReader(), timeZone: { .nepal }, now: { AppData.previewInstant })
     paper.candidates = [
-        PaperCandidate(title: "शुभ विवाह", date: BikramSambatDate(year: 2083, month: 10, day: 15)),
-        PaperCandidate(title: "Mehendi", date: BikramSambatDate(year: 2083, month: 10, day: 13)),
+        PaperCandidate(title: "शुभ विवाह", date: BikramSambatDate(year: 2083, month: 10, day: 15), line: "२०८३ साल माघ १५ गते"),
+        PaperCandidate(title: "Mehendi", date: BikramSambatDate(year: 2083, month: 10, day: 13), line: "Mehendi: 13 Magh 2083"),
     ]
     return PaperImportSheet(
         model: paper, settings: DisplaySettings(digits: .latin, monthNames: .transliterated), canAddToAppleCalendar: true, add: { _ in }
