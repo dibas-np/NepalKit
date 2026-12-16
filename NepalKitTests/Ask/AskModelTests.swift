@@ -7,26 +7,13 @@ import NepalKitTools
 import Testing
 @testable import NepalKit
 
-/// A model that always reads the question the same way, and counts its calls.
-private final class FakeRouter: AskRouter, @unchecked Sendable {
-    let route: AskRoute?
-    private(set) var calls = 0
-
-    init(_ route: AskRoute?) { self.route = route }
-
-    func route(_ question: String, festivals: [String]) async -> AskRoute? {
-        calls += 1
-        return route
-    }
-}
-
 @MainActor
 struct AskModelTests {
     private let latin = DisplaySettings(digits: .latin, monthNames: .transliterated)
     /// Wednesday, 1 Poush 2083, mid-morning in Kathmandu.
-    private func model(_ router: FakeRouter? = nil) throws -> AskModel {
+    private func model() throws -> AskModel {
         let now = try TestDates.utc(2026, 12, 16, 6, 0)
-        return AskModel(router: router, timeZone: { .nepal }, now: { now })
+        return AskModel(timeZone: { .nepal }, now: { now })
     }
 
     @Test func ownAnswersComeAsTheQuestionIsTyped() throws {
@@ -43,43 +30,18 @@ struct AskModelTests {
         #expect(ask.rows(for: "nonsense words", settings: latin).isEmpty)
     }
 
-    @Test func returnAsksTheModelOnlyWhenNepalKitCantRead() async throws {
-        let router = FakeRouter(AskRoute(kind: .daysFromToday, days: 7))
-        let ask = try model(router)
-        await ask.submit("1 Magh", settings: latin)
-        await ask.submit("नमस्ते साथी", settings: latin)
-        #expect(router.calls == 0)
-        await ask.submit("a week from now", settings: latin)
-        #expect(router.calls == 1)
-        #expect(ask.rows(for: "a week from now", settings: latin).first?.detail.contains("In 7 days") == true)
-        #expect(!ask.failed("a week from now"))
-    }
-
-    @Test func aReadingWithNumbersTheQuestionNeverSaidIsRefused() async throws {
-        let router = FakeRouter(AskRoute(kind: .date, calendar: .bikramSambat, year: 2083, month: 10, day: 1))
-        let ask = try model(router)
-        await ask.submit("the first of the month after next", settings: latin)
-        #expect(ask.rows(for: "the first of the month after next", settings: latin).isEmpty)
-        #expect(ask.failed("the first of the month after next"))
-        #expect(!ask.failed("something not asked"))
-    }
-
-    @Test func aRoutesNumbersAndFestivalsAreChecked() {
-        let festivals = ["Maghe Sankranti"]
-        #expect(AskRoute(kind: .festival, festival: "maghe sankranti").query(question: "the winter festival", festivals: festivals)
-            == .festival("Maghe Sankranti"))
-        #expect(AskRoute(kind: .festival, festival: "Christmas").query(question: "x", festivals: festivals) == nil)
-        #expect(AskRoute(kind: .daysFromToday, days: -14).query(question: "two weeks ago", festivals: []) == .relative(-14))
-        #expect(AskRoute(kind: .daysFromToday, days: 5).query(question: "soon", festivals: []) == nil)
-        #expect(AskRoute(kind: .date, month: 13, day: 1).query(question: "1", festivals: []) == nil)
-        #expect(AskRoute(kind: .daysUntil, calendar: .bikramSambat, month: 10, day: 1).query(question: "until the 1st of Magh", festivals: [])
-            == .daysUntil(AskDate(.bikramSambat, year: nil, month: 10, day: 1)))
-        #expect(AskRoute(kind: .tithi, days: 1).query(question: "lunar day a day from now", festivals: []) == .tithi(nil, offset: 1))
-        #expect(AskRoute(kind: .nextTithi, tithiDay: 15, paksha: .krishna).query(question: "new moon", festivals: [])
-            == .nextTithi(day: 15, paksha: .krishna, lunarMonth: nil))
-        #expect(AskRoute(kind: .nextTithi, tithiDay: 20).query(question: "x", festivals: []) == nil)
-        #expect(AskRoute(kind: .upcoming).query(question: "what's on", festivals: []) == .upcoming)
-        #expect(AskRoute(kind: .date).query(question: "x", festivals: []) == nil)
+    @Test func returnSaysSoWhenNothingAnswers() throws {
+        let ask = try model()
+        #expect(!ask.failed("nonsense words", settings: latin))
+        ask.submit("nonsense words")
+        #expect(ask.failed("nonsense words", settings: latin))
+        #expect(!ask.failed("nonsense word", settings: latin))
+        ask.submit("1 Magh")
+        #expect(!ask.failed("1 Magh", settings: latin))
+        ask.submit("   ")
+        #expect(!ask.failed("   ", settings: latin))
+        // Another name for a festival still ahead.
+        #expect(ask.rows(for: "festival of colours", settings: latin).first?.detail.contains("Holi") == true)
     }
 
     @Test func anAnswerCopiesAsOneLine() throws {

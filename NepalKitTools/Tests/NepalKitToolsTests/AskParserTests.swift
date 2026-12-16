@@ -51,6 +51,19 @@ struct AskParserTests {
         #expect(AskParser.parse("when is") == nil)
     }
 
+    @Test func otherNamesForFestivalsAndCommonPhrases() {
+        #expect(AskParser.parse("When is the festival of lights?") == .festival("Laxmi Puja"))
+        #expect(AskParser.parse("diwali") == .festival("Laxmi Puja"))
+        #expect(AskParser.parse("दसैं कहिले") == .festival("Dashain"))
+        #expect(AskParser.parse("when is the new year") == .festival("Nepali New Year"))
+        #expect(AskParser.parse("Nepal Sambat New Year") == .festival("nepal sambat new"))
+        #expect(AskParser.parse("next full moon") == .nextTithi(day: 15, paksha: .shukla, lunarMonth: nil))
+        #expect(AskParser.parse("the new moon in Kartik") == .nextTithi(day: 15, paksha: .krishna, lunarMonth: 7))
+        #expect(AskParser.parse("a week from today") == .relative(7))
+        #expect(AskParser.parse("in a fortnight") == .relative(14))
+        #expect(AskParser.parse("3 days from now") == .relative(3))
+    }
+
     @Test func aTithiInAFestivalsNameIsTheFestival() {
         #expect(AskParser.parse("When is Janai Purnima") == .festival("janai purnima"))
         #expect(AskParser.parse("Vijaya Dashami") == .festival("vijaya dashami"))
@@ -60,6 +73,13 @@ struct AskParserTests {
     @Test func whatItCantReadItLeavesToTheModel() {
         #expect(AskParser.parse("magh") == nil)
         #expect(AskParser.parse("15") == nil)
+        // A word or number it knows but can't use is no reason to guess.
+        #expect(AskParser.parse("5 days after 1 Magh") == nil)
+        #expect(AskParser.parse("10 days before 15 Poush") == nil)
+        #expect(AskParser.parse("next purnima 2084") == nil)
+        #expect(AskParser.parse("ekadashi tomorrow") == nil)
+        #expect(AskParser.parse("tomorrow 15") == nil)
+        #expect(AskParser.parse("1 Magh Poush") == nil)
         // A question about two things is no festival NepalKit knows.
         let tools = CalendarTools(today: GregorianDate(year: 2026, month: 12, day: 16))
         let compound = AskParser.parse("3 days before Dashain")
@@ -80,6 +100,8 @@ struct AskParserTests {
             else { misread.append(name); continue }
         }
         #expect(misread.isEmpty, "read wrongly: \(misread.sorted())")
+        let lost = Set(AskVocabulary.festivalAliases.values).filter { (try? tools.festival(named: $0)) == nil }
+        #expect(lost.isEmpty, "aliases for no festival: \(lost.sorted())")
     }
 
     @Test func theNamesComeFromCoreInBothScripts() {

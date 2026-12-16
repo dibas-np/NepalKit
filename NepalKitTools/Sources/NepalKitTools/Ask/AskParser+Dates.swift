@@ -5,16 +5,24 @@ import NepalKitCore
 
 extension AskParser {
     /// A date written with a month name, or as numbers like 2083-09-15.
-    static func date(_ words: [String]) -> AskDate? {
-        if let numeric = words.lazy.compactMap({ numericDate($0, words: words) }).first { return numeric }
-        let numbers = words.compactMap { Int($0) }
-        guard let day = numbers.first(where: { (1 ... 32).contains($0) }) else { return nil }
-        let year = numbers.first { $0 >= 1000 }
-        if let month = words.lazy.compactMap({ AskVocabulary.bikramSambatMonths[$0] }).first {
-            return AskDate(.bikramSambat, year: year, month: month, day: day)
+    static func date(_ words: [String]) -> Reading<AskDate>? {
+        let marks = indices(words, AskVocabulary.bikramSambatMarks).union(indices(words, AskVocabulary.gregorianMarks))
+        for index in words.indices {
+            if let numeric = numericDate(words[index], words: words) { return Reading(value: numeric, used: marks.union([index])) }
         }
-        if let month = words.lazy.compactMap({ AskVocabulary.gregorianMonths[$0] }).first {
-            return AskDate(.gregorian, year: year, month: month, day: day)
+        guard let day = words.indices.first(where: { Int(words[$0]).map { (1 ... 32).contains($0) } ?? false }),
+              let dayValue = Int(words[day])
+        else { return nil }
+        let year = words.indices.first { Int(words[$0]).map { $0 >= 1000 } ?? false }
+        let yearValue = year.flatMap { Int(words[$0]) }
+        let used = marks.union([day]).union(year.map { [$0] } ?? [])
+        if let month = words.indices.first(where: { AskVocabulary.bikramSambatMonths[words[$0]] != nil }),
+           let value = AskVocabulary.bikramSambatMonths[words[month]] {
+            return Reading(value: AskDate(.bikramSambat, year: yearValue, month: value, day: dayValue), used: used.union([month]))
+        }
+        if let month = words.indices.first(where: { AskVocabulary.gregorianMonths[words[$0]] != nil }),
+           let value = AskVocabulary.gregorianMonths[words[month]] {
+            return Reading(value: AskDate(.gregorian, year: yearValue, month: value, day: dayValue), used: used.union([month]))
         }
         return nil
     }
@@ -42,14 +50,19 @@ extension AskParser {
     }
 
     /// Days from today: "tomorrow", "in 10 days", "३ दिन अघि", "2 weeks later".
-    static func offset(_ words: [String]) -> Int? {
-        if let relative = words.lazy.compactMap({ AskVocabulary.relativeDays[$0] }).first { return relative }
+    static func offset(_ words: [String]) -> Reading<Int>? {
+        if let index = words.indices.first(where: { AskVocabulary.relativeDays[words[$0]] != nil }),
+           let days = AskVocabulary.relativeDays[words[index]] {
+            return Reading(value: days, used: [index])
+        }
         for (index, word) in words.enumerated() {
             guard let unit = AskVocabulary.dayUnits[word], index > 0, let count = Int(words[index - 1]) else { continue }
-            let before = words[..<(index - 1)], after = words[(index + 1)...]
-            if after.contains(where: AskVocabulary.backward.contains) { return -count * unit }
-            if after.contains(where: AskVocabulary.forward.contains) || before.contains(where: AskVocabulary.forward.contains) {
-                return count * unit
+            let used: Set = [index - 1, index]
+            if let back = words.indices.first(where: { $0 > index && AskVocabulary.backward.contains(words[$0]) }) {
+                return Reading(value: -count * unit, used: used.union([back]))
+            }
+            if let ahead = words.indices.first(where: { $0 != index - 1 && $0 != index && AskVocabulary.forward.contains(words[$0]) }) {
+                return Reading(value: count * unit, used: used.union([ahead]))
             }
         }
         return nil

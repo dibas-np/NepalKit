@@ -10,6 +10,9 @@ struct AskSection: View {
     let show: (BikramSambatDate) -> Void
     @State private var question: String
 
+    /// The popover stays short; the calendar's search shows every answer.
+    static let rowLimit = 3
+
     init(ask: AskModel, settings: DisplaySettings, show: @escaping (BikramSambatDate) -> Void, question: String = "") {
         self.ask = ask
         self.settings = settings
@@ -24,16 +27,13 @@ struct AskSection: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
                 .glassEffect(in: .capsule)
-                .onSubmit { Task { await ask.submit(question, settings: settings) } }
-            if ask.isRouting {
-                ProgressView(Strings.askThinking)
-                    .controlSize(.small)
-            } else if ask.failed(question) {
+                .onSubmit { ask.submit(question) }
+            if ask.failed(question, settings: settings) {
                 Text(Strings.askNoAnswer)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            ForEach(ask.rows(for: question, settings: settings)) { row in
+            ForEach(ask.rows(for: question, settings: settings).prefix(Self.rowLimit)) { row in
                 AskAnswerRow(row: row, show: show, copy: { ask.copy(row) })
             }
         }

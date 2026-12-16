@@ -23,7 +23,6 @@ let package = Package(
             exclude: [
                 "App/AppModels.swift",
                 "App/NepalKitApp.swift",
-                "Ask/FoundationModelsAskRouter.swift",
                 "Calendar/AppleCalendar/EventKitCalendarSource.swift",
                 "Reminders/UserNotificationScheduler.swift",
                 "Assets.xcassets",

@@ -7,31 +7,63 @@ import NepalKitCore
 /// dates in either calendar, days from today, tithis, festivals.
 public enum AskParser {
     /// The question's structure, or nil when NepalKit can't read it without help.
-    /// A date, tithi or offset counts only when every word is one NepalKit
-    /// knows, so "Janai Purnima" is a festival and not a Purnima; any other
-    /// words are a festival's name.
+    /// A date, tithi or offset counts only when it uses every word that isn't
+    /// filler, so "Janai Purnima" is a festival and not a Purnima, and
+    /// "5 days after 1 Magh" is declined rather than read as 5 Magh. Words
+    /// NepalKit doesn't know are a festival's name.
     public static func parse(_ text: String) -> AskQuery? {
         let words = words(text)
-        let meaningful = words.filter { !AskVocabulary.filler.contains($0) && !AskVocabulary.suffixes.contains($0) }
+        let meaningful = Set(words.indices.filter { !AskVocabulary.filler.contains(words[$0]) && !AskVocabulary.suffixes.contains(words[$0]) })
         guard !meaningful.isEmpty else { return nil }
-        guard meaningful.allSatisfy(isRecognized) else {
-            return .festival(meaningful.map(droppingGenitive).joined(separator: " "))
+        guard meaningful.allSatisfy({ isRecognized(words[$0]) }) else {
+            let name = festivalName(meaningful.sorted().map { words[$0] })
+            return .festival(aliases[name] ?? name)
         }
-        return structured(words)
+        guard let reading = structured(words), meaningful.isSubset(of: reading.used) else { return nil }
+        return reading.value
     }
 
-    private static func structured(_ words: [String]) -> AskQuery? {
-        if let tithi = namedTithi(words) { return tithi }
-        let date = date(words)
-        let offset = offset(words)
-        if words.contains(where: AskVocabulary.tithiWords.contains) {
-            return .tithi(date, offset: offset ?? 0)
+    /// A festival's name as the question writes it, without filler or endings.
+    private static func festivalName(_ words: [String]) -> String {
+        words.filter { !AskVocabulary.filler.contains($0) && !AskVocabulary.suffixes.contains($0) }
+            .map(droppingGenitive).joined(separator: " ")
+    }
+
+    /// Other names for festivals, read the same way, so "Nepal Sambat New Year"
+    /// is not taken for "new year".
+    private static let aliases = Dictionary(
+        AskVocabulary.festivalAliases.map { (festivalName(words($0.key)), $0.value) }, uniquingKeysWith: { first, _ in first }
+    )
+
+    /// A reading, and the words it used.
+    struct Reading<Value> {
+        let value: Value
+        let used: Set<Int>
+    }
+
+    private static func structured(_ words: [String]) -> Reading<AskQuery>? {
+        let date = date(words), offset = offset(words)
+        let tithiWords = indices(words, AskVocabulary.tithiWords)
+        if let tithi = namedTithi(words) {
+            guard date == nil, offset == nil else { return nil }
+            return Reading(value: tithi.value, used: tithi.used.union(tithiWords))
         }
+        guard date == nil || offset == nil else { return nil }
+        let used = (date?.used ?? []).union(offset?.used ?? [])
+        if !tithiWords.isEmpty {
+            return Reading(value: .tithi(date?.value, offset: offset?.value ?? 0), used: used.union(tithiWords))
+        }
+        let until = indices(words, AskVocabulary.untilWords)
         if let date {
-            return words.contains(where: AskVocabulary.untilWords.contains) ? .daysUntil(date) : .day(date)
+            return Reading(value: until.isEmpty ? .day(date.value) : .daysUntil(date.value), used: used.union(until))
         }
-        if let offset { return .relative(offset) }
-        return words.contains(where: AskVocabulary.upcomingWords.contains) ? .upcoming : nil
+        if let offset { return Reading(value: .relative(offset.value), used: used) }
+        let upcoming = indices(words, AskVocabulary.upcomingWords)
+        return upcoming.isEmpty ? nil : Reading(value: .upcoming, used: upcoming)
+    }
+
+    static func indices(_ words: [String], _ vocabulary: Set<String>) -> Set<Int> {
+        Set(words.indices.filter { vocabulary.contains(words[$0]) })
     }
 
     private static func isRecognized(_ word: String) -> Bool {
@@ -62,7 +94,8 @@ public enum AskParser {
                 cleaned.append(character)
             }
         }
-        for (phrase, word) in phrases { cleaned = cleaned.replacing(phrase, with: word) }
+        cleaned = " \(cleaned) "
+        for (phrase, word) in phrases { cleaned = cleaned.replacing(" \(phrase) ", with: " \(word) ") }
         return cleaned.split(whereSeparator: \.isWhitespace).flatMap { splitEnding(String($0)) }
     }
 
@@ -72,6 +105,8 @@ public enum AskParser {
     private static let punctuation: Set<Character> = [",", "?", "!", "।", "॥", ".", ";", ":", "'", "\"", "(", ")", "’", "‘"]
     private static let phrases = [
         ("day after tomorrow", "parsi"), ("day before yesterday", "asti"), ("how many", "howmany"),
+        ("full moon", "purnima"), ("new moon", "aunsi"), ("a week", "1 week"), ("a fortnight", "2 weeks"),
+        ("fortnight", "2 weeks"), ("from today", "later"), ("from now", "later"),
         ("बि सं", "बिसं"), ("वि सं", "विसं"), ("ई सं", "ईसं"),
     ]
 
@@ -90,13 +125,18 @@ public enum AskParser {
             || AskVocabulary.tithis[word] != nil || AskVocabulary.newMoon.contains(word)
     }
 
-    private static func namedTithi(_ words: [String]) -> AskQuery? {
-        let paksha = words.lazy.compactMap { AskVocabulary.pakshas[$0] }.first
-        let lunarMonth = words.lazy.compactMap { AskVocabulary.bikramSambatMonths[$0] }.first
-        if words.contains(where: AskVocabulary.newMoon.contains) {
-            return .nextTithi(day: 15, paksha: .krishna, lunarMonth: lunarMonth)
+    private static func namedTithi(_ words: [String]) -> Reading<AskQuery>? {
+        let paksha = words.indices.first { AskVocabulary.pakshas[words[$0]] != nil }
+        let lunarMonth = words.indices.first { AskVocabulary.bikramSambatMonths[words[$0]] != nil }
+        let month = lunarMonth.flatMap { AskVocabulary.bikramSambatMonths[words[$0]] }
+        let used = Set([paksha, lunarMonth].compactMap(\.self))
+        if let newMoon = words.indices.first(where: { AskVocabulary.newMoon.contains(words[$0]) }) {
+            return Reading(value: .nextTithi(day: 15, paksha: .krishna, lunarMonth: month), used: used.union([newMoon]))
         }
-        guard let day = words.lazy.compactMap({ AskVocabulary.tithis[$0] }).first else { return nil }
-        return .nextTithi(day: day, paksha: day == 15 ? (paksha ?? .shukla) : paksha, lunarMonth: lunarMonth)
+        guard let index = words.indices.first(where: { AskVocabulary.tithis[words[$0]] != nil }),
+              let day = AskVocabulary.tithis[words[index]]
+        else { return nil }
+        let named = paksha.flatMap { AskVocabulary.pakshas[words[$0]] }
+        return Reading(value: .nextTithi(day: day, paksha: day == 15 ? (named ?? .shukla) : named, lunarMonth: month), used: used.union([index]))
     }
 }

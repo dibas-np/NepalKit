@@ -87,6 +87,21 @@ enum AskVocabulary {
         "kahile", "कहिले", "हो", "छ", "पर्छ", "पर्ने", "को", "मिति", "आउने", "अर्को", "arko",
     ]
 
+    /// Other names people use for a festival, to the name NepalKit's data
+    /// gives it.
+    static let festivalAliases: [String: String] = [
+        "festival of lights": "Laxmi Puja", "deepawali": "Laxmi Puja", "dipawali": "Laxmi Puja", "diwali": "Laxmi Puja",
+        "deepavali": "Laxmi Puja", "दीपावली": "Laxmi Puja",
+        "festival of colours": "Holi", "festival of colors": "Holi", "fagu": "Holi", "phagu": "Holi", "फागु": "Holi",
+        "dasain": "Dashain", "dasai": "Dashain", "dussehra": "Dashain", "दसैं": "Dashain", "दसैँ": "Dashain", "दशैँ": "Dashain",
+        "tiwar": "Tihar", "tij": "Teej", "तीज": "Teej", "women's festival": "Teej",
+        "nepali new year": "Nepali New Year", "new year": "Nepali New Year", "नयाँ वर्ष": "Nepali New Year",
+        "brothers and sisters": "Bhai Tika", "bhaitika": "Bhai Tika", "भाइटीका": "Bhai Tika",
+        "makar sankranti": "Maghe Sankranti", "maghi": "Maghi",
+        "shivratri": "Maha Shivaratri", "shivaratri": "Maha Shivaratri", "buddha purnima": "Buddha Jayanti",
+        "rakhi": "Raksha Bandhan", "xmas": "Christmas", "mothers day": "Mother's Day", "fathers day": "Father's Day",
+    ]
+
     /// Nepali endings dropped when the word alone is known, as in "आजको" or "दिनपछि".
     static let suffixes = ["को", "का", "की", "मा", "पछि", "सम्म"]
 

@@ -5,7 +5,6 @@ import NepalKitCore
 extension Strings {
     static let askLabel = "Ask NepalKit"
     static let askPrompt = "Ask: next Purnima, in 10 days, दशैं कहिले"
-    static let askThinking = "Thinking…"
     static let askNoAnswer = "NepalKit couldn't read that. Try a date, “in 10 days”, a tithi or a festival's name."
     static let askAnswerSection = "Answer"
     static let showInCalendarLabel = "Show in Calendar"

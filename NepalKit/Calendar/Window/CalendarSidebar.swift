@@ -29,7 +29,6 @@ struct CalendarSidebar: View {
             }
         }
         .searchable(text: $model.searchText, placement: .sidebar, prompt: Strings.searchCalendarPrompt)
-        .onSubmit(of: .search) { Task { await model.ask?.submit(model.searchText, settings: settings) } }
         .safeAreaInset(edge: .bottom) {
             TodayInNepalCard(settings: settings)
                 .padding()
@@ -65,9 +64,7 @@ private struct CalendarSearchResults: View {
     var body: some View {
         let results = model.searchResults(settings: settings)
         Section(Strings.searchResultsSection) {
-            if model.ask?.isRouting == true {
-                ProgressView(Strings.askThinking).controlSize(.small)
-            } else if results.isEmpty {
+            if results.isEmpty {
                 Text(Strings.noSearchResults).foregroundStyle(.secondary)
             }
             ForEach(results) { result in

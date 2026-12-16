@@ -99,6 +99,10 @@ extension View {
         monthGrid: MonthGridModel(now: AppData.previewInstant),
         dataset: AppData.dataset,
         updates: UpdateCheckModel(service: PreviewUpdateService()),
+        calendarWindow: CalendarWindowModel(
+            grid: MonthGridModel(now: AppData.previewInstant),
+            ask: AskModel(timeZone: { .nepal }, now: { AppData.previewInstant })
+        ),
         close: {}
     )
     .padding()
