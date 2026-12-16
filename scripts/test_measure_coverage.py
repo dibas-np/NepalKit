@@ -102,6 +102,8 @@ struct CalendarToolbar: ToolbarContent {
         self.assertTrue(mc.view_only_file("NepalKit/Calendar/Window/CalendarToolbar.swift"))
         self.assertFalse(mc.view_only_file("NepalKit/Calendar/Window/CalendarWindowModel.swift"))
         self.assertFalse(mc.view_only_file("NepalKit/Popover/PopoverView.swift"))
+        self.assertTrue(mc.view_only_file("NepalKit/Popover/Today/TodayDestination.swift"))
+        self.assertFalse(mc.view_only_file("NepalKit/Popover/Today/TodayOverview.swift"))
         self.assertFalse(mc.view_only_file("NepalKit/does-not-exist.swift"))
 
 

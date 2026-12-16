@@ -15,4 +15,6 @@ enum Symbols: String, CaseIterable {
     case closeDetails = "xmark.circle.fill"
     case calendar = "calendar"
     case inspector = "sidebar.trailing"
+    case sunrise = "sunrise"
+    case copy = "doc.on.doc"
 }

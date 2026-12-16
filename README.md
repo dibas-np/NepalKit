@@ -15,7 +15,8 @@
 ## Features
 
 - Today's Bikram Sambat date in the menu bar, with an optional weekday, year, and time.
-- A month calendar with Gregorian dates, and the festivals and public holidays of 2083.
+- A month calendar with Gregorian dates, and the festivals and public holidays of 2083, in the popover or its own window.
+- Each day's tithi, nakshatra, and Kathmandu sunrise and sunset, computed from the positions of the Sun and the Moon.
 - Nepal Time (UTC+5:45), with your local time beside it when the two differ.
 - Conversion from Bikram Sambat to Gregorian and back.
 - Latin or Devanagari digits, and Nepali or transliterated month and weekday names.
@@ -39,8 +40,11 @@ Each release is signed and notarized. NepalKit updates itself through Sparkle.
 
 Click the date in the menu bar to open NepalKit.
 
-- **Today** shows the month calendar. Click a day to see its details, then click **Copy** or **Add to Calendar**.
+- **Today** shows today's date, Nepal Time, the tithi, Kathmandu sunrise and sunset, and what's coming up.
+- **Month** shows the month calendar. Click a day to see its details, then click **Copy** or **Add to Calendar**.
 - **Converter** converts a date in either direction.
+- **Clocks** shows Nepal Time beside your Mac's time.
+- **Open Calendar** opens the calendar in its own window, with each day's tithi and sun times beside the month.
 - The gear button opens Settings, where you choose the digits, the month names, the menu-bar format, and launch at login.
 
 The date follows Nepal Time by default. To follow your Mac's time zone instead, choose **Settings** > **General** > **Time zone** > **My time zone**.

@@ -6,18 +6,12 @@ import Testing
 
 @MainActor
 struct PopoverDestinationTests {
-    @Test func segmentTitlesNameTheirDestinations() {
-        #expect(PopoverDestination.today.title == Strings.todayLabel)
-        #expect(PopoverDestination.convert.title == Strings.converterLabel)
+    @Test func theTabsAreTodayMonthConvertAndClocks() {
+        #expect(PopoverDestination.allCases.map(\.title) == ["Today", "Month", Strings.converterLabel, "Clocks"])
     }
 
     @Test func destinationTitlesAreDistinct() {
-        #expect(PopoverDestination.today.title != PopoverDestination.convert.title)
-    }
-
-    @Test func everyDestinationHasATitle() {
-        for destination in PopoverDestination.allCases {
-            #expect(!destination.title.isEmpty)
-        }
+        let titles = PopoverDestination.allCases.map(\.title)
+        #expect(Set(titles).count == titles.count)
     }
 }

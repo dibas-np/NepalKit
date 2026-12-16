@@ -6,12 +6,16 @@ import NepalKitCore
 
 enum PopoverDestination: String, CaseIterable {
     case today
+    case month
     case convert
+    case clocks
 
     var title: String {
         switch self {
         case .today: Strings.todayLabel
+        case .month: Strings.monthLabel
         case .convert: Strings.converterLabel
+        case .clocks: Strings.clocksLabel
         }
     }
 }
@@ -31,24 +35,26 @@ struct PopoverView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HeaderBar(clock: clock, settings: settings.settings)
-
             DestinationTabs(selection: $destination)
 
             ZStack(alignment: .topLeading) {
-                VStack(alignment: .leading, spacing: 8) {
-                    TodaySection(clock: clock, settings: settings.settings, dataset: dataset)
-                    Divider()
-                    MonthGridView(
-                        model: monthGrid, settings: settings.settings, clock: clock,
-                        isActive: destination == .today
-                    )
-                    ClocksSection(clock: clock, settings: settings.settings)
-                }
+                TodayDestination(
+                    clock: clock, settings: settings.settings, dataset: dataset,
+                    openCalendar: { openWindow(id: CalendarWindow.id) }
+                )
                 .destinationLayer(isShowing: destination == .today)
+
+                MonthGridView(
+                    model: monthGrid, settings: settings.settings, clock: clock,
+                    isActive: destination == .month
+                )
+                .destinationLayer(isShowing: destination == .month)
 
                 ConverterView(model: converter, settings: settings.settings)
                     .destinationLayer(isShowing: destination == .convert)
+
+                ClocksDestination(clock: clock, digits: settings.settings.digits)
+                    .destinationLayer(isShowing: destination == .clocks)
             }
             .animation(.default, value: destination)
         }
@@ -57,13 +63,8 @@ struct PopoverView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .task { await clock.refreshWhileVisible() }
 
-        PopoverFooter(
-            openCalendar: { openWindow(id: CalendarWindow.id) },
-            openSettings: { openSettings() },
-            updates: updates
-        )
+        PopoverFooter(openSettings: { openSettings() }, updates: updates)
     }
-
 }
 
 extension View {
@@ -100,76 +101,3 @@ extension View {
     .padding()
 }
 #endif
-
-private struct HeaderBar: View {
-    let clock: ClockModel
-    let settings: DisplaySettings
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(Strings.appName)
-                .font(.subheadline.weight(.semibold))
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
-            Text(settings.digits.formatTime(.distantPast, in: .gmt))
-                .hidden()
-                .overlay(alignment: .trailing) {
-                    HeaderClockTime(clock: clock, digits: settings.digits)
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-        }
-    }
-}
-
-private struct HeaderClockTime: View {
-    let clock: ClockModel
-    let digits: DigitScript
-
-    var body: some View {
-        Text(clock.headerTimeString(digits: digits))
-            .accessibilityLabel(
-                "\(clock.headerClockLabel): \(clock.headerTimeString(digits: .latin))"
-            )
-    }
-}
-
-private struct ClocksSection: View {
-    let clock: ClockModel
-    let settings: DisplaySettings
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if clock.showsSecondaryClock {
-                Divider()
-                Label {
-                    Text(settings.digits.formatTime(.distantPast, in: .gmt))
-                        .hidden()
-                        .overlay(alignment: .leading) {
-                            SecondaryClockTime(clock: clock, digits: settings.digits)
-                        }
-                } icon: {
-                    Text(clock.secondaryClockLabel)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .font(.title3)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-private struct SecondaryClockTime: View {
-    let clock: ClockModel
-    let digits: DigitScript
-
-    var body: some View {
-        Text(clock.secondaryTimeString(digits: digits))
-            .accessibilityLabel("\(clock.secondaryClockLabel): \(clock.secondaryTimeString(digits: .latin))")
-    }
-}

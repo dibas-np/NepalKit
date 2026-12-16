@@ -212,8 +212,4 @@ struct MonthGridModelTests {
         #expect(spoken.components(separatedBy: weekday).count == 2)
         #expect(spoken == "1 Kartik 2083. 18 October 2026, Sunday")
     }
-
-    @Test func theMonthLivesInTodayNotItsOwnTab() {
-        #expect(PopoverDestination.allCases == [.today, .convert])
-    }
 }

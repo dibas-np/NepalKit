@@ -3,7 +3,6 @@
 import SwiftUI
 
 struct PopoverFooter: View {
-    let openCalendar: () -> Void
     let openSettings: () -> Void
     let updates: UpdateCheckModel
 
@@ -18,7 +17,6 @@ struct PopoverFooter: View {
                         updateButton
                     }
 
-                    calendarButton
                     settingsButton
                     quitButton
                 }
@@ -35,18 +33,6 @@ struct PopoverFooter: View {
             .symbolRenderingMode(.monochrome)
             .accessibilityLabel(Strings.updateButtonLabelSpoken)
             .accessibilityHint(Strings.updateButtonHelp)
-    }
-
-    private var calendarButton: some View {
-        Button(Strings.openCalendarLabel, systemImage: Symbols.calendar.rawValue) {
-            WindowPresentation.present(open: openCalendar)
-        }
-        .labelStyle(.iconOnly)
-        .buttonStyle(.glass)
-        .font(.caption)
-        .symbolRenderingMode(.monochrome)
-        .help(Strings.openCalendarHelp)
-        .accessibilityHint(Strings.openCalendarHelp)
     }
 
     private var settingsButton: some View {
