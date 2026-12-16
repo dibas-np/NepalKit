@@ -30,7 +30,7 @@ _DECLARATION = re.compile(
     r"(?:(?:private|fileprivate|internal|public|final|nonisolated)\s+)*"
     r"(struct|class|enum|actor|extension|protocol|func|var|let|typealias)\s+(\w+)([^{]*)",
 )
-_VIEW_CONFORMANCE = re.compile(r"^\s*:\s*(View|ToolbarContent)\b")
+_VIEW_CONFORMANCE = re.compile(r"^\s*(?:<[^>]*>)?\s*:\s*(View|ToolbarContent)\b")
 
 
 def is_view_only(source: str) -> bool:

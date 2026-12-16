@@ -68,6 +68,14 @@ struct CalendarToolbar: ToolbarContent {
 """
         self.assertTrue(mc.is_view_only(source))
 
+    def test_a_generic_view_struct_is_a_view(self):
+        source = "import SwiftUI\n\nprivate struct Tile<Value: View, Detail: View>: View {\n    var body: some View { EmptyView() }\n}\n"
+        self.assertTrue(mc.is_view_only(source))
+
+    def test_a_generic_non_view_struct_is_not(self):
+        source = "struct Box<Value: View>: Hashable {}\n"
+        self.assertFalse(mc.is_view_only(source))
+
     def test_any_other_declaration_keeps_the_file_measured(self):
         for extra in (
             "enum PopoverDestination { case today }",
