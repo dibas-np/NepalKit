@@ -5,6 +5,13 @@ and until 1.0 a minor release can change the public API. The NepalKit app has
 its own version numbers and its own
 [changelog](https://github.com/dibas-np/NepalKit/blob/develop/CHANGELOG.md).
 
+## Unreleased
+
+- `DayPanchang` gives a day's tithi, nakshatra, purnimanta lunar month, and
+  Kathmandu sunrise and sunset, computed from the positions of the Sun and the
+  Moon. `Tithi`, `Paksha`, `Nakshatra`, and `LunarMonth` name them in Nepali or
+  transliterated.
+
 ## 0.2.0 — 2026-11-22
 
 This release reworks the API for use outside NepalKit, and it breaks every
