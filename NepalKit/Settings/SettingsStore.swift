@@ -20,13 +20,16 @@ nonisolated struct SettingsStore {
     static let calendarShowsHolidaysKey = "calendarShowsHolidays"
     static let hiddenCalendarIDsKey = "hiddenCalendarIDs"
     static let followedFestivalsKey = "followedFestivals"
+    static let greetingFromKey = "greetingFrom"
+    /// The defaults SwiftUI's `@AppStorage` reads, the same App Group defaults.
+    static var sharedDefaults: UserDefaults { AppGroup.defaults }
 
     private static let movedToSharedKey = "settingsMovedToAppGroup"
     static let sharedKeys = [
         digitScriptKey, monthNameStyleKey, menuBarShowsWeekdayKey, menuBarShowsYearKey, menuBarShowsTimeKey,
         menuBarUsesTwentyFourHourClockKey, menuBarShowsSecondsKey, timeReferenceKey, menuBarLabelStyleKey,
         menuBarShowsMoonPhaseKey, newDayStartKey, calendarShowsFestivalsKey, calendarShowsHolidaysKey,
-        hiddenCalendarIDsKey, followedFestivalsKey,
+        hiddenCalendarIDsKey, followedFestivalsKey, greetingFromKey,
     ]
 
     private let defaults: UserDefaults

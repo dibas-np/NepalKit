@@ -30,4 +30,13 @@ nonisolated extension Strings {
     static let searchCalendarPrompt = "Search dates, festivals"
     static let searchResultsSection = "Results"
     static let noSearchResults = "No dates or festivals match."
+    static let greetingCardSection = "Greeting card"
+    static let greetingFromLabel = "From"
+    static func greetingFrom(_ name: String) -> String { "From \(name)" }
+    static let greetingStyleLabel = "Style"
+    static let greetingStyleClassic = "Classic"
+    static let greetingStyleFestive = "Festive"
+    static let greetingStyleEvening = "Evening"
+    static let greetingStylePlain = "Plain"
+    static let shareGreetingLabel = "Share Greeting"
 }

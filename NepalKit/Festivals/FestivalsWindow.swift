@@ -158,6 +158,7 @@ private struct FestivalDetail: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+            GreetingCardSection(item: item, settings: settings)
             Section {
                 Text(Strings.festivalDataNote)
                     .font(.footnote)
