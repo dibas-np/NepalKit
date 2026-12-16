@@ -27,6 +27,7 @@ struct PopoverView: View {
     let monthGrid: MonthGridModel
     @Environment(\.openSettings) private var openSettings
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismiss) private var dismiss
     let dataset: CalendarDataset
     let updates: UpdateCheckModel
     @State private var destination: PopoverDestination = .today
@@ -40,7 +41,10 @@ struct PopoverView: View {
             ZStack(alignment: .topLeading) {
                 TodayDestination(
                     clock: clock, settings: settings.settings, dataset: dataset,
-                    openCalendar: { openWindow(id: CalendarWindow.id) }
+                    openCalendar: {
+                        dismiss()
+                        openWindow(id: CalendarWindow.id)
+                    }
                 )
                 .destinationLayer(isShowing: destination == .today)
 
