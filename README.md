@@ -20,9 +20,9 @@
 - Nepal Time (UTC+5:45), with your local time beside it when the two differ.
 - Conversion from Bikram Sambat to Gregorian and back.
 - Latin or Devanagari digits, and Nepali or transliterated month and weekday names.
-- Siri and Shortcuts actions for today's, tomorrow's, and yesterday's date, and for conversion.
+- Siri and Shortcuts actions for today's, tomorrow's, and yesterday's date, today's tithi, festivals, conversion, and date math.
 - A standalone Apple Watch app with complications.
-- An MCP server, so Claude and other AI assistants convert dates with NepalKit's table instead of searching the web.
+- An MCP server, so Claude and other AI assistants convert dates, count days, and find festivals and tithis with NepalKit's data instead of searching the web.
 
 NepalKit works offline and has no account of its own, analytics, or telemetry. It goes online to check for updates and, through your own iCloud, to sync your events, family clocks and display settings between your Macs and your Apple Watch.
 
@@ -49,11 +49,11 @@ Click the date in the menu bar to open NepalKit.
 
 The date follows Nepal Time by default. To follow your Mac's time zone instead, choose **Settings** > **General** > **Time zone** > **My time zone**.
 
-To ask Siri, say "What is today's Nepali date with NepalKit", "What is tomorrow's Nepali date with NepalKit" or "When is Maghe Sankranti with NepalKit". **Settings** > **General** > **Siri & Shortcuts** lists a phrase for each action.
+To ask Siri, say "What is today's Nepali date with NepalKit", "What is tomorrow's Nepali date with NepalKit", "What is today's tithi with NepalKit" or "When is Maghe Sankranti with NepalKit". **Settings** > **General** > **Siri & Shortcuts** lists a phrase for each action.
 
 ## Use with AI assistants
 
-NepalKit includes a [Model Context Protocol](https://modelcontextprotocol.io) server. An assistant such as Claude uses it to convert dates with the same table as the menu bar, instead of searching the web. The server works offline and updates with the app. It offers three tools: `ad_to_bs`, `bs_to_ad`, and `today_bs`. They cover the dates listed under [Supported dates](#supported-dates).
+NepalKit includes a [Model Context Protocol](https://modelcontextprotocol.io) server. An assistant such as Claude uses it to work with dates from the same data as the menu bar, instead of searching the web. The server works offline and updates with the app, and it shares nothing personal. Its tools convert dates (`ad_to_bs`, `bs_to_ad`, `today_bs`), count and add days (`days_between`, `add_days`), find festivals (`festival_date`, `upcoming_festivals`), and give tithis (`tithi`, `next_tithi`). They cover the dates listed under [Supported dates](#supported-dates).
 
 To add it to Claude Code, run:
 

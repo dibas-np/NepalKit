@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
+import CoreData
 import Foundation
 import SwiftData
 
@@ -41,5 +42,10 @@ public enum LocalStore {
         }
         guard syncs, let synced = try? open(CloudSync.database(syncs: true)) else { return try open(.none) }
         return synced
+    }
+
+    /// Each change iCloud brings into a store, so a model can fetch again.
+    public static func remoteChanges() -> NotificationCenter.Notifications {
+        NotificationCenter.default.notifications(named: .NSPersistentStoreRemoteChange)
     }
 }

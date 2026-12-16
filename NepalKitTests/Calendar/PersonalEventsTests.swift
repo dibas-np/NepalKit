@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
+import CoreData
 import Foundation
 import NepalKitCore
 import NepalKitStore
+import SwiftData
 import Testing
 @testable import NepalKit
 
@@ -61,6 +63,20 @@ struct PersonalEventsTests {
         model.delete(event)
         #expect(model.events(on: poush6).isEmpty)
         #expect(model.events.count == 1)
+    }
+
+    @Test func eventsFromAnotherDeviceAppearWhenICloudBringsThem() async throws {
+        let container = try LocalStore.container(inMemory: true)
+        let model = PersonalEventsModel(container: container)
+        let other = ModelContext(container)
+        other.insert(PersonalEvent(title: "Exam", date: poush6))
+        try other.save()
+        #expect(model.events.isEmpty)
+        for _ in 0 ..< 200 where model.events.isEmpty {
+            NotificationCenter.default.post(name: .NSPersistentStoreRemoteChange, object: nil)
+            await Task.yield()
+        }
+        #expect(model.events.map(\.title) == ["Exam"])
     }
 
     @Test func theCalendarShowsEventsInPurpleAndAddsThemToAppleCalendar() async throws {

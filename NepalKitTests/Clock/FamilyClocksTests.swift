@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
+import CoreData
 import Foundation
 import NepalKitCore
 import NepalKitStore
+import SwiftData
 import Testing
 @testable import NepalKit
 
@@ -30,6 +32,23 @@ struct FamilyClocksTests {
         #expect(model.bestWindow(now: try TestDates.utc(2026, 12, 16, 6, 0), reference: .nepal) != nil)
         model.delete(model.members[0])
         #expect(model.members.map(\.name) == ["Dai"])
+    }
+
+    @Test func iCloudsChangesArriveAndTheSameCityFromSetupIsKeptOnce() async throws {
+        let container = try LocalStore.container(inMemory: true)
+        let model = FamilyClocksModel(container: container)
+        model.add(name: "Kathmandu", city: "Kathmandu", timeZone: .nepal)
+        // Another Mac's setup added the same city, and someone else; iCloud brings both in.
+        let other = ModelContext(container)
+        other.insert(FamilyMember(name: "Kathmandu", city: "Kathmandu", timeZone: .nepal))
+        other.insert(FamilyMember(name: "Dai", city: "Sydney", timeZone: try zone("Australia/Sydney")))
+        try other.save()
+        #expect(model.members.count == 1)
+        for _ in 0 ..< 200 where model.members.count != 2 {
+            NotificationCenter.default.post(name: .NSPersistentStoreRemoteChange, object: nil)
+            await Task.yield()
+        }
+        #expect(model.members.map(\.name).sorted() == ["Dai", "Kathmandu"])
     }
 
     @Test func clocksSayWhenTheirDayDiffers() throws {

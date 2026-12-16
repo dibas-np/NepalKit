@@ -19,6 +19,12 @@ final class FamilyClocksModel {
     init(container: ModelContainer) {
         self.container = container
         reload()
+        Task { [weak self] in
+            for await _ in LocalStore.remoteChanges() {
+                guard let self else { return }
+                mergeDuplicates()
+            }
+        }
     }
 
     func add(name: String, city: String, timeZone: TimeZone) {
@@ -76,5 +82,18 @@ final class FamilyClocksModel {
 
     private func reload() {
         members = (try? context.fetch(FetchDescriptor<FamilyMember>(sortBy: [SortDescriptor(\.order)]))) ?? []
+    }
+
+    /// Fetches what iCloud brought, keeping the first of any people two devices
+    /// each added, as setup does on every Mac for the cities chosen.
+    func mergeDuplicates() {
+        reload()
+        var seen = Set<[String]>()
+        let duplicates = members.sorted { $0.createdAt < $1.createdAt }.filter { member in
+            !seen.insert([member.name, member.city, member.timeZoneIdentifier]).inserted
+        }
+        guard !duplicates.isEmpty else { return }
+        duplicates.forEach(context.delete)
+        save()
     }
 }

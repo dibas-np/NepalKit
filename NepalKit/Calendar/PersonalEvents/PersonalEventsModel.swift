@@ -23,6 +23,12 @@ final class PersonalEventsModel {
         self.container = container
         self.dataset = dataset
         reload()
+        Task { [weak self] in
+            for await _ in LocalStore.remoteChanges() {
+                guard let self else { return }
+                reload()
+            }
+        }
     }
 
     @discardableResult
