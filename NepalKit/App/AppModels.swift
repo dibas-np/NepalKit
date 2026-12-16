@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Dibas Sigdel
+import AppKit
+import NepalKitCore
+import NepalKitStore
+
+/// Every model the app's scenes and its menu bar item share, made once at launch.
+@MainActor
+final class AppModels {
+    let settings = DisplaySettingsModel()
+    let menuBar: MenuBarModel
+    let clock: ClockModel
+    let converter: ConverterModel
+    let monthGrid: MonthGridModel
+    let appleCalendar = AppleCalendarModel(source: EventKitCalendarSource(), store: SettingsStore())
+    let family: FamilyClocksModel?
+    let calendarWindow: CalendarWindowModel
+    let festivals: FestivalsModel
+    let reminders: RemindersModel
+    let converterWindow: ConverterModel
+    let dateMath: DateMathModel
+    let onboarding: OnboardingModel
+    let loginItem = LoginItemModel()
+    let updates = UpdateCheckModel(service: SparkleUpdateService())
+    let metadataCache = DeferredAppMetadata()
+
+    init() {
+        let zone = settings.timeReference.timeZone
+        menuBar = MenuBarModel(store: SettingsStore(), timeZone: zone)
+        clock = ClockModel(timeReference: settings.timeReference)
+        converter = ConverterModel(timeZone: zone)
+        monthGrid = MonthGridModel(timeZone: zone)
+        let localStore = try? LocalStore.container()
+        family = localStore.map { FamilyClocksModel(container: $0) }
+        calendarWindow = CalendarWindowModel(
+            grid: MonthGridModel(timeZone: zone), store: SettingsStore(), appleCalendar: appleCalendar,
+            personalEvents: localStore.map { PersonalEventsModel(container: $0) }
+        )
+        festivals = FestivalsModel(timeZone: zone, store: SettingsStore())
+        reminders = RemindersModel(
+            scheduler: UserNotificationScheduler(), settings: settings, store: SettingsStore(),
+            personalEvents: calendarWindow.personalEvents, festivals: festivals, family: family
+        )
+        converterWindow = ConverterModel(timeZone: zone)
+        dateMath = DateMathModel(timeZone: zone)
+        onboarding = OnboardingModel(
+            settings: settings, store: SettingsStore(), family: family, appleCalendar: appleCalendar, reminders: reminders
+        )
+    }
+
+    /// Starts what runs for the app's lifetime: the time zone follow, login item,
+    /// updates, reminders and the menu bar item.
+    func start() {
+        settings.observeTimeReference { [weak menuBar, weak clock, weak monthGrid, weak calendarWindow] reference in
+            menuBar?.setTimeZone(reference.timeZone)
+            clock?.setTimeReference(reference)
+            monthGrid?.setTimeZone(reference.timeZone, now: .now)
+            calendarWindow?.grid.setTimeZone(reference.timeZone, now: .now)
+        }
+        loginItem.ensureDefaultOn()
+        updates.start()
+        Task { await reminders.keepScheduled() }
+        AppDelegate.statusItem = StatusItemController(
+            menuBar: menuBar, settings: settings, updates: updates, clock: clock, converter: converter, monthGrid: monthGrid,
+            appleCalendar: appleCalendar, calendarWindow: calendarWindow, family: family
+        )
+    }
+}

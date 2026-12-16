@@ -19,6 +19,7 @@ let package = Package(
                 .product(name: "NepalKitStore", package: "NepalKitStore"),
             ],
             exclude: [
+                "App/AppModels.swift",
                 "App/NepalKitApp.swift",
                 "Calendar/AppleCalendar/EventKitCalendarSource.swift",
                 "Reminders/UserNotificationScheduler.swift",

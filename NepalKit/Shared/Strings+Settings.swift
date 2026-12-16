@@ -35,4 +35,22 @@ extension Strings {
     static func bestTimeToCall(_ window: String) -> String { "Best time for everyone today: \(window)" }
     static let noTimeEveryoneIsAwake = "No time today when everyone is awake."
     static let kathmandu = "Kathmandu"
+    static let welcomeWindowTitle = "Welcome"
+    static let welcomeTitle = "Welcome to NepalKit"
+    static let welcomeSubtitle = "A few quick choices and you are set."
+    static let onboardingDatesQuestion = "How should dates look?"
+    static let onboardingDevanagari = "Devanagari"
+    static let onboardingLatin = "Latin"
+    static let onboardingCitiesQuestion = "Who do you keep time with?"
+    static let onboardingCalendarQuestion = "Show your calendar events?"
+    static let onboardingRemindersQuestion = "Remind you of holidays and festivals?"
+    static let onboardingRemindersToggle = "Send reminders"
+    static let allowCalendarLabel = "Allow Calendar"
+    static let calendarAllowed = "Your calendar events will show on the Bikram Sambat calendar."
+    static let onboardingDone = "Done"
+    static let aboutCredits = """
+        Bikram Sambat dates, festivals and public holidays come from the national Panchanga and the Home Ministry's \
+        notices. Tithi, nakshatra and sun times are computed from the Sun and the Moon. Free software under the GNU GPL, \
+        version 3 or later.
+        """
 }

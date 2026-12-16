@@ -46,9 +46,7 @@ struct StatusMenu: View {
             }
             Section {
                 Button(Strings.checkForUpdatesLabel, action: updates.checkNow)
-                Button(Strings.aboutMenuLabel) {
-                    WindowPresentation.present(open: { NSApp.orderFrontStandardAboutPanel(nil) })
-                }
+                Button(Strings.aboutMenuLabel, action: AboutPanel.show)
                 Button(Strings.settingsLabel) { WindowPresentation.present(open: { openSettings() }) }
                     .keyboardShortcut(",")
             }

@@ -25,6 +25,7 @@ nonisolated struct SettingsStore {
     static let remindsFestivalsKey = "remindsFestivals"
     static let remindsBirthdaysKey = "remindsBirthdays"
     static let remindsCallWindowKey = "remindsCallWindow"
+    static let onboardingCompletedKey = "onboardingCompleted"
     /// The defaults SwiftUI's `@AppStorage` reads, the same App Group defaults.
     static var sharedDefaults: UserDefaults { AppGroup.defaults }
 
@@ -34,7 +35,7 @@ nonisolated struct SettingsStore {
         menuBarUsesTwentyFourHourClockKey, menuBarShowsSecondsKey, timeReferenceKey, menuBarLabelStyleKey,
         menuBarShowsMoonPhaseKey, newDayStartKey, calendarShowsFestivalsKey, calendarShowsHolidaysKey,
         hiddenCalendarIDsKey, followedFestivalsKey, greetingFromKey, remindsHolidaysKey, remindsFestivalsKey,
-        remindsBirthdaysKey, remindsCallWindowKey,
+        remindsBirthdaysKey, remindsCallWindowKey, onboardingCompletedKey,
     ]
 
     private let defaults: UserDefaults
@@ -149,5 +150,10 @@ nonisolated struct SettingsStore {
     var remindsCallWindow: Bool {
         get { defaults.bool(forKey: Self.remindsCallWindowKey) }
         nonmutating set { defaults.set(newValue, forKey: Self.remindsCallWindowKey) }
+    }
+
+    var onboardingCompleted: Bool {
+        get { defaults.bool(forKey: Self.onboardingCompletedKey) }
+        nonmutating set { defaults.set(newValue, forKey: Self.onboardingCompletedKey) }
     }
 }
