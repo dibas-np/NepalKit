@@ -8,7 +8,10 @@ import SwiftUI
 struct FamilyPage: View {
     @State private var people: [WatchPerson] = []
 
-    private let settings = DisplaySettings.watch
+    @AppStorage(WatchSettings.digitsKey) private var digits = ""
+    @AppStorage(WatchSettings.monthNamesKey) private var monthNames = ""
+
+    private var settings: DisplaySettings { WatchSettings.display(in: .standard) }
 
     var body: some View {
         TimelineView(.everyMinute) { context in

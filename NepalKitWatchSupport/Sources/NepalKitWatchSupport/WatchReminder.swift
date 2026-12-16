@@ -59,6 +59,31 @@ public struct WatchReminder: Hashable, Sendable {
         return Array(reminders.filter { $0.fireDate > now }.sorted { $0.fireDate < $1.fireDate }.prefix(limit))
     }
 
+    /// Reminders the wearer asked for, kept when the evening ones are replaced.
+    public static let followedPrefix = "followed-"
+    public static let morningHour = 9
+    public static let festivalLead = 2
+
+    /// A reminder two days before `row`'s day at 9 AM where the wearer is, or
+    /// the day before when that has passed; nil when even that has.
+    public static func festival(_ row: WatchFestivalRow, now: Date, localTimeZone: TimeZone = .current) -> WatchReminder? {
+        let fire = [festivalLead, 1].lazy.compactMap { lead in
+            row.gregorian.advanced(byDays: -lead).flatMap { morning($0, in: localTimeZone) }
+        }.first { $0 > now }
+        return fire.map {
+            WatchReminder(
+                id: "\(followedPrefix)\(row.id)", title: row.name, body: "\(row.dateText) · \(row.gregorianText)", category: .festivals,
+                fireDate: $0
+            )
+        }
+    }
+
+    private static func morning(_ day: GregorianDate, in zone: TimeZone) -> Date? {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        return calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day, hour: morningHour))
+    }
+
     /// 6 PM on the day before `day`, where the wearer is.
     private static func evening(before day: GregorianDate, in zone: TimeZone) -> Date? {
         guard let eve = day.advanced(byDays: -1) else { return nil }

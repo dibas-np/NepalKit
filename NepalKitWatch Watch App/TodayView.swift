@@ -25,11 +25,22 @@ struct TodayView: View {
         }
         .navigationTitle("NepalKit")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink {
+                    WatchSettingsView()
+                } label: {
+                    Label(WatchDayCopy.settingsTitle, systemImage: "gearshape")
+                }
+            }
+        }
     }
 }
 
 struct TodayScreen: View {
     let model: TodayModel
+    @AppStorage(WatchSettings.digitsKey) private var digits = ""
+    @AppStorage(WatchSettings.monthNamesKey) private var monthNames = ""
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
@@ -40,6 +51,8 @@ struct TodayScreen: View {
             TodayStateView(display: isLuminanceReduced ? model.display(at: context.date) : model.display)
         }
         .task { model.activate() }
+        .onChange(of: digits) { model.redisplay() }
+        .onChange(of: monthNames) { model.redisplay() }
         .onChange(of: scenePhase) { _, phase in
             if shouldStayActive(in: phase) {
                 model.activate()

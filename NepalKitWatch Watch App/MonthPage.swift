@@ -8,6 +8,8 @@ import SwiftUI
 struct MonthPage: View {
     @State private var months: [WatchMonth] = []
     @State private var shown: Int?
+    @AppStorage(WatchSettings.digitsKey) private var digits = ""
+    @AppStorage(WatchSettings.monthNamesKey) private var monthNames = ""
 
     var body: some View {
         ScrollView {
@@ -22,12 +24,14 @@ struct MonthPage: View {
         .scrollPosition(id: $shown, anchor: .top)
         .navigationTitle(WatchDayCopy.monthTitle)
         .onAppear(perform: load)
+        .onChange(of: digits, load)
+        .onChange(of: monthNames, load)
     }
 
     /// Today's month first, reloaded on each visit so it follows the date.
     private func load() {
         guard let today = BikramSambatDate.today() else { return }
-        months = WatchMonth.months(around: today, settings: .watch)
+        months = WatchMonth.months(around: today, settings: WatchSettings.display(in: .standard))
         shown = today.year * 12 + today.month
     }
 }

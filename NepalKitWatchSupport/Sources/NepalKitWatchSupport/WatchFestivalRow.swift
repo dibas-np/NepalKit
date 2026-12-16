@@ -13,6 +13,9 @@ public struct WatchFestivalRow: Hashable, Sendable, Identifiable {
     /// "९ पुस".
     public let dateText: String
     public let isPublicHoliday: Bool
+    public let gregorian: GregorianDate
+    /// "Fri, 15 January 2027".
+    public let gregorianText: String
     /// "Udhauli, in 8 days, 9 Poush", for VoiceOver.
     public let spoken: String
 
@@ -31,6 +34,11 @@ public struct WatchFestivalRow: Hashable, Sendable, Identifiable {
                 daysText: WatchDayCopy.daysShort(day.daysAway, digits: settings.digits),
                 dateText: day.date.formatted(settings, includesYear: false),
                 isPublicHoliday: day.isPublicHoliday,
+                gregorian: day.gregorian,
+                gregorianText: [
+                    day.gregorian.weekday.flatMap { BikramSambatDate.shortWeekdayName($0, style: settings.monthNames) },
+                    day.gregorian.formatted(digits: settings.digits),
+                ].compactMap(\.self).joined(separator: ", "),
                 spoken: WatchDayCopy.festivalSpoken(
                     festival?.name(style: .transliterated) ?? WatchDayCopy.publicHoliday, days: day.daysAway,
                     date: day.date.formatted(latin, includesYear: false)

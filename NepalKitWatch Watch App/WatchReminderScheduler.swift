@@ -28,16 +28,31 @@ enum WatchReminderScheduler {
         guard await center.notificationSettings().authorizationStatus == .authorized else { return }
         let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(WatchReminder.idPrefix) }
         center.removePendingNotificationRequests(withIdentifiers: pending)
-        for reminder in WatchReminder.plan(now: now, settings: .watch) {
-            let content = UNMutableNotificationContent()
-            content.title = reminder.title
-            content.body = reminder.body
-            content.categoryIdentifier = reminder.category.identifier
-            content.threadIdentifier = reminder.category.identifier
-            content.sound = .default
-            let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: reminder.fireDate)
-            let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
-            try? await center.add(UNNotificationRequest(identifier: reminder.id, content: content, trigger: trigger))
+        guard WatchSettings.remindsMonthsAndHolidays(in: .standard) else { return }
+        for reminder in WatchReminder.plan(now: now, settings: WatchSettings.display(in: .standard)) {
+            await add(reminder)
         }
+    }
+
+    /// Sets a reminder before `row`, asking first if needed; says what happened.
+    static func remind(_ row: WatchFestivalRow) async -> String {
+        await requestPermission()
+        guard await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .authorized,
+              let reminder = WatchReminder.festival(row, now: .now)
+        else { return WatchDayCopy.reminderNotAllowed }
+        await add(reminder)
+        return WatchDayCopy.reminderSet
+    }
+
+    private static func add(_ reminder: WatchReminder) async {
+        let content = UNMutableNotificationContent()
+        content.title = reminder.title
+        content.body = reminder.body
+        content.categoryIdentifier = reminder.category.identifier
+        content.threadIdentifier = reminder.category.identifier
+        content.sound = .default
+        let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: reminder.fireDate)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
+        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: reminder.id, content: content, trigger: trigger))
     }
 }

@@ -36,6 +36,21 @@ public enum WatchDayCopy {
         "\(month) starts tomorrow"
     }
 
+    // MARK: Settings and details
+
+    public static let settingsTitle = "Settings"
+    public static let numeralsLabel = "Numerals"
+    public static let devanagari = "नेपाली"
+    public static let latin = "Latin"
+    public static let monthNamesLabel = "Month names"
+    public static let nepaliNames = "नेपाली"
+    public static let englishNames = "English"
+    public static let eveningRemindersLabel = "New month and holiday alerts"
+    public static let settingsFootnote = "These apply to the app; complications keep Nepali numerals."
+    public static let remindMe = "Remind me"
+    public static let reminderSet = "Reminder set"
+    public static let reminderNotAllowed = "Turn on notifications for NepalKit in the Watch app on iPhone."
+
     // MARK: Pages
 
     public static let todayTitle = "Today"

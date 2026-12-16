@@ -7,34 +7,59 @@ import SwiftUI
 /// The days to the next festival, then the ones after it.
 struct FestivalsPage: View {
     @State private var rows: [WatchFestivalRow] = []
+    @AppStorage(WatchSettings.digitsKey) private var digits = ""
+    @AppStorage(WatchSettings.monthNamesKey) private var monthNames = ""
 
-    private let settings = DisplaySettings.watch
+    private var settings: DisplaySettings { WatchSettings.display(in: .standard) }
 
     var body: some View {
         List {
             if let next = rows.first {
-                VStack(alignment: .leading) {
-                    Text(settings.digits.format(next.daysAway))
-                        .font(.largeTitle.bold())
-                        .foregroundStyle(.red)
-                    Text(WatchDayCopy.daysTo(next.name, days: next.daysAway))
-                        .font(.footnote)
+                NavigationLink {
+                    FestivalDetailView(row: next)
+                } label: {
+                    FestivalCountdownView(next: next, settings: settings)
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(next.spoken)
                 .listRowBackground(Color.clear)
             } else {
                 Text(WatchDayCopy.noFestivals)
                     .foregroundStyle(.secondary)
             }
             ForEach(rows.dropFirst()) { row in
-                FestivalRowView(row: row)
+                NavigationLink {
+                    FestivalDetailView(row: row)
+                } label: {
+                    FestivalRowView(row: row)
+                }
             }
         }
         .navigationTitle(WatchDayCopy.festivalsTitle)
-        .onAppear {
-            rows = GregorianDate.today().map { WatchFestivalRow.upcoming(after: $0, settings: settings) } ?? []
+        .onAppear(perform: load)
+        .onChange(of: digits, load)
+        .onChange(of: monthNames, load)
+    }
+}
+
+extension FestivalsPage {
+    private func load() {
+        rows = GregorianDate.today().map { WatchFestivalRow.upcoming(after: $0, settings: settings) } ?? []
+    }
+}
+
+private struct FestivalCountdownView: View {
+    let next: WatchFestivalRow
+    let settings: DisplaySettings
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            Text(settings.digits.format(next.daysAway))
+                .font(.largeTitle.bold())
+                .foregroundStyle(.red)
+            Text(WatchDayCopy.daysTo(next.name, days: next.daysAway))
+                .font(.footnote)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(next.spoken)
     }
 }
 

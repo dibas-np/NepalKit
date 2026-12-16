@@ -8,7 +8,10 @@ import SwiftUI
 struct ConvertPage: View {
     @State private var conversion = WatchConversion(today: GregorianDate.today() ?? GregorianDate(year: 2026, month: 12, day: 16))
 
-    private let settings = DisplaySettings.watch
+    @AppStorage(WatchSettings.digitsKey) private var digits = ""
+    @AppStorage(WatchSettings.monthNamesKey) private var monthNames = ""
+
+    private var settings: DisplaySettings { WatchSettings.display(in: .standard) }
 
     var body: some View {
         VStack {

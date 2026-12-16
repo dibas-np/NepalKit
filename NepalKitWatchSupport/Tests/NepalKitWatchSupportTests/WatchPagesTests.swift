@@ -216,4 +216,32 @@ struct WatchPagesTests {
         #expect(WatchNepalTime.spoken(at: now) == "11:45 in Nepal")
         #expect(WatchNepalTime.minuteDates(from: now, count: 0) == [now])
     }
+
+    @Test func settingsDefaultToNepaliAndUseTheMacsKeys() throws {
+        let defaults = try #require(UserDefaults(suiteName: "watch-settings-\(UUID().uuidString)"))
+        #expect(WatchSettings.display(in: defaults) == .watch)
+        #expect(WatchSettings.remindsMonthsAndHolidays(in: defaults))
+        defaults.set("latin", forKey: SharedSettings.digitScriptKey)
+        defaults.set("transliterated", forKey: SharedSettings.monthNameStyleKey)
+        defaults.set(false, forKey: SharedSettings.remindsHolidaysKey)
+        #expect(WatchSettings.display(in: defaults) == latin)
+        #expect(!WatchSettings.remindsMonthsAndHolidays(in: defaults))
+    }
+
+    @Test func aFollowedFestivalIsRemindedTwoMorningsBefore() throws {
+        let sydney = try zone("Australia/Sydney")
+        let row = try #require(WatchFestivalRow.upcoming(after: today, count: 1, settings: latin).first)
+        #expect(row.gregorianText == "Thu, 24 December 2026")
+        let reminder = try #require(WatchReminder.festival(row, now: try utc(6), localTimeZone: sydney))
+        #expect(reminder.id.hasPrefix(WatchReminder.followedPrefix))
+        #expect(reminder.category == .festivals)
+        #expect(reminder.body == "9 Poush · Thu, 24 December 2026")
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = sydney
+        #expect(calendar.dateComponents([.month, .day, .hour], from: reminder.fireDate) == DateComponents(month: 12, day: 22, hour: 9))
+        // Too late for two days ahead: the day before instead; too late for that: none.
+        let late = try #require(WatchReminder.festival(row, now: try utc(0, day: 22), localTimeZone: sydney))
+        #expect(calendar.component(.day, from: late.fireDate) == 23)
+        #expect(WatchReminder.festival(row, now: try utc(0, day: 24), localTimeZone: sydney) == nil)
+    }
 }
