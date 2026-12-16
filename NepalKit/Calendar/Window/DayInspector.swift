@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Dibas Sigdel
+import NepalKitCore
+import SwiftUI
+
+struct DayInspector: View {
+    let model: CalendarWindowModel
+    let settings: DisplaySettings
+    @State private var addToCalendarFailed = false
+
+    var body: some View {
+        if let day = model.selected {
+            let detail = model.grid.detail(for: day, settings: settings)
+            Form {
+                Section {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(detail.bikramSambat)
+                            .font(.title2.weight(.bold))
+                            .accessibilityLabel(detail.spokenBikramSambat)
+                        Text(detail.gregorian)
+                            .accessibilityLabel(detail.spokenGregorian)
+                        if let relative = detail.relative {
+                            Text(relative)
+                                .foregroundStyle(.secondary)
+                                .accessibilityLabel(detail.spokenRelative ?? relative)
+                        }
+                    }
+                }
+                if let facts = CalendarDayFacts(day.bikramSambat, settings: settings) {
+                    Section {
+                        LabeledContent(Strings.tithiLabel, value: facts.tithi)
+                        LabeledContent(Strings.nakshatraLabel, value: facts.nakshatra)
+                        LabeledContent(Strings.sunriseLabel, value: facts.sunrise)
+                        LabeledContent(Strings.sunsetLabel, value: facts.sunset)
+                    } header: {
+                        Text(Strings.kathmanduSection)
+                    } footer: {
+                        Text(Strings.kathmanduFootnote)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                if !detail.festivals.isEmpty || !detail.holidays.isEmpty {
+                    Section(Strings.observancesSection) {
+                        ForEach(Array(zip(detail.festivals, detail.spokenFestivals)), id: \.0) { shown, spoken in
+                            Text(shown).accessibilityLabel(spoken)
+                        }
+                        ForEach(detail.holidays, id: \.self) { holiday in
+                            Text(holiday).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                Section {
+                    HStack {
+                        Button(Strings.copyDateLabel) { model.grid.copy(detail) }
+                            .accessibilityHint(Strings.copyDateHelp)
+                        Button(Strings.addToCalendarLabel) {
+                            addToCalendarFailed = !model.grid.addToCalendar(day, settings: settings)
+                        }
+                        .accessibilityHint(Strings.addToCalendarHelp)
+                    }
+                    if addToCalendarFailed {
+                        Text(Strings.addToCalendarFailed).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .formStyle(.grouped)
+            .onChange(of: day) { addToCalendarFailed = false }
+        } else {
+            ContentUnavailableView(Strings.dayDetailsLabel, systemImage: Symbols.calendar.rawValue, description: Text(Strings.selectADay))
+        }
+    }
+}

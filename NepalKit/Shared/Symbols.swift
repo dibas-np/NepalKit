@@ -13,4 +13,6 @@ enum Symbols: String, CaseIterable {
     case previousMonth = "chevron.left"
     case nextMonth = "chevron.right"
     case closeDetails = "xmark.circle.fill"
+    case calendar = "calendar"
+    case inspector = "sidebar.trailing"
 }

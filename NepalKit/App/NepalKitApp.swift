@@ -12,6 +12,7 @@ struct NepalKitApp: App {
     @State private var clockModel: ClockModel
     @State private var converterModel: ConverterModel
     @State private var monthGridModel: MonthGridModel
+    @State private var calendarWindowModel: CalendarWindowModel
     @State private var loginItemModel: LoginItemModel
     @State private var updateCheckModel: UpdateCheckModel
     @State private var metadataCache = DeferredAppMetadata()
@@ -23,16 +24,19 @@ struct NepalKitApp: App {
         let menuBar = MenuBarModel(store: SettingsStore(), timeZone: reference.timeZone)
         let clock = ClockModel(timeReference: reference)
         let monthGrid = MonthGridModel(timeZone: reference.timeZone)
+        let calendarWindow = CalendarWindowModel(grid: MonthGridModel(timeZone: reference.timeZone))
         _converterModel = State(initialValue: ConverterModel(timeZone: reference.timeZone))
-        settings.observeTimeReference { [weak menuBar, weak clock, weak monthGrid] reference in
+        settings.observeTimeReference { [weak menuBar, weak clock, weak monthGrid, weak calendarWindow] reference in
             menuBar?.setTimeZone(reference.timeZone)
             clock?.setTimeReference(reference)
             monthGrid?.setTimeZone(reference.timeZone, now: .now)
+            calendarWindow?.grid.setTimeZone(reference.timeZone, now: .now)
         }
         _settingsModel = State(initialValue: settings)
         _menuBarModel = State(initialValue: menuBar)
         _clockModel = State(initialValue: clock)
         _monthGridModel = State(initialValue: monthGrid)
+        _calendarWindowModel = State(initialValue: calendarWindow)
         let login = LoginItemModel()
         login.ensureDefaultOn()
         _loginItemModel = State(initialValue: login)
@@ -61,6 +65,10 @@ struct NepalKitApp: App {
                     .keyboardShortcut("q")
             }
         }
+        Window(Strings.calendarWindowTitle, id: CalendarWindow.id) {
+            CalendarWindow(model: calendarWindowModel, settings: settingsModel)
+        }
+        .defaultSize(width: 1100, height: 720)
         Settings {
             SettingsView(
                 settings: settingsModel,

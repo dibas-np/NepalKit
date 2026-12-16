@@ -1,22 +1,22 @@
 {
   "totals": {
-    "lines": 40.32,
-    "regions": 64.86,
-    "functions": 60.9,
-    "files": 56
+    "lines": 43.83,
+    "regions": 66.34,
+    "functions": 60.84,
+    "files": 72
   },
   "suites": {
     "NepalKitCore": {
-      "lines": 87.74,
-      "regions": 80.74,
-      "functions": 86.17,
+      "lines": 95.61,
+      "regions": 90.91,
+      "functions": 95.8,
       "files": 11
     },
     "NepalKit app": {
-      "lines": 34.23,
-      "regions": 61.15,
-      "functions": 56.57,
-      "files": 45
+      "lines": 36.9,
+      "regions": 60.87,
+      "functions": 55.21,
+      "files": 61
     }
   }
 }
