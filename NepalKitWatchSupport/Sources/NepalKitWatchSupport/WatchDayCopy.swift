@@ -9,6 +9,17 @@ public enum WatchDayCopy {
     public static let failureFull = "Date calculation failed"
     public static let failureCompact = "Error"
 
+    public static let appName = "NepalKit"
+
+    // MARK: Complications
+
+    public static let nepalTimeShort = "NPT"
+
+    /// "09:41 in Nepal", for VoiceOver.
+    public static func nepalTimeSpoken(_ time: String) -> String {
+        "\(time) in Nepal"
+    }
+
     // MARK: Welcome
 
     public static let welcomeTitle = "Welcome to NepalKit"

@@ -7,5 +7,8 @@ import WidgetKit
 struct NepalKitComplicationsBundle: WidgetBundle {
     var body: some Widget {
         TodayComplication()
+        MonthRingComplication()
+        NepalTimeComplication()
+        NextFestivalComplication()
     }
 }

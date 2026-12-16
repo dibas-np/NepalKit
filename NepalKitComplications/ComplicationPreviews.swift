@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
+import NepalKitWatchSupport
 import SwiftUI
 import WidgetKit
 
@@ -71,4 +72,22 @@ import WidgetKit
     TodayComplication()
 } timeline: {
     TodayComplicationEntry(date: .now, state: .placeholder)
+}
+
+#Preview("Month ring", as: .accessoryCircular) {
+    MonthRingComplication()
+} timeline: {
+    GlanceEntry(date: .now, glance: WatchGlance.at(.now, settings: .watch))
+}
+
+#Preview("Nepal Time", as: .accessoryCircular) {
+    NepalTimeComplication()
+} timeline: {
+    NepalTimeEntry(date: .now)
+}
+
+#Preview("Next festival", as: .accessoryRectangular) {
+    NextFestivalComplication()
+} timeline: {
+    GlanceEntry(date: .now, glance: WatchGlance.at(.now, settings: .watch))
 }

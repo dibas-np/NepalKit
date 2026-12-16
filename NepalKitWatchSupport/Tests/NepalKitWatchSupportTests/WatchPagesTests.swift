@@ -181,4 +181,39 @@ struct WatchPagesTests {
         #expect(holiday.body.contains("Udhauli"))
         #expect(WatchReminder.Category.festivals.identifier == "nepalkit.festivals")
     }
+
+    @Test func theGlanceRingsTheMonthAndCountsToTheNextFestival() throws {
+        // 06:00 UTC on 16 December is 1 Poush in Nepal; Udhauli is in 8 days.
+        let glance = try #require(WatchGlance.at(try utc(6), settings: latin))
+        #expect((glance.day, glance.monthLength) == (1, 30))
+        #expect(glance.monthProgress == 1.0 / 30)
+        #expect(glance.dateText == "1 Poush 2083")
+        #expect(glance.nextFestival == "Udhauli in 8 days")
+        #expect(glance.spoken == "1 Poush 2083, Udhauli in 8 days")
+        #expect(glance.relevance == WatchGlance.lowRelevance)
+        #expect(try WatchGlance.at(try utc(6), settings: .watch)?.dayText == "१")
+
+        // 15 December is the last of Mangsir: the eve of a new month rises in the Smart Stack.
+        let eve = try #require(WatchGlance.at(try utc(6, day: 15), settings: latin))
+        #expect(eve.day == eve.monthLength)
+        #expect(eve.relevance == WatchGlance.highRelevance)
+        #expect(WatchGlance.at(.distantPast, settings: latin) == nil)
+    }
+
+    @Test func glancesChangeAtNepalMidnight() throws {
+        let dates = WatchGlance.entryDates(from: try utc(6), days: 3)
+        #expect(dates.count == 4)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .nepal
+        #expect(dates.dropFirst().allSatisfy { calendar.component(.hour, from: $0) == 0 && calendar.component(.minute, from: $0) == 0 })
+    }
+
+    @Test func nepalTimeTicksEachMinute() throws {
+        let now = try utc(6).addingTimeInterval(30)
+        let dates = WatchNepalTime.minuteDates(from: now, count: 3)
+        #expect(dates == [now, try utc(6).addingTimeInterval(60), try utc(6).addingTimeInterval(120)])
+        #expect(WatchNepalTime.text(at: now, settings: .watch) == "११:४५")
+        #expect(WatchNepalTime.spoken(at: now) == "11:45 in Nepal")
+        #expect(WatchNepalTime.minuteDates(from: now, count: 0) == [now])
+    }
 }
