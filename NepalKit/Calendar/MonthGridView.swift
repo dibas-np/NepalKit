@@ -273,7 +273,7 @@ private struct MonthGridCell: View {
         .monospacedDigit()
         .padding(.vertical, 2)
         .frame(maxWidth: .infinity)
-        .glassEffect(day.isToday ? .regular.tint(.crimson.opacity(0.35)) : .identity, in: .rect(cornerRadius: 6))
+        .glassEffect(day.isToday ? .regular.tint(.today.opacity(0.35)) : .identity, in: .rect(cornerRadius: 6))
         .overlay {
             if isSelected {
                 RoundedRectangle(cornerRadius: 6)

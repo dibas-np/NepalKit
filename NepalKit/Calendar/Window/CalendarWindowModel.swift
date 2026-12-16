@@ -5,7 +5,7 @@ import NepalKitCore
 
 struct CalendarChip: Hashable {
     let title: String
-    let isHoliday: Bool
+    let kind: ObservanceKind
 }
 
 /// The calendar window's state. It pages its own month, separately from the popover's.
@@ -54,11 +54,15 @@ final class CalendarWindowModel {
     /// The chips a cell shows, at most `chipLimit`, and how many more there are.
     func chips(for day: MonthGridDay, settings: DisplaySettings) -> (shown: [CalendarChip], more: Int) {
         var chips: [CalendarChip] = []
+        if day.bikramSambat.day == 1 {
+            let month = BikramSambatDate.monthName(day.bikramSambat.month, style: settings.monthNames)
+            chips.append(CalendarChip(title: Strings.monthBegins(month), kind: .monthStart))
+        }
         if showsFestivals {
-            chips += day.festivals.map { CalendarChip(title: $0.name(style: settings.monthNames), isHoliday: false) }
+            chips += day.festivals.map { CalendarChip(title: $0.name(style: settings.monthNames), kind: .festival) }
         }
         if showsHolidays, day.isNationwideHoliday {
-            chips.append(CalendarChip(title: Strings.publicHoliday(.nationwide, monthNames: settings.monthNames), isHoliday: true))
+            chips.append(CalendarChip(title: Strings.publicHoliday(.nationwide, monthNames: settings.monthNames), kind: .publicHoliday))
         }
         return (Array(chips.prefix(Self.chipLimit)), max(0, chips.count - Self.chipLimit))
     }

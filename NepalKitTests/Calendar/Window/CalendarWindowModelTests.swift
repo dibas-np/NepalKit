@@ -51,7 +51,7 @@ struct CalendarWindowModelTests {
 
         let holiday = try model.grid.shownDay(4)
         let both = model.chips(for: holiday, settings: devanagari)
-        #expect(both.shown == [CalendarChip(title: "क", isHoliday: false), CalendarChip(title: "सार्वजनिक बिदा", isHoliday: true)])
+        #expect(both.shown == [CalendarChip(title: "क", kind: .festival), CalendarChip(title: "सार्वजनिक बिदा", kind: .publicHoliday)])
     }
 
     @Test func theSidebarFiltersHideChipsAndTheHolidayColour() throws {
@@ -60,11 +60,26 @@ struct CalendarWindowModelTests {
         #expect(model.marksAsHoliday(holiday))
 
         model.showsFestivals = false
-        #expect(model.chips(for: holiday, settings: latin).shown.map(\.isHoliday) == [true])
+        #expect(model.chips(for: holiday, settings: latin).shown.map(\.kind) == [.publicHoliday])
 
         model.showsHolidays = false
         #expect(model.chips(for: holiday, settings: latin).shown.isEmpty)
         #expect(!model.marksAsHoliday(holiday))
+    }
+
+    @Test func theFirstOfAMonthSaysTheMonthBegins() throws {
+        let model = try model()
+        let first = try model.grid.shownDay(1)
+        #expect(model.chips(for: first, settings: latin).shown == [CalendarChip(title: "Kartik begins", kind: .monthStart)])
+        model.showsFestivals = false
+        model.showsHolidays = false
+        #expect(model.chips(for: first, settings: devanagari).shown == [CalendarChip(title: "कात्तिक begins", kind: .monthStart)])
+    }
+
+    @Test func eachKindTakesItsSystemColour() {
+        #expect(ObservanceKind.monthStart.color == .indigo)
+        #expect(ObservanceKind.festival.color == .orange)
+        #expect(ObservanceKind.publicHoliday.color == .red)
     }
 
     @Test func saturdaysStayRedWhateverTheFilter() throws {

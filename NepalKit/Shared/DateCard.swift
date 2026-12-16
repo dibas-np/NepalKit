@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Dibas Sigdel
 import SwiftUI
 
-/// The crimson card that says what day it is, in crimson-tinted Liquid Glass.
+/// The card that says what day it is, in red-tinted Liquid Glass.
 struct DateCard: View {
     let caption: String
     let title: String
@@ -30,6 +30,6 @@ struct DateCard: View {
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .glassEffect(.regular.tint(.crimson), in: .rect(cornerRadius: 20))
+        .glassEffect(.regular.tint(.today), in: .rect(cornerRadius: 20))
     }
 }

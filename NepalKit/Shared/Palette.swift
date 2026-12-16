@@ -2,10 +2,12 @@
 // Copyright (C) 2026 Dibas Sigdel
 import SwiftUI
 
+/// NepalKit uses the system's colours, so they follow Dark Mode, Increase Contrast
+/// and the accent colour the user picks.
 extension ShapeStyle where Self == Color {
-    /// NepalKit's one accent: today, holidays and festivals as fills. The rest is neutral.
-    static var crimson: Color { Color("Crimson") }
+    /// Today's marker and the date card.
+    static var today: Color { .red }
 
-    /// Saturdays and public holidays. Lighter in Dark Mode, for 4.5:1 on dark glass.
-    static var holiday: Color { Color("Holiday") }
+    /// Saturdays and public holidays.
+    static var holiday: Color { .red }
 }

@@ -5,16 +5,10 @@ import NepalKitCore
 
 /// A day in the popover's Coming up list.
 struct ComingUpItem: Hashable {
-    enum Kind: Hashable {
-        case monthStart
-        case festival
-        case publicHoliday
-    }
-
     let date: BikramSambatDate
     let gregorian: GregorianDate
     let title: String
-    let kind: Kind
+    let kind: ObservanceKind
     let daysAway: Int
 }
 
