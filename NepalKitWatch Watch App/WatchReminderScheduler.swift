@@ -36,10 +36,11 @@ enum WatchReminderScheduler {
 
     /// Sets a reminder before `row`, asking first if needed; says what happened.
     static func remind(_ row: WatchFestivalRow) async -> String {
+        guard let reminder = WatchReminder.festival(row, now: .now) else { return WatchDayCopy.reminderTooClose }
         await requestPermission()
-        guard await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .authorized,
-              let reminder = WatchReminder.festival(row, now: .now)
-        else { return WatchDayCopy.reminderNotAllowed }
+        guard await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .authorized else {
+            return WatchDayCopy.reminderNotAllowed
+        }
         await add(reminder)
         return WatchDayCopy.reminderSet
     }

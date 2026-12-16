@@ -14,10 +14,14 @@ public enum WatchSettings {
 
     /// Digits and names, Devanagari and Nepali until changed.
     public static func display(in defaults: UserDefaults) -> DisplaySettings {
+        display(digits: defaults.string(forKey: digitsKey) ?? "", monthNames: defaults.string(forKey: monthNamesKey) ?? "")
+    }
+
+    /// The same, from the stored raw values a view observes.
+    public static func display(digits: String, monthNames: String) -> DisplaySettings {
         DisplaySettings(
-            digits: DigitScript(rawValue: defaults.string(forKey: SharedSettings.digitScriptKey) ?? "") ?? DisplaySettings.watch.digits,
-            monthNames: MonthNameStyle(rawValue: defaults.string(forKey: SharedSettings.monthNameStyleKey) ?? "")
-                ?? DisplaySettings.watch.monthNames
+            digits: DigitScript(rawValue: digits) ?? DisplaySettings.watch.digits,
+            monthNames: MonthNameStyle(rawValue: monthNames) ?? DisplaySettings.watch.monthNames
         )
     }
 

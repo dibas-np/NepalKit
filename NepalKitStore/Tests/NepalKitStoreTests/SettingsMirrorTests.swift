@@ -51,6 +51,32 @@ struct SettingsMirrorTests {
         #expect(local.object(forKey: SharedSettings.remindsHolidaysKey) as? Bool == false)
     }
 
+    @Test func pushNeverDeletesOrRevertsWhatItDidNotChange() throws {
+        let local = try defaults()
+        let cloud = FakeCloud()
+        let mirror = SettingsMirror(local: local, cloud: cloud)
+        // Another device saved a value this one never set: pushing leaves it.
+        cloud.values[SharedSettings.monthNameStyleKey] = "nepali"
+        mirror.push()
+        #expect(cloud.values[SharedSettings.monthNameStyleKey] as? String == "nepali")
+
+        // Both in step, then iCloud changes before this device pulls: pushing
+        // on an unrelated save doesn't put the old value back.
+        local.set("latin", forKey: SharedSettings.digitScriptKey)
+        mirror.push()
+        cloud.values[SharedSettings.digitScriptKey] = "devanagari"
+        local.set("x", forKey: "unrelated")
+        mirror.push()
+        #expect(cloud.values[SharedSettings.digitScriptKey] as? String == "devanagari")
+        #expect(mirror.pull())
+        #expect(local.string(forKey: SharedSettings.digitScriptKey) == "devanagari")
+
+        // A change made here after that is sent.
+        local.set("latin", forKey: SharedSettings.digitScriptKey)
+        mirror.push()
+        #expect(cloud.values[SharedSettings.digitScriptKey] as? String == "latin")
+    }
+
     @Test func syncIsOffUntilTheAppSaysSo() {
         #expect(!SettingsMirror.isEnabled(in: Bundle(for: FakeCloud.self)))
     }

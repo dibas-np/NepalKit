@@ -49,6 +49,7 @@ public enum WatchDayCopy {
     public static let settingsFootnote = "These apply to the app; complications keep Nepali numerals."
     public static let remindMe = "Remind me"
     public static let reminderSet = "Reminder set"
+    public static let reminderTooClose = "It's too close to remind you."
     public static let reminderNotAllowed = "Turn on notifications for NepalKit in the Watch app on iPhone."
 
     // MARK: Pages

@@ -31,7 +31,7 @@ struct MonthPage: View {
     /// Today's month first, reloaded on each visit so it follows the date.
     private func load() {
         guard let today = BikramSambatDate.today() else { return }
-        months = WatchMonth.months(around: today, settings: WatchSettings.display(in: .standard))
+        months = WatchMonth.months(around: today, settings: WatchSettings.display(digits: digits, monthNames: monthNames))
         shown = today.year * 12 + today.month
     }
 }

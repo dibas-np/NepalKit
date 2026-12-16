@@ -25,15 +25,6 @@ struct TodayView: View {
         }
         .navigationTitle("NepalKit")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink {
-                    WatchSettingsView()
-                } label: {
-                    Label(WatchDayCopy.settingsTitle, systemImage: "gearshape")
-                }
-            }
-        }
     }
 }
 

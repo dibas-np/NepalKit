@@ -26,11 +26,13 @@ struct FestivalDetailView: View {
                         .font(.footnote)
                         .foregroundStyle(.red)
                 }
-                Button(WatchDayCopy.remindMe, systemImage: "bell") {
-                    Task { status = await WatchReminderScheduler.remind(row) }
+                if WatchReminder.festival(row, now: .now) != nil {
+                    Button(WatchDayCopy.remindMe, systemImage: "bell") {
+                        Task { status = await WatchReminderScheduler.remind(row) }
+                    }
+                    .buttonStyle(.glassProminent)
+                    .disabled(status != nil)
                 }
-                .buttonStyle(.glassProminent)
-                .disabled(status != nil)
                 if let status {
                     Text(status)
                         .font(.footnote)

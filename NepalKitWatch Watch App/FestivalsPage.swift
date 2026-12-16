@@ -10,7 +10,7 @@ struct FestivalsPage: View {
     @AppStorage(WatchSettings.digitsKey) private var digits = ""
     @AppStorage(WatchSettings.monthNamesKey) private var monthNames = ""
 
-    private var settings: DisplaySettings { WatchSettings.display(in: .standard) }
+    private var settings: DisplaySettings { WatchSettings.display(digits: digits, monthNames: monthNames) }
 
     var body: some View {
         List {

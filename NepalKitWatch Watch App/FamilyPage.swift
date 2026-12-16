@@ -11,7 +11,7 @@ struct FamilyPage: View {
     @AppStorage(WatchSettings.digitsKey) private var digits = ""
     @AppStorage(WatchSettings.monthNamesKey) private var monthNames = ""
 
-    private var settings: DisplaySettings { WatchSettings.display(in: .standard) }
+    private var settings: DisplaySettings { WatchSettings.display(digits: digits, monthNames: monthNames) }
 
     var body: some View {
         TimelineView(.everyMinute) { context in
@@ -29,6 +29,12 @@ struct FamilyPage: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
+                }
+                // The last row of the last page, as Settings sits at the end of a list.
+                NavigationLink {
+                    WatchSettingsView()
+                } label: {
+                    Label(WatchDayCopy.settingsTitle, systemImage: "gearshape")
                 }
             }
         }
