@@ -67,11 +67,19 @@ public struct CalendarTools: Sendable {
         let days = Set(festivals.allEntries.map(\.day)).union(holidays.allEntries.map(\.day)).filter { $0 >= start }.sorted()
         for date in days {
             let names = holidays.observances(on: date, festivals: festivals)
-            if names.contains(where: { $0.english.localizedStandardContains(query) || $0.nepali.localizedStandardContains(query) }) {
+            if names.contains(where: { Self.name($0.english, matches: query) || Self.name($0.nepali, matches: query) }) {
                 return try facts(date)
             }
         }
         throw ToolFailure("NepalKit has no date ahead for \(query); its festival data runs through \(festivals.years.max() ?? 0) BS.")
+    }
+
+    /// Whether `name` holds the query, or each of its words once punctuation
+    /// is set aside: "holi tarai" finds "Holi (Tarai)".
+    static func name(_ name: String, matches query: String) -> Bool {
+        if name.localizedStandardContains(query) { return true }
+        let nameWords = AskParser.words(name).joined(separator: " "), queryWords = AskParser.words(query)
+        return !queryWords.isEmpty && queryWords.allSatisfy { nameWords.localizedStandardContains($0) }
     }
 
     /// The next `count` days with a festival or public holiday after today.
