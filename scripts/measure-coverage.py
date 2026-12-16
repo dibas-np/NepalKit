@@ -4,7 +4,9 @@
     scripts/measure-coverage.py            # measure, compare to the floor, report
     scripts/measure-coverage.py --update   # accept the current numbers as the floor
 
-Fails if coverage drops below scripts/coverage-floor.json.
+Fails if coverage drops below scripts/coverage-floor.json. App files that hold
+only SwiftUI views are left out: the app suite does not unit-test view bodies,
+and view logic belongs in models, which are measured.
 """
 
 from __future__ import annotations
@@ -14,6 +16,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -22,26 +25,70 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FLOOR_FILE = REPO_ROOT / "scripts" / "coverage-floor.json"
 
-def subject_files(stdout: str, prefixes: tuple[str, ...]) -> list[str]:
-    keep = []
+_DECLARATION = re.compile(
+    r"^(?:@\w+(?:\([^)]*\))?\s+)*"
+    r"(?:(?:private|fileprivate|internal|public|final|nonisolated)\s+)*"
+    r"(struct|class|enum|actor|extension|protocol|func|var|let|typealias)\s+(\w+)([^{]*)",
+)
+_VIEW_CONFORMANCE = re.compile(r"^\s*:\s*(View|ToolbarContent)\b")
+
+
+def is_view_only(source: str) -> bool:
+    """Whether every top-level declaration is a SwiftUI View or ToolbarContent struct.
+
+    Previews and comments don't count; anything else, including an extension,
+    keeps the file measured.
+    """
+    text = re.sub(r"(?ms)^#if DEBUG\n.*?^#endif\n?", "", source)
+    found = False
+    for line in text.splitlines():
+        if not line or line[0].isspace() or line.startswith(("//", "import ", "#", "}", "@main")):
+            continue
+        match = _DECLARATION.match(line)
+        if match is None:
+            continue
+        kind, _, rest = match.groups()
+        if kind != "struct" or not _VIEW_CONFORMANCE.match(rest):
+            return False
+        found = True
+    return found
+
+
+def _relative(path: str) -> str | None:
     # llvm-cov strips the directory prefix common to every file, which may be
     # part of the repository path, so try every tail of the root, longest first.
     full = str(REPO_ROOT).lstrip("/") + "/"
     tails = [full] + [full[i + 1:] for i, c in enumerate(full[:-1]) if c == "/"]
+    root = next((tail for tail in tails if path.startswith(tail)), None)
+    return None if root is None else path[len(root):]
+
+
+def view_only_file(relative: str) -> bool:
+    try:
+        return is_view_only((REPO_ROOT / relative).read_text(encoding="utf-8"))
+    except OSError:
+        return False
+
+
+def subject_files(
+    stdout: str, prefixes: tuple[str, ...], skip=lambda relative: False
+) -> list[str]:
+    keep = []
     for line in stdout.splitlines():
         parts = line.split()
         if len(parts) != 13:
             continue
-        root = next((tail for tail in tails if parts[0].startswith(tail)), None)
-        if root is None:
+        relative = _relative(parts[0])
+        if relative is None:
             continue
-        relative = parts[0][len(root):]
-        if any(relative.startswith(prefix) for prefix in prefixes):
+        if any(relative.startswith(prefix) for prefix in prefixes) and not skip(relative):
             keep.append(line)
     return keep
 
 
-def summarise(report_text: str, prefixes: tuple[str, ...]) -> dict[str, int]:
+def summarise(
+    report_text: str, prefixes: tuple[str, ...], skip=lambda relative: False
+) -> dict[str, int]:
     # Filename then (count, missed, percent) for regions, functions, lines and
     # branches.
     counts = {
@@ -50,7 +97,7 @@ def summarise(report_text: str, prefixes: tuple[str, ...]) -> dict[str, int]:
         "lines": 0, "lines_hit": 0,
         "files": 0,
     }
-    for line in subject_files(report_text, prefixes):
+    for line in subject_files(report_text, prefixes, skip):
         parts = line.split()
 
         # Positional, so a "-" (no data) does not shift later columns.
@@ -110,8 +157,8 @@ def regressions(
 
 
 SUITES = (
-    ("NepalKitCore", "NepalKitCore", ("NepalKitCore/Sources/NepalKitCore/",)),
-    ("NepalKit app", "scripts/apptests", ("NepalKit/",)),
+    ("NepalKitCore", "NepalKitCore", ("NepalKitCore/Sources/NepalKitCore/",), lambda relative: False),
+    ("NepalKit app", "scripts/apptests", ("NepalKit/",), view_only_file),
 )
 
 
@@ -133,16 +180,16 @@ def clear_profiles(build_dir: Path) -> int:
 
 
 def measure(
-    label: str, package: str, prefixes: tuple[str, ...], build_dir: Path
+    label: str, package: str, prefixes: tuple[str, ...], skip, build_dir: Path
 ) -> dict[str, int]:
     build_dir.mkdir(parents=True, exist_ok=True)
     with open(build_dir / ".lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        return measure_locked(label, package, prefixes, build_dir)
+        return measure_locked(label, package, prefixes, skip, build_dir)
 
 
 def measure_locked(
-    label: str, package: str, prefixes: tuple[str, ...], build_dir: Path
+    label: str, package: str, prefixes: tuple[str, ...], skip, build_dir: Path
 ) -> dict[str, int]:
     clear_profiles(build_dir)
     result = run(
@@ -165,7 +212,7 @@ def measure_locked(
     report = run(
         ["xcrun", "llvm-cov", "report", "--instr-profile", str(profiles[0]), str(binaries[0])]
     )
-    counts = summarise(report.stdout, prefixes)
+    counts = summarise(report.stdout, prefixes, skip)
     if counts["lines"] == 0:
         raise SystemExit(f"{label}: no subject lines found; the path filter is wrong")
     return counts
@@ -180,8 +227,8 @@ def main() -> int:
 
     raw_counts: dict[str, dict[str, int]] = {}
     raw: dict[str, dict[str, float]] = {}
-    for label, package, prefixes in SUITES:
-        counts = measure(label, package, prefixes, COVERAGE_BUILD / label.replace(" ", "-"))
+    for label, package, prefixes, skip in SUITES:
+        counts = measure(label, package, prefixes, skip, COVERAGE_BUILD / label.replace(" ", "-"))
         raw_counts[label] = counts
         result = percentages(counts)
         raw[label] = result

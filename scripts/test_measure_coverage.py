@@ -43,6 +43,60 @@ CORE_ONLY = (CORE,)
 APP_ONLY = (APP,)
 
 
+class ViewOnlyTests(unittest.TestCase):
+    def test_a_file_of_view_structs_and_previews_is_view_only(self):
+        source = """// SPDX
+import SwiftUI
+
+struct CalendarSidebar: View {
+    var body: some View { Text("a") }
+}
+
+private struct Row: View {
+    var body: some View { Text("b") }
+}
+
+struct CalendarToolbar: ToolbarContent {
+    var body: some ToolbarContent { ToolbarItem { Text("c") } }
+}
+
+#if DEBUG
+#Preview("x") {
+    CalendarSidebar()
+}
+#endif
+"""
+        self.assertTrue(mc.is_view_only(source))
+
+    def test_any_other_declaration_keeps_the_file_measured(self):
+        for extra in (
+            "enum PopoverDestination { case today }",
+            "extension View { func layer() -> some View { self } }",
+            "@MainActor\n@Observable\nfinal class Model {}",
+            "struct Plain: Hashable {}",
+            "func helper() {}",
+            "private let limit = 3",
+        ):
+            with self.subTest(extra=extra):
+                source = "import SwiftUI\n\nstruct V: View {\n    var body: some View { EmptyView() }\n}\n\n" + extra + "\n"
+                self.assertFalse(mc.is_view_only(source))
+
+    def test_a_file_with_no_declarations_is_not_view_only(self):
+        self.assertFalse(mc.is_view_only("import SwiftUI\n"))
+
+    def test_skipped_rows_do_not_count(self):
+        counts = mc.summarise(FIXTURE, APP_ONLY, skip=lambda relative: relative.endswith("D.swift"))
+        self.assertEqual(counts["files"], 1)
+        self.assertEqual(counts["lines"], 200)
+
+    def test_the_real_calendar_views_are_left_out_and_their_model_is_not(self):
+        self.assertTrue(mc.view_only_file("NepalKit/Calendar/Window/CalendarSidebar.swift"))
+        self.assertTrue(mc.view_only_file("NepalKit/Calendar/Window/CalendarToolbar.swift"))
+        self.assertFalse(mc.view_only_file("NepalKit/Calendar/Window/CalendarWindowModel.swift"))
+        self.assertFalse(mc.view_only_file("NepalKit/Popover/PopoverView.swift"))
+        self.assertFalse(mc.view_only_file("NepalKit/does-not-exist.swift"))
+
+
 class SummariseTests(unittest.TestCase):
     def test_only_rows_under_the_given_prefixes_count(self):
         counts = mc.summarise(FIXTURE, APP_ONLY)
