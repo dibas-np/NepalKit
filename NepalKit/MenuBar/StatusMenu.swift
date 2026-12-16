@@ -20,6 +20,9 @@ struct StatusMenu: View {
                     WindowPresentation.present(open: { openWindow(id: CalendarWindow.id) })
                 }
                 .keyboardShortcut("o")
+                Button(Strings.openFestivalsLabel) {
+                    WindowPresentation.present(open: { openWindow(id: FestivalsWindow.id) })
+                }
                 Button(Strings.copyTodayLabel) { menuBar.copyToday(settings: settings.settings) }
                     .keyboardShortcut("c")
                 Button(Strings.convertADateLabel, action: showConverter)

@@ -22,6 +22,7 @@ final class CalendarWindowModel {
     }
     var showsInspector = true
     var viewMode: CalendarViewMode = .month
+    var searchText = ""
     /// The person's Apple Calendar events, when NepalKit may read them.
     let appleCalendar: AppleCalendarModel?
     private let store: SettingsStore?
@@ -89,6 +90,20 @@ final class CalendarWindowModel {
         case .month: return direction < 0 ? grid.canShowPreviousMonth : grid.canShowNextMonth
         case .year: return grid.dataset.supportedRange.contains(grid.shown.year + direction)
         }
+    }
+
+    /// What the sidebar's search finds.
+    func searchResults(settings: DisplaySettings) -> [CalendarSearchResult] {
+        CalendarSearch.results(
+            for: searchText, today: grid.today, settings: settings, dataset: grid.dataset,
+            festivals: grid.festivalCalendar, holidays: grid.holidayCalendar
+        )
+    }
+
+    /// Shows and selects `date`.
+    func go(to date: BikramSambatDate) {
+        grid.show(MonthGridMonth(year: date.year, month: date.month))
+        selected = grid.weeks.joined().compactMap { $0 }.first { $0.isInShownMonth && $0.bikramSambat == date } ?? selected
     }
 
     /// Zooms from the year into one of its months.

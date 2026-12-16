@@ -15,6 +15,8 @@ struct NepalKitApp: App {
     @State private var converterModel: ConverterModel
     @State private var monthGridModel: MonthGridModel
     @State private var calendarWindowModel: CalendarWindowModel
+    @State private var festivalsModel: FestivalsModel
+    @State private var appleCalendarModel: AppleCalendarModel
     @State private var loginItemModel: LoginItemModel
     @State private var updateCheckModel: UpdateCheckModel
     @State private var metadataCache = DeferredAppMetadata()
@@ -32,6 +34,8 @@ struct NepalKitApp: App {
             grid: MonthGridModel(timeZone: reference.timeZone), store: SettingsStore(), appleCalendar: appleCalendar
         )
         let converter = ConverterModel(timeZone: reference.timeZone)
+        _festivalsModel = State(initialValue: FestivalsModel(timeZone: reference.timeZone, store: SettingsStore()))
+        _appleCalendarModel = State(initialValue: appleCalendar)
         _converterModel = State(initialValue: converter)
         settings.observeTimeReference { [weak menuBar, weak clock, weak monthGrid, weak calendarWindow] reference in
             menuBar?.setTimeZone(reference.timeZone)
@@ -61,6 +65,12 @@ struct NepalKitApp: App {
             CalendarWindow(model: calendarWindowModel, settings: settingsModel)
         }
         .defaultSize(width: 1100, height: 720)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
+        Window(Strings.festivalsWindowTitle, id: FestivalsWindow.id) {
+            FestivalsWindow(model: festivalsModel, settings: settingsModel, appleCalendar: appleCalendarModel)
+        }
+        .defaultSize(width: 900, height: 600)
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)
         .commands {

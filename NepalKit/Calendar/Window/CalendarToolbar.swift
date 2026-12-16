@@ -4,6 +4,7 @@ import SwiftUI
 
 struct CalendarToolbar: ToolbarContent {
     @Bindable var model: CalendarWindowModel
+    @Environment(\.openWindow) private var openWindow
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .principal) {
@@ -27,6 +28,12 @@ struct CalendarToolbar: ToolbarContent {
                     .disabled(!model.canStep(1))
                     .keyboardShortcut(.rightArrow, modifiers: .command)
             }
+        }
+        ToolbarItem(placement: .primaryAction) {
+            Button(Strings.openFestivalsLabel, systemImage: Symbols.festivals.rawValue) {
+                openWindow(id: FestivalsWindow.id)
+            }
+            .help(Strings.openFestivalsHelp)
         }
         ToolbarItem(placement: .primaryAction) {
             Button(Strings.dayDetailsLabel, systemImage: Symbols.inspector.rawValue) {

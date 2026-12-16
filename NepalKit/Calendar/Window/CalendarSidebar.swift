@@ -9,6 +9,9 @@ struct CalendarSidebar: View {
 
     var body: some View {
         List {
+            if !model.searchText.isEmpty {
+                CalendarSearchResults(model: model, settings: settings)
+            }
             Section(Strings.calendarSidebarSection) {
                 CalendarFilterRow(
                     title: Strings.festivalsLabel, count: model.festivalCount,
@@ -25,6 +28,7 @@ struct CalendarSidebar: View {
                 }
             }
         }
+        .searchable(text: $model.searchText, placement: .sidebar, prompt: Strings.searchCalendarPrompt)
         .safeAreaInset(edge: .bottom) {
             TodayInNepalCard(settings: settings)
                 .padding()
@@ -50,6 +54,33 @@ private struct CalendarFilterRow: View {
         }
         .toggleStyle(.checkbox)
         .accessibilityLabel("\(title), \(count)")
+    }
+}
+
+private struct CalendarSearchResults: View {
+    let model: CalendarWindowModel
+    let settings: DisplaySettings
+
+    var body: some View {
+        let results = model.searchResults(settings: settings)
+        Section(Strings.searchResultsSection) {
+            if results.isEmpty {
+                Text(Strings.noSearchResults).foregroundStyle(.secondary)
+            }
+            ForEach(results) { result in
+                Button { model.go(to: result.date) } label: {
+                    VStack(alignment: .leading) {
+                        Text(result.title)
+                        Text(result.detail)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            }
+        }
     }
 }
 

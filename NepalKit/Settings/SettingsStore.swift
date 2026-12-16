@@ -19,13 +19,14 @@ nonisolated struct SettingsStore {
     static let calendarShowsFestivalsKey = "calendarShowsFestivals"
     static let calendarShowsHolidaysKey = "calendarShowsHolidays"
     static let hiddenCalendarIDsKey = "hiddenCalendarIDs"
+    static let followedFestivalsKey = "followedFestivals"
 
     private static let movedToSharedKey = "settingsMovedToAppGroup"
     static let sharedKeys = [
         digitScriptKey, monthNameStyleKey, menuBarShowsWeekdayKey, menuBarShowsYearKey, menuBarShowsTimeKey,
         menuBarUsesTwentyFourHourClockKey, menuBarShowsSecondsKey, timeReferenceKey, menuBarLabelStyleKey,
         menuBarShowsMoonPhaseKey, newDayStartKey, calendarShowsFestivalsKey, calendarShowsHolidaysKey,
-        hiddenCalendarIDsKey,
+        hiddenCalendarIDsKey, followedFestivalsKey,
     ]
 
     private let defaults: UserDefaults
@@ -112,5 +113,11 @@ nonisolated struct SettingsStore {
     var hiddenCalendarIDs: Set<String> {
         get { Set(defaults.stringArray(forKey: Self.hiddenCalendarIDsKey) ?? []) }
         nonmutating set { defaults.set(newValue.sorted(), forKey: Self.hiddenCalendarIDsKey) }
+    }
+
+    /// The festivals the person follows, by English name.
+    var followedFestivals: Set<String> {
+        get { Set(defaults.stringArray(forKey: Self.followedFestivalsKey) ?? []) }
+        nonmutating set { defaults.set(newValue.sorted(), forKey: Self.followedFestivalsKey) }
     }
 }
