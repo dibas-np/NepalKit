@@ -21,14 +21,17 @@ final class CalendarWindowModel {
         didSet { store?.calendarShowsHolidays = showsHolidays }
     }
     var showsInspector = true
+    /// The person's Apple Calendar events, when NepalKit may read them.
+    let appleCalendar: AppleCalendarModel?
     private let store: SettingsStore?
 
     static let chipLimit = 3
 
     /// With a store, the Festivals and Public holidays filters are remembered.
-    init(grid: MonthGridModel, store: SettingsStore? = nil) {
+    init(grid: MonthGridModel, store: SettingsStore? = nil, appleCalendar: AppleCalendarModel? = nil) {
         self.grid = grid
         self.store = store
+        self.appleCalendar = appleCalendar
         showsFestivals = store?.calendarShowsFestivals ?? true
         showsHolidays = store?.calendarShowsHolidays ?? true
         selected = Self.todayCell(in: grid)
@@ -41,6 +44,13 @@ final class CalendarWindowModel {
     var festivalCount: Int { shownDays.reduce(0) { $0 + $1.festivals.count } }
 
     var holidayCount: Int { shownDays.filter(\.isNationwideHoliday).count }
+
+    /// Reads the Apple Calendar events for every day the grid shows.
+    func loadEvents() {
+        let days = grid.weeks.joined().compactMap { $0 }.map(\.gregorian)
+        guard let first = days.min(), let last = days.max() else { return }
+        appleCalendar?.load(from: first, through: last, timeZone: grid.timeZone)
+    }
 
     func select(_ day: MonthGridDay) {
         selected = day
@@ -73,6 +83,7 @@ final class CalendarWindowModel {
         if showsHolidays, day.isNationwideHoliday {
             chips.append(CalendarChip(title: Strings.publicHoliday(.nationwide, monthNames: settings.monthNames), kind: .publicHoliday))
         }
+        chips += (appleCalendar?.events(on: day.gregorian) ?? []).map { CalendarChip(title: $0.title, kind: .appleCalendar($0.color)) }
         return (Array(chips.prefix(Self.chipLimit)), max(0, chips.count - Self.chipLimit))
     }
 

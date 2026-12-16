@@ -8,12 +8,15 @@ enum ObservanceKind: Hashable {
     case monthStart
     case festival
     case publicHoliday
+    /// An Apple Calendar event, in its calendar's colour.
+    case appleCalendar(Color)
 
     var color: Color {
         switch self {
         case .monthStart: .indigo
         case .festival: .orange
         case .publicHoliday: .red
+        case .appleCalendar(let color): color
         }
     }
 }

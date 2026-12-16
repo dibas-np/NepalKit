@@ -32,13 +32,46 @@ struct CalendarWindow: View {
             DockPresence.shared.windowOpened()
             model.refreshToday(now: .now)
         }
+        .task(id: model.grid.shown) { model.loadEvents() }
+        .task { await model.appleCalendar?.watchChanges() }
         .onDisappear { DockPresence.shared.windowClosed() }
     }
 }
 
 #if DEBUG
+/// Two calendars with an event today and a trip across the next three days.
+final class PreviewCalendarSource: AppleCalendarSource {
+    var access: CalendarAccess = .fullAccess
+    var changeNotification: Notification.Name { Notification.Name("PreviewCalendarSourceChanged") }
+    func requestFullAccess() async -> Bool { true }
+
+    func calendars() -> [AppleCalendarInfo] {
+        [AppleCalendarInfo(id: "home", title: "Home", color: .blue), AppleCalendarInfo(id: "work", title: "Work", color: .green)]
+    }
+
+    func events(from start: Date, to end: Date, calendarIDs: Set<String>) -> [AppleCalendarEvent] {
+        let today = Calendar.current.startOfDay(for: .now)
+        return [
+            AppleCalendarEvent(
+                id: "call", title: "Call home", calendarID: "home", color: .blue,
+                start: today.addingTimeInterval(19 * 3600), end: today.addingTimeInterval(20 * 3600), isAllDay: false
+            ),
+            AppleCalendarEvent(
+                id: "trip", title: "Pokhara trip", calendarID: "work", color: .green,
+                start: today.addingTimeInterval(86_400), end: today.addingTimeInterval(4 * 86_400), isAllDay: true
+            ),
+        ].filter { calendarIDs.contains($0.calendarID) }
+    }
+}
+
 #Preview("Calendar window") {
-    CalendarWindow(model: CalendarWindowModel(grid: MonthGridModel(now: AppData.previewInstant)), settings: .preview)
+    CalendarWindow(
+        model: CalendarWindowModel(
+            grid: MonthGridModel(now: AppData.previewInstant),
+            appleCalendar: AppleCalendarModel(source: PreviewCalendarSource())
+        ),
+        settings: .preview
+    )
         .frame(width: 1100, height: 720)
 }
 #endif

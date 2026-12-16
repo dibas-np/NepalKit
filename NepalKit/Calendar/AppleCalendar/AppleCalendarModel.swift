@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Dibas Sigdel
+import Foundation
+import NepalKitCore
+import Observation
+
+/// The person's Apple Calendar events for the days the calendar window shows,
+/// and which of their calendars to show.
+@MainActor
+@Observable
+final class AppleCalendarModel {
+    private(set) var access: CalendarAccess
+    private(set) var calendars: [AppleCalendarInfo] = []
+    private(set) var hiddenCalendarIDs: Set<String>
+    private(set) var eventsByDay: [GregorianDate: [AppleCalendarEvent]] = [:]
+
+    /// An event shows on at most this many days.
+    static let longestSpan = 62
+    static let privacySettingsURL = URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Calendars")!
+
+    private let source: any AppleCalendarSource
+    private let store: SettingsStore?
+    private let notifications: NotificationCenter
+    @ObservationIgnored private var loaded: LoadedDays?
+
+    private struct LoadedDays {
+        let first: GregorianDate
+        let last: GregorianDate
+        let timeZone: TimeZone
+    }
+
+    init(source: any AppleCalendarSource, store: SettingsStore? = nil, notifications: NotificationCenter = .default) {
+        self.source = source
+        self.store = store
+        self.notifications = notifications
+        access = source.access
+        hiddenCalendarIDs = store?.hiddenCalendarIDs ?? []
+    }
+
+    var canRead: Bool { access == .fullAccess }
+
+    func requestAccess() async {
+        _ = await source.requestFullAccess()
+        access = source.access
+        reload()
+    }
+
+    func isShown(_ calendar: AppleCalendarInfo) -> Bool {
+        !hiddenCalendarIDs.contains(calendar.id)
+    }
+
+    func setShown(_ shown: Bool, for calendar: AppleCalendarInfo) {
+        if shown {
+            hiddenCalendarIDs.remove(calendar.id)
+        } else {
+            hiddenCalendarIDs.insert(calendar.id)
+        }
+        store?.hiddenCalendarIDs = hiddenCalendarIDs
+        reload()
+    }
+
+    /// Reads the events from `first` through `last`, days in `timeZone`.
+    func load(from first: GregorianDate, through last: GregorianDate, timeZone: TimeZone) {
+        loaded = LoadedDays(first: first, last: last, timeZone: timeZone)
+        reload()
+    }
+
+    func events(on day: GregorianDate) -> [AppleCalendarEvent] {
+        eventsByDay[day] ?? []
+    }
+
+    /// Reloads whenever Apple Calendar changes, until the task is cancelled.
+    func watchChanges() async {
+        for await _ in notifications.notifications(named: source.changeNotification).map({ _ in () }) {
+            access = source.access
+            reload()
+        }
+    }
+
+    private func reload() {
+        guard canRead else {
+            calendars = []
+            eventsByDay = [:]
+            return
+        }
+        calendars = source.calendars()
+        guard let loaded, let start = Self.midnight(loaded.first, in: loaded.timeZone),
+              let end = loaded.last.advanced(byDays: 1).flatMap({ Self.midnight($0, in: loaded.timeZone) })
+        else { return }
+        let shownIDs = Set(calendars.map(\.id)).subtracting(hiddenCalendarIDs)
+        var byDay: [GregorianDate: [AppleCalendarEvent]] = [:]
+        for event in source.events(from: start, to: end, calendarIDs: shownIDs) {
+            for day in Self.days(of: event, in: loaded.timeZone) {
+                byDay[day, default: []].append(event)
+            }
+        }
+        eventsByDay = byDay.mapValues { $0.sorted { ($0.isAllDay ? 0 : 1, $0.start) < ($1.isAllDay ? 0 : 1, $1.start) } }
+    }
+
+    private static func midnight(_ day: GregorianDate, in timeZone: TimeZone) -> Date? {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day))
+    }
+
+    /// The days an event covers, in `timeZone`. Its end is exclusive.
+    static func days(of event: AppleCalendarEvent, in timeZone: TimeZone) -> [GregorianDate] {
+        guard let first = GregorianDate.today(now: event.start, timeZone: timeZone) else { return [] }
+        let lastInstant = max(event.start, event.end.addingTimeInterval(-1))
+        guard let last = GregorianDate.today(now: lastInstant, timeZone: timeZone) else { return [first] }
+        var days = [first]
+        while let next = days.last?.advanced(byDays: 1), next <= last, days.count < longestSpan {
+            days.append(next)
+        }
+        return days
+    }
+
+    /// "All day", or the event's start and end times in `timeZone`.
+    static func timeText(for event: AppleCalendarEvent, in timeZone: TimeZone) -> String {
+        guard !event.isAllDay else { return Strings.allDay }
+        let style = Date.FormatStyle(date: .omitted, time: .shortened, timeZone: timeZone)
+        return "\(event.start.formatted(style)) – \(event.end.formatted(style))"
+    }
+}

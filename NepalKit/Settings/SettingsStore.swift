@@ -18,12 +18,14 @@ nonisolated struct SettingsStore {
     static let newDayStartKey = "newDayStart"
     static let calendarShowsFestivalsKey = "calendarShowsFestivals"
     static let calendarShowsHolidaysKey = "calendarShowsHolidays"
+    static let hiddenCalendarIDsKey = "hiddenCalendarIDs"
 
     private static let movedToSharedKey = "settingsMovedToAppGroup"
     static let sharedKeys = [
         digitScriptKey, monthNameStyleKey, menuBarShowsWeekdayKey, menuBarShowsYearKey, menuBarShowsTimeKey,
         menuBarUsesTwentyFourHourClockKey, menuBarShowsSecondsKey, timeReferenceKey, menuBarLabelStyleKey,
         menuBarShowsMoonPhaseKey, newDayStartKey, calendarShowsFestivalsKey, calendarShowsHolidaysKey,
+        hiddenCalendarIDsKey,
     ]
 
     private let defaults: UserDefaults
@@ -104,5 +106,11 @@ nonisolated struct SettingsStore {
     var calendarShowsHolidays: Bool {
         get { defaults.object(forKey: Self.calendarShowsHolidaysKey) as? Bool ?? true }
         nonmutating set { defaults.set(newValue, forKey: Self.calendarShowsHolidaysKey) }
+    }
+
+    /// The Apple calendars the person turned off in the calendar window.
+    var hiddenCalendarIDs: Set<String> {
+        get { Set(defaults.stringArray(forKey: Self.hiddenCalendarIDsKey) ?? []) }
+        nonmutating set { defaults.set(newValue.sorted(), forKey: Self.hiddenCalendarIDsKey) }
     }
 }

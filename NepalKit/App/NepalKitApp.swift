@@ -27,7 +27,10 @@ struct NepalKitApp: App {
         let menuBar = MenuBarModel(store: SettingsStore(), timeZone: reference.timeZone)
         let clock = ClockModel(timeReference: reference)
         let monthGrid = MonthGridModel(timeZone: reference.timeZone)
-        let calendarWindow = CalendarWindowModel(grid: MonthGridModel(timeZone: reference.timeZone), store: SettingsStore())
+        let calendarWindow = CalendarWindowModel(
+            grid: MonthGridModel(timeZone: reference.timeZone), store: SettingsStore(),
+            appleCalendar: AppleCalendarModel(source: EventKitCalendarSource(), store: SettingsStore())
+        )
         let converter = ConverterModel(timeZone: reference.timeZone)
         _converterModel = State(initialValue: converter)
         settings.observeTimeReference { [weak menuBar, weak clock, weak monthGrid, weak calendarWindow] reference in

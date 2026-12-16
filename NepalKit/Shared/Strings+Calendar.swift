@@ -21,4 +21,12 @@ nonisolated extension Strings {
     static let kathmanduFootnote = "At Kathmandu sunrise, in Nepal Time. Computed from the Sun and Moon, so a tithi can differ by a day from the printed Panchanga when it changes near sunrise."
     static let observancesSection = "Festivals and holidays"
     static func moreChips(_ count: Int, digits: DigitScript) -> String { "+\(digits.format(count)) more" }
+    static let fromCalendarSection = "From Calendar"
+    static let allDay = "All day"
+    static let showCalendarEvents = "Show Calendar Events…"
+    static let calendarEventsInvitation = "See your Apple Calendar events on the Bikram Sambat grid. They stay on this Mac."
+    static let calendarAccessDenied = "NepalKit can't read your calendars. You can allow it in Privacy & Security."
+    static let openPrivacySettings = "Open Privacy Settings"
+    static let noCalendars = "No calendars"
+    static let dayEventsSection = "Calendar"
 }

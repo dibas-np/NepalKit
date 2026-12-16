@@ -20,6 +20,7 @@ let package = Package(
             ],
             exclude: [
                 "App/NepalKitApp.swift",
+                "Calendar/AppleCalendar/EventKitCalendarSource.swift",
                 "Assets.xcassets",
                 "Info.plist",
                 "NepalKit.entitlements",

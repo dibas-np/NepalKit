@@ -64,6 +64,7 @@ struct InfoPlistKeysTests {
         #expect(info["CFBundleIconName"] as? String == "AppIcon", "the icon would fall back to a generic one")
         #expect(info["LSApplicationCategoryType"] as? String == "public.app-category.utilities", "the category clears a build warning only if it arrives")
         #expect(info["LSMinimumSystemVersion"] is String, "the deployment floor must be stated in the product")
+        #expect(info["NSCalendarsFullAccessUsageDescription"] is String, "EventKit refuses to ask for calendar access without it")
     }
 
     @Test(.enabled(if: hasBuiltProduct, "no built product to check — run a build first"))

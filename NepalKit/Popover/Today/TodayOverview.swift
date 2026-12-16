@@ -118,7 +118,7 @@ struct TodayOverview {
         case _ where item.daysAway == 1: Strings.tomorrowLabel
         case .publicHoliday: Strings.publicHoliday(.nationwide, monthNames: .transliterated)
         case .festival: Strings.festivalLabel
-        case .monthStart: nil
+        case .monthStart, .appleCalendar: nil
         }
         let weekday = item.gregorian.weekday.flatMap { BikramSambatDate.shortWeekdayName($0, style: settings.monthNames) }
         let date = [weekday, settings.digits.format(item.gregorian.day), String(GregorianDate.monthName(item.gregorian.month).prefix(3))]

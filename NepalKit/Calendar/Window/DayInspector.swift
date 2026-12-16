@@ -54,6 +54,22 @@ struct DayInspector: View {
                         }
                     }
                 }
+                if let appleCalendar = model.appleCalendar, !appleCalendar.events(on: day.gregorian).isEmpty {
+                    Section(Strings.dayEventsSection) {
+                        ForEach(appleCalendar.events(on: day.gregorian)) { event in
+                            LabeledContent {
+                                Text(AppleCalendarModel.timeText(for: event, in: model.grid.timeZone))
+                            } label: {
+                                Label {
+                                    Text(event.title)
+                                } icon: {
+                                    Image(systemName: Symbols.calendarDot.rawValue)
+                                        .foregroundStyle(event.color)
+                                }
+                            }
+                        }
+                    }
+                }
                 Section {
                     HStack {
                         Button(Strings.copyDateLabel) { model.grid.copy(detail) }

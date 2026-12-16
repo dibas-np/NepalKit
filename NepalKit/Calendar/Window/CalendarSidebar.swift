@@ -19,6 +19,11 @@ struct CalendarSidebar: View {
                     isOn: $model.showsHolidays, settings: settings
                 )
             }
+            if let appleCalendar = model.appleCalendar {
+                Section(Strings.fromCalendarSection) {
+                    AppleCalendarRows(model: appleCalendar)
+                }
+            }
         }
         .safeAreaInset(edge: .bottom) {
             TodayInNepalCard(settings: settings)
@@ -45,6 +50,45 @@ private struct CalendarFilterRow: View {
         }
         .toggleStyle(.checkbox)
         .accessibilityLabel("\(title), \(count)")
+    }
+}
+
+private struct AppleCalendarRows: View {
+    let model: AppleCalendarModel
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        switch model.access {
+        case .fullAccess:
+            if model.calendars.isEmpty {
+                Text(Strings.noCalendars).foregroundStyle(.secondary)
+            }
+            ForEach(model.calendars) { calendar in
+                Toggle(isOn: Binding(get: { model.isShown(calendar) }, set: { model.setShown($0, for: calendar) })) {
+                    Label {
+                        Text(calendar.title)
+                    } icon: {
+                        Image(systemName: Symbols.calendarDot.rawValue)
+                            .foregroundStyle(calendar.color)
+                    }
+                }
+                .toggleStyle(.checkbox)
+            }
+        case .notDetermined:
+            Text(Strings.calendarEventsInvitation)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Button(Strings.showCalendarEvents) {
+                Task { await model.requestAccess() }
+            }
+        case .denied, .writeOnly:
+            Text(Strings.calendarAccessDenied)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Button(Strings.openPrivacySettings) {
+                openURL(AppleCalendarModel.privacySettingsURL)
+            }
+        }
     }
 }
 
