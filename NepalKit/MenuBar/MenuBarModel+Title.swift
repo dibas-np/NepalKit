@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
-import Foundation
+import AppKit
 import NepalKitCore
 
 extension MenuBarModel {
@@ -45,6 +45,13 @@ extension MenuBarModel {
             dataset: dataset,
             updateAvailable: updateAvailable
         )
+    }
+
+    /// Puts today's full Bikram Sambat date on the pasteboard.
+    func copyToday(settings: DisplaySettings, in dataset: CalendarDataset = AppData.dataset, to pasteboard: NSPasteboard = .general) {
+        guard let today = BikramSambatDate.today(now: .now, timeZone: timeZone, in: dataset) else { return }
+        pasteboard.clearContents()
+        pasteboard.setString(today.formatted(settings), forType: .string)
     }
 
     var labelStyle: MenuBarLabelStyle {

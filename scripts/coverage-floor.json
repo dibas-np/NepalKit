@@ -1,9 +1,9 @@
 {
   "totals": {
-    "lines": 72.43,
-    "regions": 78.87,
-    "functions": 76.12,
-    "files": 61
+    "lines": 71.39,
+    "regions": 78.24,
+    "functions": 75.46,
+    "files": 68
   },
   "suites": {
     "NepalKitCore": {
@@ -13,10 +13,10 @@
       "files": 11
     },
     "NepalKit app": {
-      "lines": 67.13,
-      "regions": 75.78,
-      "functions": 72.19,
-      "files": 50
+      "lines": 66.24,
+      "regions": 75.24,
+      "functions": 71.72,
+      "files": 57
     }
   }
 }

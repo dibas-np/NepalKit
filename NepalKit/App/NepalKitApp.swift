@@ -7,6 +7,7 @@ import SwiftUI
 
 @main
 struct NepalKitApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var settingsModel: DisplaySettingsModel
     @State private var menuBarModel: MenuBarModel
     @State private var clockModel: ClockModel
@@ -25,7 +26,8 @@ struct NepalKitApp: App {
         let clock = ClockModel(timeReference: reference)
         let monthGrid = MonthGridModel(timeZone: reference.timeZone)
         let calendarWindow = CalendarWindowModel(grid: MonthGridModel(timeZone: reference.timeZone))
-        _converterModel = State(initialValue: ConverterModel(timeZone: reference.timeZone))
+        let converter = ConverterModel(timeZone: reference.timeZone)
+        _converterModel = State(initialValue: converter)
         settings.observeTimeReference { [weak menuBar, weak clock, weak monthGrid, weak calendarWindow] reference in
             menuBar?.setTimeZone(reference.timeZone)
             clock?.setTimeReference(reference)
@@ -43,34 +45,25 @@ struct NepalKitApp: App {
         let updates = UpdateCheckModel(service: SparkleUpdateService())
         updates.start()
         _updateCheckModel = State(initialValue: updates)
+        AppDelegate.statusItem = StatusItemController(
+            menuBar: menuBar, settings: settings, updates: updates,
+            clock: clock, converter: converter, monthGrid: monthGrid
+        )
     }
 
     var body: some Scene {
-        MenuBarExtra {
-            PopoverView(
-                settings: settingsModel,
-                clock: clockModel,
-                converter: converterModel,
-                monthGrid: monthGridModel,
-                dataset: AppData.dataset,
-                updates: updateCheckModel
-            )
-        } label: {
-            MenuBarLabel(menuBar: menuBarModel, settings: settingsModel, updates: updateCheckModel)
-        }
-        .menuBarExtraStyle(.window)
-        .commands {
-            CommandGroup(replacing: .appTermination) {
-                Button(Strings.quitLabel, action: AppTermination.quit)
-                    .keyboardShortcut("q")
-            }
-        }
         Window(Strings.calendarWindowTitle, id: CalendarWindow.id) {
             CalendarWindow(model: calendarWindowModel, settings: settingsModel)
         }
         .defaultSize(width: 1100, height: 720)
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)
+        .commands {
+            CommandGroup(replacing: .appTermination) {
+                Button(Strings.quitLabel, action: AppTermination.quit)
+                    .keyboardShortcut("q")
+            }
+        }
         Settings {
             SettingsView(
                 settings: settingsModel,

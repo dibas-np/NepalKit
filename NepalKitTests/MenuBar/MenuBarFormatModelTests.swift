@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
+import AppKit
 import Foundation
 import Testing
 import NepalKitCore
@@ -205,5 +206,15 @@ struct MenuBarFormatModelTests {
         #expect(MenuBarLabelStyle.allCases.map { model.title(for: $0, settings: settings) }
             == ["11 Ashoj", "11 · 5:45", "11/06 · NPT 5:45", "11"])
         #expect(model.labelStyle == .date)
+    }
+
+    @Test func copyTodayPutsTheFullDateOnThePasteboard() throws {
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name("NepalKitTests-\(UUID().uuidString)"))
+        defer { pasteboard.releaseGlobally() }
+        let model = try fixedModel()
+        model.copyToday(settings: DisplaySettings(digits: .devanagari, monthNames: .nepali), to: pasteboard)
+        let copied = try #require(pasteboard.string(forType: .string))
+        let today = try #require(BikramSambatDate.today(now: .now, timeZone: .nepal))
+        #expect(copied == today.formatted(DisplaySettings(digits: .devanagari, monthNames: .nepali)))
     }
 }

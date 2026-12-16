@@ -222,11 +222,11 @@ struct UpdateCheckModelTests {
         let surfaces = Dictionary(grouping: callSites, by: \.file)
 
         #expect(
-            Set(surfaces.keys) == ["Settings/AboutSettingsView.swift", "Popover/PopoverFooter.swift"],
+            Set(surfaces.keys) == ["Settings/AboutSettingsView.swift", "Popover/PopoverFooter.swift", "MenuBar/StatusMenu.swift"],
             """
-            the install flow must be reachable from exactly the popover footer and the \
-            Settings About tab. Found triggers in: \(surfaces.mapValues(\.count)). \
-            A third surface is a new way into installing.
+            the install flow must be reachable from exactly the popover footer, the \
+            Settings About tab and the menu bar item's right-click menu. Found triggers in: \
+            \(surfaces.mapValues(\.count)). Another surface is a new way into installing.
             """
         )
 

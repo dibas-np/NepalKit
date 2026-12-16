@@ -12,4 +12,6 @@ nonisolated extension Strings {
     static let menuBarShowsMoonPhase = "Show the moon phase"
     static let menuBarMoonPhaseFootnote = "The moon follows today's tithi at Kathmandu sunrise."
     static let nepalTimeAbbreviation = "NPT"
+    static let convertADateLabel = "Convert a Date…"
+    static let aboutMenuLabel = "About NepalKit"
 }
