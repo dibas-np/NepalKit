@@ -35,10 +35,12 @@ struct MCPServerTests {
         #expect((result["instructions"] as? String)?.contains("do not search the web") == true)
     }
 
-    @Test func toolsListNamesExactlyTheThreeTools() throws {
+    @Test func toolsListNamesEveryTool() throws {
         let result = try #require(try reply(#"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#)["result"] as? [String: Any])
         let tools = try #require(result["tools"] as? [[String: Any]])
-        #expect(tools.compactMap { $0["name"] as? String } == ["ad_to_bs", "bs_to_ad", "today_bs"])
+        #expect(tools.compactMap { $0["name"] as? String } == [
+            "ad_to_bs", "bs_to_ad", "today_bs", "days_between", "add_days", "festival_date", "upcoming_festivals", "tithi", "next_tithi",
+        ])
     }
 
     @Test func aToolCallReturnsTheResultAsText() throws {

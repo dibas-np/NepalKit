@@ -11,11 +11,15 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../NepalKitCore"),
+        .package(path: "../NepalKitTools"),
     ],
     targets: [
         .target(
             name: "NepalKitMCP",
-            dependencies: [.product(name: "NepalKitCore", package: "NepalKitCore")]
+            dependencies: [
+                .product(name: "NepalKitCore", package: "NepalKitCore"),
+                .product(name: "NepalKitTools", package: "NepalKitTools"),
+            ]
         ),
         .executableTarget(name: "nepalkit-mcp", dependencies: ["NepalKitMCP"]),
         .testTarget(

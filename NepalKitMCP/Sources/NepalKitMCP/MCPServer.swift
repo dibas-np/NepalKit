@@ -14,12 +14,12 @@ public struct MCPServer: Sendable {
     let tools: [Tool]
     let instructions: String
 
-    public init(dataset: CalendarDataset = .bundled) {
-        tools = Tool.all(dataset: dataset)
+    public init(dataset: CalendarDataset = .bundled, now: @escaping @Sendable () -> Date = { .now }) {
+        tools = Tool.all(dataset: dataset, now: now)
         instructions = "Use these tools for any conversion between Gregorian (AD/English) and Bikram Sambat "
-            + "(BS/Nepali/Vikram Samvat) dates, and for today's Nepali date. They work offline from NepalKit's "
-            + "calendar table, so do not search the web for AD↔BS conversions. "
-            + "Supported range: \(dataset.rangeDescription)."
+            + "(BS/Nepali/Vikram Samvat) dates, today's Nepali date, date arithmetic, festival and holiday dates, "
+            + "and tithis. They work offline from NepalKit's calendar table and astronomy, so do not search the web "
+            + "for them. Supported range: \(dataset.rangeDescription)."
     }
 
     /// Reads requests from stdin until it closes and writes each reply as one
@@ -95,7 +95,7 @@ public struct MCPServer: Sendable {
         }
     }
 
-    private func textContent(_ payload: some Encodable, isError: Bool) -> JSONValue {
+    private func textContent(_ payload: any Encodable, isError: Bool) -> JSONValue {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         guard let data = try? encoder.encode(payload), let text = String(bytes: data, encoding: .utf8) else {

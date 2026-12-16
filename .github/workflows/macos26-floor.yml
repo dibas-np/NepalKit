@@ -111,6 +111,10 @@ jobs:
         working-directory: NepalKitStore
         run: swift test
 
+      - name: Calendar tools suite
+        working-directory: NepalKitTools
+        run: swift test
+
       - name: Build the application and the hosted test bundle
         run: |
           set -euo pipefail

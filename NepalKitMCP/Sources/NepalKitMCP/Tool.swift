@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
+import Foundation
 import NepalKitCore
 
 struct Tool: Sendable {
     let name: String
     let description: String
     let inputSchema: JSONValue
-    let run: @Sendable (_ arguments: JSONValue?) throws(ToolError) -> ConversionResult
+    let run: @Sendable (_ arguments: JSONValue?) throws(ToolError) -> any Encodable & Sendable
 
     var definition: JSONValue {
         .object([
@@ -25,7 +26,7 @@ struct Tool: Sendable {
         }
     }
 
-    static func all(dataset: CalendarDataset) -> [Tool] {
+    static func all(dataset: CalendarDataset, now: @escaping @Sendable () -> Date = { .now }) -> [Tool] {
         let range = dataset.rangeDescription
         let observanceYears = describeYears(FestivalCalendar.panchanga.years.union(PublicHolidayCalendar.gazette.years))
         let dateSchema = JSONValue.object([
@@ -61,6 +62,6 @@ struct Tool: Sendable {
             ) { _ throws(ToolError) in
                 try DateTools.todayBS(dataset: dataset)
             },
-        ]
+        ] + calendarTools(dataset: dataset, now: now)
     }
 }

@@ -80,6 +80,7 @@ gate "package release script suite" python3 "$repo_root/scripts/test_release_cor
 gate "Watch support tests (NepalKitWatchSupport)" bash -c 'cd "$1" && swift test' _ "$repo_root/NepalKitWatchSupport"
 gate "MCP helper tests (NepalKitMCP)" bash -c 'cd "$1" && swift test' _ "$repo_root/NepalKitMCP"
 gate "store tests (NepalKitStore)" bash -c 'cd "$1" && swift test' _ "$repo_root/NepalKitStore"
+gate "calendar tools tests (NepalKitTools)" bash -c 'cd "$1" && swift test' _ "$repo_root/NepalKitTools"
 gate "Watch suite (watchOS Simulator)" xcodebuild test \
     -project "$repo_root/NepalKit.xcodeproj" \
     -scheme "NepalKitWatch Watch App" \

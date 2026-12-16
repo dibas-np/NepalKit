@@ -47,4 +47,13 @@ public enum JSONValue: Codable, Equatable, Sendable {
         guard case .string(let value) = self else { return nil }
         return value
     }
+
+    /// A whole number, from a JSON number or a numeric string.
+    public var int: Int? {
+        switch self {
+        case .number(let value) where value == value.rounded(): Int(exactly: value)
+        case .string(let value): Int(value.trimmingCharacters(in: .whitespaces))
+        default: nil
+        }
+    }
 }
