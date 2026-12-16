@@ -11,6 +11,9 @@ its own version numbers and its own
   Kathmandu sunrise and sunset, computed from the positions of the Sun and the
   Moon. `Tithi`, `Paksha`, `Nakshatra`, and `LunarMonth` name them in Nepali or
   transliterated.
+- `LunarRecurrence` finds the next dates of a tithi, yearly in its lunar month
+  (`LunarDay`) or monthly, with documented rules for repeated and skipped
+  tithis and adhik months.
 
 ## 0.2.0 — 2026-11-22
 

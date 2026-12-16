@@ -200,6 +200,12 @@ moon of the 8 April 2024 eclipse within three minutes of 18:21 UTC.
 A tithi that ends within a few minutes of sunrise can come out a day off from a
 printed Panchanga, which uses its own ephemeris.
 
+`LunarRecurrence`, used for tithi birthdays, applies the sunrise rule: a
+repeated tithi falls on its first sunrise, a skipped one on the day it passes
+in, and a yearly date in the regular month rather than an adhik month of the
+same name. `LunarRecurrenceTests` finds each of the twenty-four sunrise
+festivals on its Panchanga date from its month and tithi alone.
+
 ## Reproduce the comparison
 
 ```sh

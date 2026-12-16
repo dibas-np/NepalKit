@@ -1,21 +1,21 @@
 {
   "totals": {
-    "lines": 71.53,
-    "regions": 78.32,
-    "functions": 75.95,
-    "files": 71
+    "lines": 72.07,
+    "regions": 78.89,
+    "functions": 76.37,
+    "files": 72
   },
   "suites": {
     "NepalKitCore": {
-      "lines": 95.61,
-      "regions": 90.91,
-      "functions": 95.8,
-      "files": 11
+      "lines": 96.04,
+      "regions": 92.01,
+      "functions": 96.18,
+      "files": 12
     },
     "NepalKit app": {
-      "lines": 66.53,
-      "regions": 75.43,
-      "functions": 72.43,
+      "lines": 66.57,
+      "regions": 75.46,
+      "functions": 72.51,
       "files": 60
     }
   }
