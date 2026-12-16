@@ -19,6 +19,8 @@ struct NepalKitApp: App {
     @State private var appleCalendarModel: AppleCalendarModel
     @State private var remindersModel: RemindersModel
     @State private var familyModel: FamilyClocksModel?
+    @State private var converterWindowModel: ConverterModel
+    @State private var dateMathModel: DateMathModel
     @State private var loginItemModel: LoginItemModel
     @State private var updateCheckModel: UpdateCheckModel
     @State private var metadataCache = DeferredAppMetadata()
@@ -41,6 +43,8 @@ struct NepalKitApp: App {
         )
         let converter = ConverterModel(timeZone: reference.timeZone)
         let festivals = FestivalsModel(timeZone: reference.timeZone, store: SettingsStore())
+        _converterWindowModel = State(initialValue: ConverterModel(timeZone: reference.timeZone))
+        _dateMathModel = State(initialValue: DateMathModel(timeZone: reference.timeZone))
         _festivalsModel = State(initialValue: festivals)
         let reminders = RemindersModel(
             scheduler: UserNotificationScheduler(), settings: settings, store: SettingsStore(),
@@ -80,6 +84,13 @@ struct NepalKitApp: App {
         }
         .handlesExternalEvents(matching: [AppLink.calendarHost])
         .defaultSize(width: 1100, height: 720)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
+        Window(Strings.converterWindowTitle, id: ConverterWindow.id) {
+            ConverterWindow(converter: converterWindowModel, dateMath: dateMathModel, settings: settingsModel,
+                            appleCalendar: appleCalendarModel)
+        }
+        .windowResizability(.contentSize)
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)
         Window(Strings.festivalsWindowTitle, id: FestivalsWindow.id) {

@@ -18,12 +18,10 @@ final class StatusItemController: NSObject {
     private let appleCalendar: AppleCalendarModel
     private let calendarWindow: CalendarWindowModel
     private let family: FamilyClocksModel?
-    private let navigation = PopoverNavigation()
     private var statusItem: NSStatusItem?
     private let popover = NSPopover()
     private lazy var menu = NSHostingMenu(rootView: StatusMenu(
-        menuBar: menuBar, settings: settings, updates: updates, calendarWindow: calendarWindow,
-        showConverter: { [weak self] in self?.showPopover(at: .convert) }
+        menuBar: menuBar, settings: settings, updates: updates, calendarWindow: calendarWindow
     ))
 
     init(
@@ -54,7 +52,7 @@ final class StatusItemController: NSObject {
         popover.behavior = .transient
         popover.contentViewController = NSHostingController(rootView: PopoverView(
             settings: settings, clock: clock, converter: converter, monthGrid: monthGrid,
-            dataset: AppData.dataset, updates: updates, appleCalendar: appleCalendar, family: family, navigation: navigation,
+            dataset: AppData.dataset, updates: updates, appleCalendar: appleCalendar, family: family,
             close: { [weak self] in self?.popover.performClose(nil) }
         ))
         updateLabel()
@@ -69,13 +67,12 @@ final class StatusItemController: NSObject {
         } else if popover.isShown {
             popover.performClose(nil)
         } else {
-            showPopover(at: nil)
+            showPopover()
         }
     }
 
-    private func showPopover(at destination: PopoverDestination?) {
+    private func showPopover() {
         guard let button = statusItem?.button else { return }
-        if let destination { navigation.destination = destination }
         WindowPresentation.present(open: { [popover] in
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey()

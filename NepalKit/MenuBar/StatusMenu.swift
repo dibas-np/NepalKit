@@ -10,7 +10,6 @@ struct StatusMenu: View {
     let settings: DisplaySettingsModel
     let updates: UpdateCheckModel
     let calendarWindow: CalendarWindowModel
-    let showConverter: () -> Void
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
 
@@ -32,7 +31,9 @@ struct StatusMenu: View {
                 }
                 Button(Strings.copyTodayLabel) { menuBar.copyToday(settings: settings.settings) }
                     .keyboardShortcut("c")
-                Button(Strings.convertADateLabel, action: showConverter)
+                Button(Strings.convertADateLabel) {
+                    WindowPresentation.present(open: { openWindow(id: ConverterWindow.id) })
+                }
                     .keyboardShortcut("d", modifiers: [.command, .option])
             }
             Section {

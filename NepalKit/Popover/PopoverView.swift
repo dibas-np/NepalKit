@@ -31,14 +31,14 @@ struct PopoverView: View {
     let updates: UpdateCheckModel
     var appleCalendar: AppleCalendarModel?
     var family: FamilyClocksModel?
-    @Bindable var navigation: PopoverNavigation
+    @State private var destination: PopoverDestination = .today
     let close: () -> Void
 
     static let popoverWidth: CGFloat = 340
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            DestinationTabs(selection: $navigation.destination)
+            DestinationTabs(selection: $destination)
 
             ZStack(alignment: .topLeading) {
                 TodayDestination(
@@ -48,21 +48,21 @@ struct PopoverView: View {
                         openWindow(id: CalendarWindow.id)
                     }
                 )
-                .destinationLayer(isShowing: navigation.destination == .today)
+                .destinationLayer(isShowing: destination == .today)
 
                 MonthGridView(
                     model: monthGrid, settings: settings.settings, clock: clock, appleCalendar: appleCalendar,
-                    isActive: navigation.destination == .month
+                    isActive: destination == .month
                 )
-                .destinationLayer(isShowing: navigation.destination == .month)
+                .destinationLayer(isShowing: destination == .month)
 
                 ConverterView(model: converter, settings: settings.settings)
-                    .destinationLayer(isShowing: navigation.destination == .convert)
+                    .destinationLayer(isShowing: destination == .convert)
 
                 ClocksDestination(clock: clock, digits: settings.settings.digits, family: family)
-                    .destinationLayer(isShowing: navigation.destination == .clocks)
+                    .destinationLayer(isShowing: destination == .clocks)
             }
-            .animation(.default, value: navigation.destination)
+            .animation(.default, value: destination)
         }
         .padding()
         .frame(width: Self.popoverWidth)
@@ -91,7 +91,7 @@ extension View {
         monthGrid: MonthGridModel(now: AppData.previewInstant),
         dataset: AppData.dataset,
         updates: UpdateCheckModel(service: PreviewUpdateService()),
-        navigation: PopoverNavigation(), close: {}
+        close: {}
     )
     .padding()
 }
@@ -104,7 +104,7 @@ extension View {
         monthGrid: MonthGridModel(now: AppData.previewInstant),
         dataset: AppData.dataset,
         updates: UpdateCheckModel(service: PreviewUpdateService(reporting: .updateAvailable)),
-        navigation: PopoverNavigation(), close: {}
+        close: {}
     )
     .padding()
 }

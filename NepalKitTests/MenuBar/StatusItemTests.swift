@@ -22,8 +22,4 @@ struct StatusItemTests {
     @Test func closingTheLastWindowDoesNotQuit() {
         #expect(AppDelegate().applicationShouldTerminateAfterLastWindowClosed(NSApplication.shared) == false)
     }
-
-    @Test func thePopoverOpensOnToday() {
-        #expect(PopoverNavigation().destination == .today)
-    }
 }
