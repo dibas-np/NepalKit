@@ -15,6 +15,7 @@ nonisolated struct SettingsStore {
     static let timeReferenceKey = SharedSettings.timeReferenceKey
     static let menuBarLabelStyleKey = "menuBarLabelStyle"
     static let menuBarShowsMoonPhaseKey = "menuBarShowsMoonPhase"
+    static let menuBarShowsCalendarIconKey = "menuBarShowsCalendarIcon"
     static let newDayStartKey = "newDayStart"
     static let calendarShowsFestivalsKey = "calendarShowsFestivals"
     static let calendarShowsHolidaysKey = "calendarShowsHolidays"
@@ -33,7 +34,7 @@ nonisolated struct SettingsStore {
     static let sharedKeys = [
         digitScriptKey, monthNameStyleKey, menuBarShowsWeekdayKey, menuBarShowsYearKey, menuBarShowsTimeKey,
         menuBarUsesTwentyFourHourClockKey, menuBarShowsSecondsKey, timeReferenceKey, menuBarLabelStyleKey,
-        menuBarShowsMoonPhaseKey, newDayStartKey, calendarShowsFestivalsKey, calendarShowsHolidaysKey,
+        menuBarShowsMoonPhaseKey, menuBarShowsCalendarIconKey, newDayStartKey, calendarShowsFestivalsKey, calendarShowsHolidaysKey,
         hiddenCalendarIDsKey, followedFestivalsKey, greetingFromKey, remindsHolidaysKey, remindsFestivalsKey,
         remindsBirthdaysKey, remindsCallWindowKey, onboardingCompletedKey,
     ]
@@ -80,6 +81,7 @@ nonisolated struct SettingsStore {
         MenuBarFormat(
             style: MenuBarLabelStyle(rawValue: defaults.string(forKey: Self.menuBarLabelStyleKey) ?? "") ?? .date,
             showsMoonPhase: defaults.bool(forKey: Self.menuBarShowsMoonPhaseKey),
+            showsCalendarIcon: defaults.bool(forKey: Self.menuBarShowsCalendarIconKey),
             showsWeekday: defaults.bool(forKey: Self.menuBarShowsWeekdayKey),
             showsYear: defaults.bool(forKey: Self.menuBarShowsYearKey),
             showsTime: defaults.bool(forKey: Self.menuBarShowsTimeKey),
@@ -91,6 +93,7 @@ nonisolated struct SettingsStore {
     func save(_ format: MenuBarFormat) {
         defaults.set(format.style.rawValue, forKey: Self.menuBarLabelStyleKey)
         defaults.set(format.showsMoonPhase, forKey: Self.menuBarShowsMoonPhaseKey)
+        defaults.set(format.showsCalendarIcon, forKey: Self.menuBarShowsCalendarIconKey)
         defaults.set(format.showsWeekday, forKey: Self.menuBarShowsWeekdayKey)
         defaults.set(format.showsYear, forKey: Self.menuBarShowsYearKey)
         defaults.set(format.showsTime, forKey: Self.menuBarShowsTimeKey)

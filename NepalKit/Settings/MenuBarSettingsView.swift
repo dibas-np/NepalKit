@@ -21,6 +21,7 @@ struct MenuBarSettingsView: View {
                         Text(menuBar.title(for: style, settings: settings.settings)).tag(style)
                     }
                 }
+                Toggle(Strings.menuBarShowsCalendarIcon, isOn: $menuBar.showsCalendarIcon)
                 Toggle(Strings.menuBarShowsMoonPhase, isOn: $menuBar.showsMoonPhase)
             } footer: {
                 Text(Strings.menuBarMoonPhaseFootnote)

@@ -87,9 +87,10 @@ final class StatusItemController: NSObject {
             let showsReminder = updates.isShowingReminder
             button.title = menuBar.title(settings: display, updateAvailable: showsReminder)
             let newDayStart = settings.newDayStart
-            button.image = menuBar.moonPhase(newDayStart: newDayStart).flatMap {
-                NSImage(systemSymbolName: $0.rawValue, accessibilityDescription: nil)
-            }
+            button.image = menuBar.showsCalendarIcon ? NSImage(named: "MenuBarIcon")
+                : menuBar.moonPhase(newDayStart: newDayStart).flatMap {
+                    NSImage(systemSymbolName: $0.rawValue, accessibilityDescription: nil)
+                }
             button.setAccessibilityTitle(
                 menuBar.spokenTitle(settings: display, newDayStart: newDayStart, updateAvailable: showsReminder)
             )

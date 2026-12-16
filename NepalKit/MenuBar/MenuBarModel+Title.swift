@@ -59,9 +59,26 @@ extension MenuBarModel {
         set { saveFormat { $0.style = newValue } }
     }
 
+    /// The moon phase and the NepalKit icon share the label's one image, so
+    /// turning on either turns off the other.
     var showsMoonPhase: Bool {
         get { format.showsMoonPhase }
-        set { saveFormat { $0.showsMoonPhase = newValue } }
+        set {
+            saveFormat {
+                $0.showsMoonPhase = newValue
+                if newValue { $0.showsCalendarIcon = false }
+            }
+        }
+    }
+
+    var showsCalendarIcon: Bool {
+        get { format.showsCalendarIcon }
+        set {
+            saveFormat {
+                $0.showsCalendarIcon = newValue
+                if newValue { $0.showsMoonPhase = false }
+            }
+        }
     }
 
     var showsWeekday: Bool {

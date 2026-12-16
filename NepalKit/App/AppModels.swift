@@ -66,6 +66,7 @@ final class AppModels {
         Task { await reminders.keepScheduled() }
         FollowFestivalIntent.festivals = festivals
         Task { await Self.refreshFestivalsDaily() }
+        Task { [settings] in await Self.keepDockDated { settings.timeZone } }
         startSettingsSync()
         AppDelegate.statusItem = StatusItemController(
             menuBar: menuBar, settings: settings, updates: updates, clock: clock, converter: converter, monthGrid: monthGrid,
@@ -109,5 +110,18 @@ final class AppModels {
         settings.reload()
         festivals.reload()
         reminders.reload()
+    }
+
+    /// Keeps the Dock icon on today's date, redrawn after each midnight in `timeZone()`.
+    private static func keepDockDated(timeZone: @escaping @MainActor () -> TimeZone) async {
+        while !Task.isCancelled {
+            let zone = timeZone()
+            if let face = DockTile.face(now: .now, timeZone: zone) {
+                NSApp.dockTile.contentView = NSImageView(image: DockTile.image(month: face.month, day: face.day))
+                NSApp.dockTile.display()
+            }
+            guard let midnight = zone.nextMidnight(after: .now) else { return }
+            try? await Task.sleep(for: .seconds(midnight.timeIntervalSinceNow + 1))
+        }
     }
 }

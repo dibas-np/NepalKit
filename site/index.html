@@ -13,7 +13,9 @@
 <meta property="og:image" content="https://dibas-np.github.io/NepalKit/img/popover.png">
 <meta property="og:image:alt" content="NepalKit's Today view with the Bikram Sambat month grid">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' rx='230' fill='%23D70015'/%3E%3Crect x='262' y='252' width='500' height='520' rx='64' fill='%23fff'/%3E%3Crect x='360' y='192' width='44' height='110' rx='22' fill='%23fff'/%3E%3Crect x='620' y='192' width='44' height='110' rx='22' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   /* Apple's system colours. Red text and red buttons use the system red's
      Increase Contrast shade, which reads at 4.5:1 or better with white. */
@@ -95,6 +97,7 @@
   }
   .icon { width: 84px; height: 84px; }
   h1 { font-size: clamp(2.6rem, 6vw, 4.2rem); line-height: 1.02; letter-spacing: -0.03em; margin: 20px 0 14px; }
+  .wordmark { margin: -6px 0 14px; color: var(--muted); font-size: 1.05rem; }
   .tagline { font-size: clamp(1.15rem, 2.4vw, 1.4rem); line-height: 1.4; color: var(--muted); max-width: 26em; margin: 0; text-wrap: balance; }
   .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 32px 0 14px; }
   .requirements { color: var(--muted); font-size: .9rem; margin: 0; }
@@ -169,14 +172,9 @@
 
 <header class="hero wrap">
   <div>
-    <svg class="icon" viewBox="0 0 1024 1024" role="img" aria-label="NepalKit app icon">
-      <rect width="1024" height="1024" rx="230" fill="#D70015"/>
-      <rect x="262" y="252" width="500" height="520" rx="64" fill="#fff"/>
-      <rect x="360" y="192" width="44" height="110" rx="22" fill="#fff"/>
-      <rect x="620" y="192" width="44" height="110" rx="22" fill="#fff"/>
-      <path fill="#D70015" d="m 417.68004,516.88 c 0,15.12 37.44,57.24 51.84,57.24 13.68,0 19.08,-6.84 19.08,-20.16 v -31.68 h 66.24 V 647.2 h 41.04 V 452.8 h 29.16 v -40.68 h -226.08 v 40.68 h 155.88 v 36.36 h -111.6 c -16.56,0 -25.56,16.2 -25.56,27.72 z M 587.9598,411.76 499.3998,316 l -27.36,21.24 79.56,74.52 z"/>
-    </svg>
+    <img class="icon" src="favicon.svg" width="84" height="84" alt="NepalKit app icon: a calendar page showing 1 Poush">
     <h1>NepalKit</h1>
+    <p class="wordmark" lang="ne">नेपाली पात्रो, म्याक र घडीमा</p>
     <p class="tagline">The Bikram Sambat date in your Mac's menu bar and on your wrist, with festivals, holidays, tithi and your family's time.</p>
     <div class="cta">
       <a class="button" href="https://github.com/dibas-np/NepalKit/releases/latest">Download for Mac</a>

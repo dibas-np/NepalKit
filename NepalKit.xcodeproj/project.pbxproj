@@ -22,7 +22,6 @@
 		5EA7C4000000000000000012 /* NepalKitWatchSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 5EA7C4000000000000000022 /* NepalKitWatchSupport */; };
 		5EA7C4000000000000000013 /* NepalKitWatchSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 5EA7C4000000000000000023 /* NepalKitWatchSupport */; };
 		7A7B7C0C06975960098472F /* NepalKitCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7A7B7C0D06975960098472F /* NepalKitCore */; };
-		A110C001C0DE000000000002 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = A110C001C0DE000000000001 /* AppIcon.icon */; };
 		CAFEF00D0000000000000001 /* NepalKitCore in Frameworks */ = {isa = PBXBuildFile; productRef = CAFEF00D000000000000002E /* NepalKitCore */; };
 		CAFEF00D0000000000000002 /* NepalKitCore in Frameworks */ = {isa = PBXBuildFile; productRef = CAFEF00D000000000000002F /* NepalKitCore */; };
 		CAFEF00D0000000000000003 /* NepalKitCore in Frameworks */ = {isa = PBXBuildFile; productRef = CAFEF00D0000000000000030 /* NepalKitCore */; };
@@ -122,7 +121,6 @@
 		4C1E7A0100000000000000A1 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
 		4D4350000000000000000005 /* nepalkit-mcp */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "nepalkit-mcp"; sourceTree = BUILT_PRODUCTS_DIR; };
 		7A7B7C0106975960098472F /* NepalKitTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NepalKitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		A110C001C0DE000000000001 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		CAFEF00D0000000000000007 /* NepalKitWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NepalKitWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CAFEF00D0000000000000008 /* NepalKitWatch Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "NepalKitWatch Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		CAFEF00D0000000000000009 /* NepalKitComplications.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NepalKitComplications.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -287,7 +285,6 @@
 				CAFEF00D000000000000000F /* NepalKitComplications */,
 				CAFEF00D0000000000000010 /* NepalKitWatch Watch AppTests */,
 				CAFEF00D0000000000000038 /* NepalKitWatch Fixtures */,
-				A110C001C0DE000000000001 /* AppIcon.icon */,
 				4D4350000000000000000006 /* NepalKitMCPTool */,
 				4C1E7A0100000000000000A1 /* LICENSE */,
 				237567A530D2B635006A9425 /* NepalKitWidgets */,
@@ -585,7 +582,6 @@
 		233B3DC5306975960098472F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
-				A110C001C0DE000000000002 /* AppIcon.icon in Resources */,
 				4C1E7A0100000000000000A2 /* LICENSE in Resources */,
 			);
 		};

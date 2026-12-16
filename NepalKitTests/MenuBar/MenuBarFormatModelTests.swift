@@ -200,6 +200,20 @@ struct MenuBarFormatModelTests {
         #expect(model.spokenTitle(settings: settings) == plain.replacing("11 Ashoj 2083", with: "11 Ashoj 2083, \(tithi.fullName(style: .transliterated))"))
     }
 
+    @Test func theIconTakesTheMoonsPlace() throws {
+        let (store, _) = try freshStore()
+        let model = try fixedModel(store: store)
+        model.showsMoonPhase = true
+        model.showsCalendarIcon = true
+        #expect(!model.showsMoonPhase, "one image: the icon replaces the moon")
+        #expect(model.moonPhase() == nil)
+        #expect(store.menuBarFormat.showsCalendarIcon && !store.menuBarFormat.showsMoonPhase)
+        model.showsMoonPhase = true
+        #expect(!model.showsCalendarIcon)
+        model.showsMoonPhase = false
+        #expect(!model.showsCalendarIcon && !model.showsMoonPhase)
+    }
+
     @Test func thePickerPreviewsEachStyleOnToday() throws {
         let model = try fixedModel()
         let settings = DisplaySettings(digits: .latin, monthNames: .transliterated)
