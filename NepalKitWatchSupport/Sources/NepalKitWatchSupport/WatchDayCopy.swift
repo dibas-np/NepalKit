@@ -9,6 +9,22 @@ public enum WatchDayCopy {
     public static let failureFull = "Date calculation failed"
     public static let failureCompact = "Error"
 
+    // MARK: Welcome
+
+    public static let welcomeTitle = "Welcome to NepalKit"
+    public static let welcomeBody = "The Nepali date, festivals and your family's time, on your wrist."
+    public static let continueLabel = "Continue"
+
+    // MARK: Notifications
+
+    public static let holidayTomorrow = "Tomorrow is a public holiday"
+    public static let openMonth = "Open month"
+
+    /// "Poush starts tomorrow".
+    public static func monthStartsTomorrow(_ month: String) -> String {
+        "\(month) starts tomorrow"
+    }
+
     // MARK: Pages
 
     public static let todayTitle = "Today"

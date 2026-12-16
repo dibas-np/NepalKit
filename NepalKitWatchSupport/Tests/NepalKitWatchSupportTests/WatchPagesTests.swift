@@ -152,4 +152,33 @@ struct WatchPagesTests {
         #expect(WatchPerson.stored(in: container).map(\.city) == ["Sydney", "London"])
         #expect(WatchPerson.stored(in: nil).isEmpty)
     }
+
+    @Test func theWelcomeShowsOnce() throws {
+        let defaults = try #require(UserDefaults(suiteName: "watch-welcome-\(UUID().uuidString)"))
+        #expect(WatchWelcome.isNeeded(in: defaults))
+        WatchWelcome.markSeen(in: defaults)
+        #expect(!WatchWelcome.isNeeded(in: defaults))
+    }
+
+    @Test func remindersComeTheEveningBeforeAMonthOrAHoliday() throws {
+        let sydney = try zone("Australia/Sydney")
+        let reminders = try WatchReminder.plan(now: utc(6), localTimeZone: sydney, settings: latin)
+        #expect(!reminders.isEmpty && reminders.count <= WatchReminder.limit)
+        #expect(reminders.map(\.fireDate) == reminders.map(\.fireDate).sorted())
+        #expect(reminders.allSatisfy { $0.id.hasPrefix(WatchReminder.idPrefix) })
+        #expect(Set(reminders.map(\.id)).count == reminders.count)
+
+        // Magh begins on 15 January 2027: the reminder is at 6 PM on the 14th in Sydney.
+        let magh = try #require(reminders.first { $0.id == "watch-month-2083-10" })
+        #expect(magh.title == "Magh starts tomorrow")
+        #expect(magh.body == "1 Magh 2083 · 15 January 2027")
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = sydney
+        #expect(calendar.dateComponents([.month, .day, .hour], from: magh.fireDate) == DateComponents(month: 1, day: 14, hour: 18))
+
+        // Udhauli, 9 Poush, is the first public holiday ahead.
+        let holiday = try #require(reminders.first { $0.title == WatchDayCopy.holidayTomorrow })
+        #expect(holiday.body.contains("Udhauli"))
+        #expect(WatchReminder.Category.festivals.identifier == "nepalkit.festivals")
+    }
 }

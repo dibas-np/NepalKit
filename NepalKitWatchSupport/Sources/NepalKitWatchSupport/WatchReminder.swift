@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Dibas Sigdel
+import Foundation
+import NepalKitCore
+
+/// A notification the Watch posts on its own: the evening before a new month
+/// or a public holiday, at 6 PM where the wearer is.
+public struct WatchReminder: Hashable, Sendable {
+    /// The same groups as the Mac's, so each can be muted on its own.
+    public enum Category: String, Sendable, CaseIterable {
+        case month
+        case festivals
+        case birthdays
+
+        public var identifier: String { "nepalkit.\(rawValue)" }
+    }
+
+    public static let eveningHour = 18
+    /// How many days ahead are planned, and at most how many: watchOS keeps 64 pending.
+    public static let horizon = 45
+    public static let limit = 40
+    /// Every Watch reminder's identifier starts with this, so they can be replaced together.
+    public static let idPrefix = "watch-"
+
+    public let id: String
+    public let title: String
+    public let body: String
+    public let category: Category
+    public let fireDate: Date
+
+    /// The reminders for the coming weeks after `now`, soonest first.
+    public static func plan(
+        now: Date, localTimeZone: TimeZone = .current, settings: DisplaySettings, dataset: CalendarDataset = .bundled,
+        festivals: FestivalCalendar = .panchanga, holidays: PublicHolidayCalendar = .gazette
+    ) -> [WatchReminder] {
+        guard let today = GregorianDate.today(now: now, timeZone: .nepal) else { return [] }
+        let reminders = (1 ... horizon).flatMap { offset -> [WatchReminder] in
+            guard let gregorian = today.advanced(byDays: offset), let day = BikramSambatDate(gregorian, in: dataset),
+                  let fire = evening(before: gregorian, in: localTimeZone)
+            else { return [] }
+            let when = "\(day.formatted(settings)) · \(gregorian.formatted(digits: settings.digits))"
+            var found: [WatchReminder] = []
+            if day.day == 1 {
+                found.append(WatchReminder(
+                    id: "\(idPrefix)month-\(day.year)-\(day.month)",
+                    title: WatchDayCopy.monthStartsTomorrow(BikramSambatDate.monthName(day.month, style: settings.monthNames)),
+                    body: when, category: .month, fireDate: fire
+                ))
+            }
+            if holidays.isNationwideHoliday(day) {
+                let names = holidays.observances(on: day, festivals: festivals).map { $0.name(style: settings.monthNames) }
+                found.append(WatchReminder(
+                    id: "\(idPrefix)holiday-\(day.year)-\(day.month)-\(day.day)", title: WatchDayCopy.holidayTomorrow,
+                    body: names.isEmpty ? when : names.joined(separator: ", "), category: .month, fireDate: fire
+                ))
+            }
+            return found
+        }
+        return Array(reminders.filter { $0.fireDate > now }.sorted { $0.fireDate < $1.fireDate }.prefix(limit))
+    }
+
+    /// 6 PM on the day before `day`, where the wearer is.
+    private static func evening(before day: GregorianDate, in zone: TimeZone) -> Date? {
+        guard let eve = day.advanced(byDays: -1) else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        return calendar.date(from: DateComponents(year: eve.year, month: eve.month, day: eve.day, hour: eveningHour))
+    }
+}
