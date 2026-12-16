@@ -60,6 +60,15 @@ struct NewDayStartTests {
         #expect(NewDayStart.sunrise.panchang(now: beforeDawn, timeZone: .nepal)?.date == first)
     }
 
+    /// The popover passes the day its clock chose, which in a preview is far from the wall clock.
+    @Test func aGivenDayKeepsItsOwnTithiOnceItsSunriseHasPassed() throws {
+        let later = try TestDates.utc(2027, 6, 1, 6, 0)
+        #expect(NewDayStart.midnight.panchang(for: poush1, now: later)?.date == poush1)
+        #expect(NewDayStart.sunrise.panchang(for: poush1, now: later)?.date == poush1)
+        let beforeDawn = try sunrise(poush1).addingTimeInterval(-3600)
+        #expect(NewDayStart.sunrise.panchang(for: poush1, now: beforeDawn)?.date == (try dayBefore(poush1)))
+    }
+
     @Test func theNextSunriseIsTodaysUntilItPasses() throws {
         let today = try sunrise(poush1)
         let tomorrow = try sunrise(BikramSambatDate(year: 2083, month: 9, day: 2))
@@ -72,6 +81,7 @@ struct NewDayStartTests {
         let far = try TestDates.utc(2100, 1, 1, 6, 0)
         #expect(NewDayStart.sunrise.panchang(now: far, timeZone: .nepal) == nil)
         #expect(NewDayStart.nextSunrise(after: far) == nil)
+        #expect(NewDayStart.midnight.panchang(for: BikramSambatDate(year: 2100, month: 1, day: 1), now: far) == nil)
     }
 
     @Test func theSunriseScheduleStartsNowThenStepsSunriseBySunrise() throws {

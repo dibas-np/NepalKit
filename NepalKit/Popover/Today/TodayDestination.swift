@@ -15,7 +15,7 @@ struct TodayDestination: View {
             if let today = clock.todayBSDate(in: dataset),
                let overview = TodayOverview(
                 today, settings: settings, dataset: dataset,
-                panchang: newDayStart.panchang(now: max(context.date, .now), timeZone: clock.timeZone, in: dataset)
+                panchang: newDayStart.panchang(for: today, now: max(context.date, .now), in: dataset)
                ) {
                 GlassEffectContainer(spacing: 2) {
                     TodayOverviewContent(
