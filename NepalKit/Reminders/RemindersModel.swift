@@ -22,6 +22,13 @@ final class RemindersModel {
     var remindsCallWindow: Bool {
         didSet { store?.remindsCallWindow = remindsCallWindow; scheduleChanged() }
     }
+    var remindsDailyBrief: Bool {
+        didSet { store?.remindsDailyBrief = remindsDailyBrief; scheduleChanged() }
+    }
+    /// When the morning brief comes, in minutes after midnight.
+    var dailyBriefMinute: Int {
+        didSet { store?.dailyBriefMinute = dailyBriefMinute; scheduleChanged() }
+    }
     private(set) var scheduled: [ReminderRequest] = []
 
     private let scheduler: any ReminderScheduling
@@ -29,12 +36,14 @@ final class RemindersModel {
     private let personalEvents: PersonalEventsModel?
     private let festivals: FestivalsModel?
     private let family: FamilyClocksModel?
+    private let appleCalendar: AppleCalendarModel?
     private let settings: DisplaySettingsModel
     @ObservationIgnored private var pending: Task<Void, Never>?
 
     init(
         scheduler: any ReminderScheduling, settings: DisplaySettingsModel, store: SettingsStore? = nil,
-        personalEvents: PersonalEventsModel? = nil, festivals: FestivalsModel? = nil, family: FamilyClocksModel? = nil
+        personalEvents: PersonalEventsModel? = nil, festivals: FestivalsModel? = nil, family: FamilyClocksModel? = nil,
+        appleCalendar: AppleCalendarModel? = nil
     ) {
         self.scheduler = scheduler
         self.settings = settings
@@ -42,10 +51,22 @@ final class RemindersModel {
         self.personalEvents = personalEvents
         self.festivals = festivals
         self.family = family
+        self.appleCalendar = appleCalendar
         remindsHolidays = store?.remindsHolidays ?? true
         remindsFestivals = store?.remindsFestivals ?? true
         remindsBirthdays = store?.remindsBirthdays ?? true
         remindsCallWindow = store?.remindsCallWindow ?? false
+        remindsDailyBrief = store?.remindsDailyBrief ?? false
+        dailyBriefMinute = store?.dailyBriefMinute ?? 7 * 60
+    }
+
+    /// The brief's time as a date picker shows it: today at that time.
+    var dailyBriefTime: Date {
+        get { Calendar.current.startOfDay(for: .now).addingTimeInterval(Double(dailyBriefMinute) * 60) }
+        set {
+            let parts = Calendar.current.dateComponents([.hour, .minute], from: newValue)
+            dailyBriefMinute = (parts.hour ?? 7) * 60 + (parts.minute ?? 0)
+        }
     }
 
     /// Takes the reminder switches saved elsewhere, such as by another Mac.
@@ -60,7 +81,7 @@ final class RemindersModel {
         ReminderPlanner(
             remindsHolidays: remindsHolidays, remindsFestivals: remindsFestivals, remindsBirthdays: remindsBirthdays,
             remindsCallWindow: remindsCallWindow, familyZones: family?.members.map(\.timeZone) ?? [],
-            followedFestivals: festivals?.followed ?? []
+            followedFestivals: festivals?.followed ?? [], briefMinute: remindsDailyBrief ? dailyBriefMinute : nil
         )
     }
 
@@ -68,6 +89,10 @@ final class RemindersModel {
     /// permission only when `asking`, which a switch the person turned on,
     /// or onboarding, passes; otherwise it waits until it has been given.
     func reschedule(now: Date = .now, asking: Bool = false) async {
+        var planner = planner
+        if remindsDailyBrief, let appleCalendar, let today = GregorianDate.today(now: now, timeZone: settings.timeZone) {
+            planner.appleEvents = appleCalendar.events(from: today, days: ReminderPlanner.briefDays, timeZone: settings.timeZone)
+        }
         let plan = planner.plan(
             events: personalEvents?.events ?? [], now: now, timeZone: settings.timeZone, settings: settings.settings
         )
@@ -95,6 +120,7 @@ final class RemindersModel {
                     _ = personalEvents?.events
                     _ = festivals?.followed
                     _ = family?.members
+                    _ = appleCalendar?.eventsByDay
                     _ = settings.settings
                     _ = settings.timeReference
                 } onChange: {

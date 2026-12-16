@@ -43,7 +43,7 @@ final class AppModels {
         festivals = FestivalsModel(timeZone: zone, store: SettingsStore())
         reminders = RemindersModel(
             scheduler: UserNotificationScheduler(), settings: settings, store: SettingsStore(),
-            personalEvents: calendarWindow.personalEvents, festivals: festivals, family: family
+            personalEvents: calendarWindow.personalEvents, festivals: festivals, family: family, appleCalendar: appleCalendar
         )
         converterWindow = ConverterModel(timeZone: zone)
         dateMath = DateMathModel(timeZone: zone)

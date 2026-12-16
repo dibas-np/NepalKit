@@ -120,17 +120,28 @@ final class AppleCalendarModel {
             return
         }
         calendars = source.calendars()
-        guard let loaded, let start = CalendarTimeLayout.midnight(loaded.first, in: loaded.timeZone),
-              let end = loaded.last.advanced(byDays: 1).flatMap({ CalendarTimeLayout.midnight($0, in: loaded.timeZone) })
-        else { return }
-        let shownIDs = Set(calendars.map(\.id)).subtracting(hiddenCalendarIDs)
+        guard let loaded else { return }
+        eventsByDay = events(from: loaded.first, through: loaded.last, timeZone: loaded.timeZone)
+    }
+
+    /// The shown calendars' events on each of `count` days from `first`, read now.
+    func events(from first: GregorianDate, days count: Int, timeZone: TimeZone) -> [GregorianDate: [AppleCalendarEvent]] {
+        guard canRead, count > 0, let last = first.advanced(byDays: count - 1) else { return [:] }
+        return events(from: first, through: last, timeZone: timeZone)
+    }
+
+    private func events(from first: GregorianDate, through last: GregorianDate, timeZone: TimeZone) -> [GregorianDate: [AppleCalendarEvent]] {
+        guard let start = CalendarTimeLayout.midnight(first, in: timeZone),
+              let end = last.advanced(byDays: 1).flatMap({ CalendarTimeLayout.midnight($0, in: timeZone) })
+        else { return [:] }
+        let shownIDs = Set(source.calendars().map(\.id)).subtracting(hiddenCalendarIDs)
         var byDay: [GregorianDate: [AppleCalendarEvent]] = [:]
         for event in source.events(from: start, to: end, calendarIDs: shownIDs) {
-            for day in Self.days(of: event, in: loaded.timeZone) {
+            for day in Self.days(of: event, in: timeZone) where day >= first && day <= last {
                 byDay[day, default: []].append(event)
             }
         }
-        eventsByDay = byDay.mapValues { $0.sorted { ($0.isAllDay ? 0 : 1, $0.start) < ($1.isAllDay ? 0 : 1, $1.start) } }
+        return byDay.mapValues { $0.sorted { ($0.isAllDay ? 0 : 1, $0.start) < ($1.isAllDay ? 0 : 1, $1.start) } }
     }
 
     /// The days an event covers, in `timeZone`. Its end is exclusive.

@@ -26,6 +26,8 @@ nonisolated struct SettingsStore {
     static let remindsFestivalsKey = SharedSettings.remindsFestivalsKey
     static let remindsBirthdaysKey = SharedSettings.remindsBirthdaysKey
     static let remindsCallWindowKey = "remindsCallWindow"
+    static let remindsDailyBriefKey = "remindsDailyBrief"
+    static let dailyBriefMinuteKey = "dailyBriefMinute"
     static let onboardingCompletedKey = "onboardingCompleted"
     /// The defaults SwiftUI's `@AppStorage` reads, the same App Group defaults.
     static var sharedDefaults: UserDefaults { AppGroup.defaults }
@@ -36,7 +38,7 @@ nonisolated struct SettingsStore {
         menuBarUsesTwentyFourHourClockKey, menuBarShowsSecondsKey, timeReferenceKey, menuBarLabelStyleKey,
         menuBarShowsMoonPhaseKey, menuBarShowsCalendarIconKey, newDayStartKey, calendarShowsFestivalsKey, calendarShowsHolidaysKey,
         hiddenCalendarIDsKey, followedFestivalsKey, greetingFromKey, remindsHolidaysKey, remindsFestivalsKey,
-        remindsBirthdaysKey, remindsCallWindowKey, onboardingCompletedKey,
+        remindsBirthdaysKey, remindsCallWindowKey, remindsDailyBriefKey, dailyBriefMinuteKey, onboardingCompletedKey,
     ]
 
     private let defaults: UserDefaults
@@ -153,6 +155,18 @@ nonisolated struct SettingsStore {
     var remindsCallWindow: Bool {
         get { defaults.bool(forKey: Self.remindsCallWindowKey) }
         nonmutating set { defaults.set(newValue, forKey: Self.remindsCallWindowKey) }
+    }
+
+    /// A morning notification with the day's brief: off until turned on.
+    var remindsDailyBrief: Bool {
+        get { defaults.bool(forKey: Self.remindsDailyBriefKey) }
+        nonmutating set { defaults.set(newValue, forKey: Self.remindsDailyBriefKey) }
+    }
+
+    /// When the brief comes, in minutes after midnight: 7 AM until changed.
+    var dailyBriefMinute: Int {
+        get { defaults.object(forKey: Self.dailyBriefMinuteKey) as? Int ?? 7 * 60 }
+        nonmutating set { defaults.set(newValue, forKey: Self.dailyBriefMinuteKey) }
     }
 
     var onboardingCompleted: Bool {

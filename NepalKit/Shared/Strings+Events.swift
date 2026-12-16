@@ -45,8 +45,15 @@ nonisolated extension Strings {
     static let remindHolidaysLabel = "Public holidays"
     static let remindFestivalsLabel = "Festivals you follow"
     static let remindBirthdaysLabel = "Birthdays and your events"
-    static let remindersFootnote = "Public holidays the evening before, followed festivals two days before, and your events at the alert you chose."
+    static let remindersFootnote = "Public holidays the evening before, followed festivals two days before, your events at the alert you chose, and, if you turn it on, a morning brief of the day."
     static let remindCallWindowLabel = "Family call window"
+    static let remindDailyBriefLabel = "Morning brief"
+    static let dailyBriefTimeLabel = "Time"
+    static func briefHoliday(_ names: String) -> String { names.isEmpty ? "Public holiday" : "Public holiday: \(names)" }
+    static func briefMoreEvents(_ count: Int, digits: DigitScript) -> String { "and \(digits.format(count)) more" }
+    static func briefNext(_ name: String, days: Int, digits: DigitScript) -> String {
+        days == 1 ? "\(name) tomorrow" : "\(name) in \(digits.format(days)) days"
+    }
     static let callWindowTitle = "A good time to call home"
     static func callWindowBody(until: String) -> String { "Everyone is awake until \(until)." }
 }

@@ -13,6 +13,7 @@ struct ReminderPlanner {
     static let eveningHour = 18
     static let festivalLead = 2
     static let callWindowDays = 7
+    static let briefDays = 7
 
     var remindsHolidays = true
     var remindsFestivals = true
@@ -20,6 +21,10 @@ struct ReminderPlanner {
     var remindsCallWindow = false
     var familyZones: [TimeZone] = []
     var followedFestivals: Set<String> = []
+    /// Minutes after midnight for the morning brief, or nil while it's off.
+    var briefMinute: Int?
+    /// The person's Apple Calendar events on the brief's days.
+    var appleEvents: [GregorianDate: [AppleCalendarEvent]] = [:]
     var dataset: CalendarDataset = AppData.dataset
     var festivals: FestivalCalendar = .panchanga
     var holidays: PublicHolidayCalendar = .gazette
@@ -58,6 +63,10 @@ struct ReminderPlanner {
         if remindsCallWindow, !familyZones.isEmpty {
             requests += callWindowRequests(days: days.prefix(Self.callWindowDays).map(\.1), timeZone: timeZone)
         }
+        if let briefMinute {
+            requests += briefRequests(days: Array(days.prefix(Self.briefDays)), minute: briefMinute, events: events,
+                                      timeZone: timeZone, settings: settings)
+        }
         let end = now.addingTimeInterval(Double(Self.horizon + 1) * 86_400)
         return Array(requests.filter { $0.fireDate > now && $0.fireDate < end }.sorted { $0.fireDate < $1.fireDate }.prefix(Self.limit))
     }
@@ -90,6 +99,25 @@ struct ReminderPlanner {
             return ReminderRequest(
                 id: "call-\(day.year)-\(day.month)-\(day.day)", title: Strings.callWindowTitle, body: Strings.callWindowBody(until: until),
                 fireDate: window.start, category: .family, isTimeSensitive: false, link: AppLink.calendar(date).url
+            )
+        }
+    }
+
+    /// Each morning's brief, at `minute` past midnight.
+    private func briefRequests(
+        days: [(BikramSambatDate, GregorianDate)], minute: Int, events: [PersonalEvent], timeZone: TimeZone, settings: DisplaySettings
+    ) -> [ReminderRequest] {
+        days.compactMap { day, gregorian in
+            guard let midnight = CalendarTimeLayout.midnight(gregorian, in: timeZone),
+                  let brief = DailyBrief(
+                    day, events: events, appleEvents: appleEvents[gregorian] ?? [], timeZone: timeZone, settings: settings,
+                    dataset: dataset, festivals: festivals, holidays: holidays
+                  )
+            else { return nil }
+            return ReminderRequest(
+                id: "brief-\(day.year)-\(day.month)-\(day.day)", title: brief.title, body: brief.body,
+                fireDate: midnight.addingTimeInterval(Double(minute) * 60), category: .brief, isTimeSensitive: false,
+                link: AppLink.calendar(day).url
             )
         }
     }

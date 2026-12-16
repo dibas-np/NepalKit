@@ -8,6 +8,7 @@ enum ReminderCategory: String, CaseIterable {
     case festivals
     case birthdays
     case family
+    case brief
 
     var identifier: String { "nepalkit.\(rawValue)" }
 }

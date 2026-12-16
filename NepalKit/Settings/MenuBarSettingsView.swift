@@ -76,6 +76,11 @@ private struct RemindersSection: View {
             Toggle(Strings.remindFestivalsLabel, isOn: $reminders.remindsFestivals)
             Toggle(Strings.remindBirthdaysLabel, isOn: $reminders.remindsBirthdays)
             Toggle(Strings.remindCallWindowLabel, isOn: $reminders.remindsCallWindow)
+            Toggle(Strings.remindDailyBriefLabel, isOn: $reminders.remindsDailyBrief)
+            if reminders.remindsDailyBrief {
+                DatePicker(Strings.dailyBriefTimeLabel, selection: $reminders.dailyBriefTime, displayedComponents: .hourAndMinute)
+                    .padding(.leading)
+            }
         } header: {
             Text(Strings.remindersSection)
         } footer: {

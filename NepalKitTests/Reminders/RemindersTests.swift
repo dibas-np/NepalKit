@@ -143,7 +143,7 @@ struct RemindersTests {
         #expect(AppLink(AppLink.calendar(date).url) == .calendar(date))
         #expect(AppLink(try #require(URL(string: "https://calendar/2083-9-6"))) == nil)
         #expect(AppLink(try #require(URL(string: "nepalkit://calendar/2083-9"))) == nil)
-        #expect(ReminderCategory.allCases.map(\.identifier) == ["nepalkit.month", "nepalkit.festivals", "nepalkit.birthdays", "nepalkit.family"])
+        #expect(ReminderCategory.allCases.map(\.identifier) == ["nepalkit.month", "nepalkit.festivals", "nepalkit.birthdays", "nepalkit.family", "nepalkit.brief"])
         let model = CalendarWindowModel(grid: try MonthGridModel.kartik2083())
         model.viewMode = .year
         model.open(date)
