@@ -48,6 +48,10 @@ GOOD_INFO = {
 
 
 MCP_ENTITLEMENTS = {"com.apple.security.app-sandbox": True}
+WIDGET_ENTITLEMENTS = {
+    "com.apple.security.app-sandbox": True,
+    "com.apple.security.application-groups": ["CA89X9954L.com.dibas.NepalKit"],
+}
 
 
 def mcp_reply(date="2026-04-14"):
@@ -73,13 +77,20 @@ class VerifyReleaseProductTests(unittest.TestCase):
 
     def run_case(self, signed=None, info=None, sparkle="2.10.0", pin=None, expected=None, codesign_exit=0,
                  source_key=None, helpers=None, helper_signature=None, helper_entitlements=None,
-                 mcp=True, mcp_signature=None, mcp_entitlements=None, mcp_stdout=None, mcp_error=None):
+                 mcp=True, mcp_signature=None, mcp_entitlements=None, mcp_stdout=None, mcp_error=None,
+                 widget=None, widget_signature=None, widget_entitlements=None):
         app = self.root / "NepalKit.app"
         (app / "Contents/Frameworks/Sparkle.framework/Resources").mkdir(parents=True, exist_ok=True)
         for name in vrp.SPARKLE_HELPERS if helpers is None else helpers:
             (app / vrp.SPARKLE_VERSION_DIR / name).parent.mkdir(parents=True, exist_ok=True)
             (app / vrp.SPARKLE_VERSION_DIR / name).touch()
         mcp_helper = app / vrp.MCP_HELPER
+        widget_path = app / vrp.WIDGET_EXTENSION
+        if widget == "present":
+            widget_path.mkdir(parents=True, exist_ok=True)
+        widget_file = self.root / "NepalKitWidgets.entitlements"
+        with open(widget_file, "wb") as fh:
+            plistlib.dump(WIDGET_ENTITLEMENTS, fh)
         if mcp:
             mcp_helper.parent.mkdir(parents=True, exist_ok=True)
             mcp_helper.touch()
@@ -109,7 +120,10 @@ class VerifyReleaseProductTests(unittest.TestCase):
             self.assertEqual(cmd[:2], ["codesign", "-d"])
             is_app = cmd[-1] == str(app)
             is_mcp = cmd[-1] == str(mcp_helper)
+            is_widget = cmd[-1] == str(widget_path)
             if "--verbose=2" in cmd:
+                if is_widget:
+                    return SimpleNamespace(stdout=b"", stderr=widget_signature or app_signature, returncode=0)
                 if is_mcp:
                     signature = mcp_signature or app_signature
                 else:
@@ -117,6 +131,9 @@ class VerifyReleaseProductTests(unittest.TestCase):
                 return SimpleNamespace(stdout=b"", stderr=signature, returncode=0)
             if is_app:
                 return SimpleNamespace(stdout=xml, stderr=b"codesign failed", returncode=codesign_exit)
+            if is_widget:
+                signed = WIDGET_ENTITLEMENTS if widget_entitlements is None else widget_entitlements
+                return SimpleNamespace(stdout=plistlib.dumps(signed), stderr=b"", returncode=0)
             if is_mcp:
                 entitlements = MCP_ENTITLEMENTS if mcp_entitlements is None else mcp_entitlements
                 # codesign prints no plist at all for a binary with no entitlements.
@@ -126,8 +143,9 @@ class VerifyReleaseProductTests(unittest.TestCase):
 
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
+            extra = ["--widget-entitlements", str(widget_file)] if widget else []
             code = vrp.main([str(app), "--project", str(project), "--entitlements", str(ent),
-                             "--info-plist", str(source)], run=stub)
+                             "--info-plist", str(source)] + extra, run=stub)
         return code, out.getvalue()
 
     def test_exact_match_passes_with_five_ok_lines(self):
@@ -136,6 +154,26 @@ class VerifyReleaseProductTests(unittest.TestCase):
         self.assertEqual(out.count("  ok "), 5, out)
         self.assertIn("MCP helper: team CA89X9954L", out)
         self.assertNotIn("FAIL", out)
+
+    def test_the_widget_extension_is_checked_when_asked(self):
+        code, out = self.run_case(widget="present")
+        self.assertEqual(code, 0, out)
+        self.assertIn("widget extension: team CA89X9954L", out)
+
+    def test_a_missing_widget_extension_fails(self):
+        code, out = self.run_case(widget="absent")
+        self.assertEqual(code, 1)
+        self.assertIn("widget extension Contents/PlugIns/NepalKitWidgetsExtension.appex is missing", out)
+
+    def test_a_widget_with_other_entitlements_or_team_fails(self):
+        code, out = self.run_case(widget="present", widget_entitlements={"com.apple.security.app-sandbox": True})
+        self.assertEqual(code, 1)
+        self.assertIn("com.apple.security.application-groups differs", out)
+        code, out = self.run_case(widget="present", widget_entitlements={**WIDGET_ENTITLEMENTS, "com.apple.security.app-sandbox": False})
+        self.assertIn("is False, file True", out)
+        code, out = self.run_case(widget="present", widget_signature=b"CodeDirectory v=20500 flags=0x0\nTeamIdentifier=OTHER\n")
+        self.assertIn("signed by team OTHER", out)
+        self.assertIn("lacks the hardened runtime", out)
 
     def test_a_failed_codesign_run_is_a_failure_even_with_xml(self):
         code, out = self.run_case(codesign_exit=1)

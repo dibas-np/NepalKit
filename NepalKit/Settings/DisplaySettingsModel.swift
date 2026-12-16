@@ -16,6 +16,8 @@ final class DisplaySettingsModel {
 
     private let store: SettingsStore
     @ObservationIgnored private var timeReferenceObservers: [@MainActor (TimeReference) -> Void] = []
+    /// Called after any setting is saved, so the widgets can redraw.
+    @ObservationIgnored var onSave: (@MainActor () -> Void)?
 
     init(store: SettingsStore? = nil) {
         let store = store ?? SettingsStore()
@@ -30,6 +32,7 @@ final class DisplaySettingsModel {
     func save(_ reference: TimeReference) {
         store.save(reference)
         timeReference = reference
+        onSave?()
         for observer in timeReferenceObservers {
             observer(reference)
         }
@@ -42,6 +45,7 @@ final class DisplaySettingsModel {
     func save(_ settings: DisplaySettings) {
         store.save(settings)
         self.settings = settings
+        onSave?()
     }
 
     func save(digits: DigitScript) {

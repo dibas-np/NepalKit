@@ -132,6 +132,15 @@ struct DisplaySettingsModelTests {
         #expect(DisplaySettingsModel(store: SettingsStore(defaults: defaults)).newDayStart == .sunrise)
     }
 
+    @Test func savingTellsTheWidgets() throws {
+        let model = try freshModel()
+        var saves = 0
+        model.onSave = { saves += 1 }
+        model.save(digits: .devanagari)
+        model.save(TimeReference.local)
+        #expect(saves == 2)
+    }
+
     @Test func startsFromStoreDefaults() throws {
         #expect(try freshModel().settings == DisplaySettings(digits: .latin, monthNames: .transliterated))
     }

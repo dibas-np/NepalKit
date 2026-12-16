@@ -4,14 +4,14 @@ import Foundation
 import NepalKitCore
 
 /// A nepalkit:// link that opens part of the app, from a notification or a widget.
-enum AppLink: Equatable {
+public enum AppLink: Equatable, Sendable {
     /// The calendar window on a Bikram Sambat date: nepalkit://calendar/2083-09-06.
     case calendar(BikramSambatDate)
 
-    static let scheme = "nepalkit"
-    static let calendarHost = "calendar"
+    public static let scheme = "nepalkit"
+    public static let calendarHost = "calendar"
 
-    var url: URL {
+    public var url: URL {
         switch self {
         case .calendar(let date):
             // swiftlint:disable:next force_unwrapping
@@ -19,7 +19,7 @@ enum AppLink: Equatable {
         }
     }
 
-    init?(_ url: URL) {
+    public init?(_ url: URL) {
         guard url.scheme == Self.scheme, url.host() == Self.calendarHost else { return nil }
         let parts = url.lastPathComponent.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return nil }

@@ -20,6 +20,7 @@ SPARKLE_VERSION_DIR = "Contents/Frameworks/Sparkle.framework/Versions/B"
 SPARKLE_HELPERS = ("Autoupdate", "Updater.app", "XPCServices/Downloader.xpc", "XPCServices/Installer.xpc")
 HELPER_ENTITLEMENTS = {"com.apple.application-identifier"}
 MCP_HELPER = "Contents/Helpers/nepalkit-mcp"
+WIDGET_EXTENSION = "Contents/PlugIns/NepalKitWidgetsExtension.appex"
 MCP_HELPER_ENTITLEMENTS = {"com.apple.security.app-sandbox": True}
 MCP_SMOKE_INPUT = (
     b'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}\n'
@@ -210,7 +211,35 @@ def check_mcp_helper(app, run):
     return results
 
 
-def verify(app, project, entitlements, source_info, run=subprocess.run):
+def check_widget_extension(app, entitlements_path, run):
+    """The widgets: same team, hardened runtime, and exactly their entitlements file."""
+    widget = app / WIDGET_EXTENSION
+    if not widget.exists():
+        return [("FAIL", f"widget extension {WIDGET_EXTENSION} is missing")]
+    with open(entitlements_path, "rb") as fh:  # NOSONAR
+        expected = plistlib.load(fh)
+    try:
+        team, _ = signature_details(app, run)
+        widget_team, runtime = signature_details(widget, run)
+        actual = signed_entitlements(widget, run)
+    except ValueError as exc:
+        return [("FAIL", f"could not read the widget extension's signature: {exc}")]
+    results = []
+    if widget_team != team:
+        results.append(("FAIL", f"widget extension is signed by team {widget_team}, the app by {team}"))
+    if not runtime:
+        results.append(("FAIL", "widget extension lacks the hardened runtime"))
+    for key in sorted(set(actual) ^ set(expected)):
+        results.append(("FAIL", f"widget extension entitlement {key} differs from its entitlements file"))
+    for key in sorted(set(actual) & set(expected)):
+        if actual[key] != expected[key]:
+            results.append(("FAIL", f"widget extension entitlement {key} is {actual[key]!r}, file {expected[key]!r}"))
+    if not results:
+        results.append(("ok", f"widget extension: team {team}, hardened runtime, entitlements match its file"))
+    return results
+
+
+def verify(app, project, entitlements, source_info, run=subprocess.run, widget_entitlements=None):
     app = Path(app)
     with open(app / "Contents/Info.plist", "rb") as fh:  # NOSONAR
         info = plistlib.load(fh)
@@ -221,6 +250,8 @@ def verify(app, project, entitlements, source_info, run=subprocess.run):
     results += check_sparkle_keys(info, source)
     results += check_sparkle_helpers(app, run)
     results += check_mcp_helper(app, run)
+    if widget_entitlements:
+        results += check_widget_extension(app, widget_entitlements, run)
     project_text = Path(project).read_text()  # NOSONAR
     results += check_sparkle_version(app, project_text)
     return results
@@ -232,8 +263,9 @@ def main(argv=None, run=subprocess.run):
     parser.add_argument("--project", required=True)
     parser.add_argument("--entitlements", required=True)
     parser.add_argument("--info-plist", required=True, help="the source Info.plist the app was built from")
+    parser.add_argument("--widget-entitlements", help="the widget extension's entitlements file, to check it too")
     args = parser.parse_args(argv)
-    results = verify(args.app, args.project, args.entitlements, args.info_plist, run)
+    results = verify(args.app, args.project, args.entitlements, args.info_plist, run, args.widget_entitlements)
     failed = False
     for status, message in results:
         print(f"  {status:<5} {message}")

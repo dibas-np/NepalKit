@@ -5,14 +5,14 @@ import NepalKitCore
 import NepalKitStore
 
 nonisolated struct SettingsStore {
-    static let digitScriptKey = "digitScript"
-    static let monthNameStyleKey = "monthNameStyle"
+    static let digitScriptKey = SharedSettings.digitScriptKey
+    static let monthNameStyleKey = SharedSettings.monthNameStyleKey
     static let menuBarShowsWeekdayKey = "menuBarShowsWeekday"
     static let menuBarShowsYearKey = "menuBarShowsYear"
     static let menuBarShowsTimeKey = "menuBarShowsTime"
     static let menuBarUsesTwentyFourHourClockKey = "menuBarUsesTwentyFourHourClock"
     static let menuBarShowsSecondsKey = "menuBarShowsSeconds"
-    static let timeReferenceKey = "timeReference"
+    static let timeReferenceKey = SharedSettings.timeReferenceKey
     static let menuBarLabelStyleKey = "menuBarLabelStyle"
     static let menuBarShowsMoonPhaseKey = "menuBarShowsMoonPhase"
     static let newDayStartKey = "newDayStart"

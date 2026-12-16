@@ -3,6 +3,7 @@
 import AppKit
 import NepalKitCore
 import NepalKitStore
+import WidgetKit
 
 /// Every model the app's scenes and its menu bar item share, made once at launch.
 @MainActor
@@ -57,6 +58,7 @@ final class AppModels {
             monthGrid?.setTimeZone(reference.timeZone, now: .now)
             calendarWindow?.grid.setTimeZone(reference.timeZone, now: .now)
         }
+        settings.onSave = { WidgetCenter.shared.reloadAllTimelines() }
         loginItem.ensureDefaultOn()
         updates.start()
         Task { await reminders.keepScheduled() }
