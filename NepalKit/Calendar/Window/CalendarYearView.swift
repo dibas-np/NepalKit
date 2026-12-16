@@ -70,11 +70,11 @@ private struct CalendarMiniDay: View {
             Text(settings.digits.format(day.day))
                 .font(.caption2)
                 .monospacedDigit()
-                .foregroundStyle(day.isToday ? Color.white : day.isSaturday ? Color.holiday : .primary)
+                .foregroundStyle(day.isToday ? Color.white : day.isSaturday && !day.isMarked ? Color.holiday : .primary)
                 .frame(maxWidth: .infinity, minHeight: 18)
                 .background {
                     if day.isToday {
-                        Circle().fill(Color.today)
+                        Circle().fill(Color.todayFill)
                     } else if day.isMarked {
                         Circle().fill(ObservanceKind.festival.color.opacity(0.25))
                     }

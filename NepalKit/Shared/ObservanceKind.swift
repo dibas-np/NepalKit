@@ -22,4 +22,10 @@ enum ObservanceKind: Hashable {
         case .appleCalendar(let color): color
         }
     }
+
+    /// The tint behind a chip's primary text. In Dark Mode that text is white, so
+    /// the colour is darkened as far as white text needs.
+    func tint(for scheme: ColorScheme) -> Color {
+        scheme == .dark ? .againstWhite(color) : color
+    }
 }

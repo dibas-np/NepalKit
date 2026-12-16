@@ -197,7 +197,7 @@ private struct ComingUpRow: View {
                     .font(.headline)
             }
             .frame(width: 40, height: 40)
-            .glassEffect(.regular.tint(item.kind.color.opacity(0.3)), in: .rect(cornerRadius: 10))
+            .observanceGlass(item.kind, opacity: 0.3, in: .rect(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.title)
                     .font(.callout.weight(.semibold))

@@ -62,7 +62,7 @@ private struct CalendarTimeGridHeader: View {
                         .lineLimit(1)
                         .padding(.horizontal, 4)
                         .frame(maxWidth: .infinity)
-                        .glassEffect(.regular.tint(chip.kind.color.opacity(0.5)), in: .capsule)
+                        .observanceGlass(chip.kind, opacity: 0.5, in: .capsule)
                 }
             }
             .frame(maxWidth: .infinity)

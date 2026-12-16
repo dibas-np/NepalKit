@@ -22,12 +22,13 @@ struct GreetingCard: Hashable {
             }
         }
 
-        /// A solid system colour, never a gradient; nil for the window's own background.
+        /// A solid system colour deep enough for white text, never a gradient;
+        /// nil for the window's own background.
         var background: Color? {
             switch self {
-            case .classic: .red
-            case .festive: .orange
-            case .evening: .indigo
+            case .classic: .againstWhite(.red)
+            case .festive: .againstWhite(.orange)
+            case .evening: .againstWhite(.indigo)
             case .plain: nil
             }
         }

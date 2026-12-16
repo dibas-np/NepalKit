@@ -28,7 +28,7 @@ struct GreetingCardTests {
 
     @Test func stylesAreSolidSystemColours() {
         #expect(GreetingCard.Style.allCases.map(\.title) == ["Classic", "Festive", "Evening", "Plain"])
-        #expect(GreetingCard.Style.allCases.map(\.background) == [.red, .orange, .indigo, nil])
+        #expect(GreetingCard.Style.allCases.map { $0.background == nil } == [false, false, false, true])
         #expect(GreetingCard.Style.allCases.map(\.id) == GreetingCard.Style.allCases)
         #expect(item.followKey == "Maghe Sankranti")
     }

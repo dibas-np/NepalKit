@@ -142,7 +142,6 @@ private struct TodayInNepalCard: View {
                     Text(today.date)
                         .font(.title3)
                         .bold()
-                        .foregroundStyle(.today)
                     Text(today.detail)
                         .font(.caption)
                         .foregroundStyle(.secondary)

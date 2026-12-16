@@ -255,7 +255,8 @@ private struct MonthGridCell: View {
 
     private var dayStyle: AnyShapeStyle {
         if !day.isInShownMonth { return AnyShapeStyle(.tertiary) }
-        return day.isMarkedAsHoliday ? AnyShapeStyle(.holiday) : AnyShapeStyle(.primary)
+        // Red on today's red-tinted glass doesn't read, and the tint marks the day.
+        return day.isMarkedAsHoliday && !day.isToday ? AnyShapeStyle(.holiday) : AnyShapeStyle(.primary)
     }
 
     private var gregorianStyle: AnyShapeStyle {

@@ -179,7 +179,7 @@ private struct FestivalBadge: View {
             .font(.caption)
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
-            .glassEffect(.regular.tint(kind.color.opacity(0.5)), in: .capsule)
+            .observanceGlass(kind, opacity: 0.5, in: .capsule)
     }
 }
 
