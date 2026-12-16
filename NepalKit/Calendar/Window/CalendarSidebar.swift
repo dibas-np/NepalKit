@@ -44,11 +44,18 @@ private struct CalendarFilterRow: View {
             }
         }
         .toggleStyle(.checkbox)
+        .accessibilityLabel("\(title), \(count)")
     }
 }
 
 private struct TodayInNepalCard: View {
     let settings: DisplaySettings
+
+    private func spoken(now: Date) -> String {
+        let latin = DisplaySettings(digits: .latin, monthNames: settings.monthNames)
+        guard let today = CalendarWindowModel.todayInNepal(now: now, settings: latin) else { return "" }
+        return "\(Strings.todayInNepalLabel), \(today.date), \(today.detail)"
+    }
 
     var body: some View {
         TimelineView(.everyMinute) { context in
@@ -69,7 +76,8 @@ private struct TodayInNepalCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(12)
                 .background(.quaternary.opacity(0.6), in: .rect(cornerRadius: 12))
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(spoken(now: context.date))
             }
         }
     }

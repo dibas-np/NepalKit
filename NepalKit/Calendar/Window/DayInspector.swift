@@ -27,12 +27,15 @@ struct DayInspector: View {
                         }
                     }
                 }
-                if let facts = CalendarDayFacts(day.bikramSambat, settings: settings) {
+                if let facts = CalendarDayFacts(day.bikramSambat, settings: settings),
+                   let spoken = CalendarDayFacts(day.bikramSambat, settings: DisplaySettings(digits: .latin, monthNames: settings.monthNames)) {
                     Section {
                         LabeledContent(Strings.tithiLabel, value: facts.tithi)
                         LabeledContent(Strings.nakshatraLabel, value: facts.nakshatra)
                         LabeledContent(Strings.sunriseLabel, value: facts.sunrise)
+                            .accessibilityValue(spoken.sunrise)
                         LabeledContent(Strings.sunsetLabel, value: facts.sunset)
+                            .accessibilityValue(spoken.sunset)
                     } header: {
                         Text(Strings.kathmanduSection)
                     } footer: {
