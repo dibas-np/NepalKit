@@ -178,7 +178,7 @@ private struct MonthGridDays: View {
                 ForEach(0 ..< 7, id: \.self) { column in
                     Text(headers[column])
                         .font(.caption)
-                        .foregroundStyle(model.isWeeklyHolidayColumn(column) ? Color.red : Color.secondary)
+                        .foregroundStyle(model.isWeeklyHolidayColumn(column) ? Color.holiday : Color.secondary)
                         .frame(maxWidth: .infinity)
                         .accessibilityLabel(spokenHeaders[column])
                 }
@@ -248,7 +248,7 @@ private struct MonthGridCell: View {
 
     private var dayStyle: AnyShapeStyle {
         if !day.isInShownMonth { return AnyShapeStyle(.tertiary) }
-        return day.isMarkedAsHoliday ? AnyShapeStyle(.red) : AnyShapeStyle(.primary)
+        return day.isMarkedAsHoliday ? AnyShapeStyle(.holiday) : AnyShapeStyle(.primary)
     }
 
     private var gregorianStyle: AnyShapeStyle {
