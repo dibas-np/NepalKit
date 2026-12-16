@@ -6,18 +6,25 @@ import SwiftUI
 struct TodayDestination: View {
     let clock: ClockModel
     let settings: DisplaySettings
+    let newDayStart: NewDayStart
     let dataset: CalendarDataset
     let openCalendar: () -> Void
 
     var body: some View {
-        if let today = clock.todayBSDate(in: dataset), let overview = TodayOverview(today, settings: settings, dataset: dataset) {
-            GlassEffectContainer(spacing: 2) {
-                TodayOverviewContent(
-                    clock: clock, overview: overview, settings: settings, dataset: dataset, openCalendar: openCalendar
-                )
+        TimelineView(SunriseSchedule()) { context in
+            if let today = clock.todayBSDate(in: dataset),
+               let overview = TodayOverview(
+                today, settings: settings, dataset: dataset,
+                panchang: newDayStart.panchang(now: max(context.date, .now), timeZone: clock.timeZone, in: dataset)
+               ) {
+                GlassEffectContainer(spacing: 2) {
+                    TodayOverviewContent(
+                        clock: clock, overview: overview, settings: settings, dataset: dataset, openCalendar: openCalendar
+                    )
+                }
+            } else {
+                RangeBoundaryView(clock: clock, settings: settings, dataset: dataset)
             }
-        } else {
-            RangeBoundaryView(clock: clock, settings: settings, dataset: dataset)
         }
     }
 }

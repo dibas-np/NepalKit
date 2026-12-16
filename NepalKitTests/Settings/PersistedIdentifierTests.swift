@@ -80,6 +80,29 @@ struct PersistedIdentifierTests {
         #expect(defaults.string(forKey: "timeReference") == "local")
     }
 
+    @Test func newDayStartUsesTheLiteralKeyAndRawValues() throws {
+        let defaults = try scratch.make()
+        #expect(SettingsStore(defaults: defaults).newDayStart == .midnight)
+        defaults.set("sunrise", forKey: "newDayStart")
+        #expect(SettingsStore(defaults: defaults).newDayStart == .sunrise)
+
+        SettingsStore(defaults: defaults).save(NewDayStart.midnight)
+        #expect(defaults.string(forKey: "newDayStart") == "midnight")
+        #expect(NewDayStart.allCases.map(\.rawValue) == ["midnight", "sunrise"])
+    }
+
+    @Test func calendarFiltersAreOnUntilTurnedOffAndUseTheLiteralKeys() throws {
+        let defaults = try scratch.make()
+        let store = SettingsStore(defaults: defaults)
+        #expect(store.calendarShowsFestivals && store.calendarShowsHolidays)
+
+        store.calendarShowsFestivals = false
+        store.calendarShowsHolidays = false
+        #expect(defaults.object(forKey: "calendarShowsFestivals") as? Bool == false)
+        #expect(defaults.object(forKey: "calendarShowsHolidays") as? Bool == false)
+        #expect(!SettingsStore(defaults: defaults).calendarShowsFestivals)
+    }
+
     @Test func loginItemConfiguredFlagUsesTheLiteralKey() throws {
         let defaults = try scratch.make()
         defaults.set(true, forKey: "loginItemConfigured")

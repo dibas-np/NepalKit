@@ -14,6 +14,7 @@ final class MenuBarModel {
 
     private var timer: Timer?
     private var midnightTimer: Timer?
+    private var sunriseTimer: Timer?
     private var timeTickTimer: Timer?
     private let refreshes: Bool
     private let schedulesMidnightFire: Bool
@@ -57,6 +58,7 @@ final class MenuBarModel {
     isolated deinit {
         timer?.invalidate()
         midnightTimer?.invalidate()
+        sunriseTimer?.invalidate()
         timeTickTimer?.invalidate()
         for observer in clockObservers {
             observer.center.removeObserver(observer.token)
@@ -141,10 +143,22 @@ final class MenuBarModel {
 
     private func scheduleMidnightFire() {
         midnightTimer?.invalidate()
+        scheduleSunriseFire()
         guard let interval = Self.midnightFireInterval(after: now, in: timeZone) else { return }
         midnightTimer = scheduledMainActorTimer(withTimeInterval: interval, repeats: false) { [weak self] in
             self?.now = .now
             self?.scheduleMidnightFire()
+        }
+    }
+
+    /// Refreshes at sunrise in Kathmandu too, where the tithi can change.
+    private func scheduleSunriseFire() {
+        sunriseTimer?.invalidate()
+        guard let sunrise = NewDayStart.nextSunrise(after: now) else { return }
+        let interval = max(1, sunrise.timeIntervalSince(now) + 1)
+        sunriseTimer = scheduledMainActorTimer(withTimeInterval: interval, repeats: false) { [weak self] in
+            self?.now = .now
+            self?.scheduleSunriseFire()
         }
     }
 }

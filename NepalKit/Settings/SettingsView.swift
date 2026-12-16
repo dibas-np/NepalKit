@@ -11,6 +11,7 @@ struct SettingsView: View {
     let loginItem: LoginItemModel
     let updates: UpdateCheckModel
     let menuBar: MenuBarModel
+    let calendarWindow: CalendarWindowModel
     let metadataCache: DeferredAppMetadata
     let dataset: CalendarDataset
 
@@ -45,8 +46,7 @@ struct SettingsView: View {
         case .menuBar:
             MenuBarSettingsView(
                 menuBar: menuBar,
-                settings: settings.settings,
-                timeReference: settings.timeReference,
+                settings: settings,
                 updateAvailable: updates.isShowingReminder
             )
         case .general:
@@ -55,12 +55,16 @@ struct SettingsView: View {
                 loginItem: loginItem,
                 dataset: dataset
             )
-        case .about:
-            AboutSettingsView(
+        case .calendar:
+            CalendarSettingsView(calendarWindow: calendarWindow)
+        case .updates:
+            UpdatesSettingsView(
                 updates: updates,
                 metadata: metadataCache.value,
                 dataset: dataset
             )
+        case .privacy:
+            PrivacySettingsView()
         }
     }
 }
@@ -127,6 +131,7 @@ private struct SourceLink: View {
         loginItem: LoginItemModel(service: PreviewLoginService()),
         updates: UpdateCheckModel(service: PreviewUpdateService()),
         menuBar: MenuBarModel(now: AppData.previewInstant, refreshes: false),
+        calendarWindow: CalendarWindowModel(grid: MonthGridModel(now: AppData.previewInstant)),
         metadataCache: DeferredAppMetadata(),
         dataset: AppData.dataset
     )

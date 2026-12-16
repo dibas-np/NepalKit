@@ -25,6 +25,13 @@ struct TodayOverviewTests {
         #expect(gaiJatra.tithiDetail(settings: nepali) == "भदौ · waning")
     }
 
+    @Test func theTithiCanComeFromTheDayBeforeWhileTheDateStays() throws {
+        let yesterday = DayPanchang(BikramSambatDate(year: 2083, month: 8, day: 28), in: AppData.dataset)
+        let overview = try #require(TodayOverview(mangsir29, settings: latin, panchang: yesterday))
+        #expect(overview.date == mangsir29)
+        #expect(overview.panchang?.date == BikramSambatDate(year: 2083, month: 8, day: 28))
+    }
+
     @Test func comingUpListsTheNextMonthStartAndHolidaysOnePerDay() throws {
         let items = try #require(TodayOverview(mangsir29, settings: latin)).comingUp(settings: latin)
         #expect(items.map(\.title) == ["Poush begins", "Udhauli, Yomari Punhi, Jyapu Diwas", "Christmas"])

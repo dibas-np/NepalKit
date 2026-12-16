@@ -202,7 +202,7 @@ struct UpdateCheckModelTests {
     @Test func thePopoverAndSettingsShareOneTriggerForTheInstallFlow() throws {
         let sources = try Repository.appSources()
         #expect(
-            sources.keys.contains("Settings/AboutSettingsView.swift") && sources.keys.contains("Popover/PopoverFooter.swift"),
+            sources.keys.contains("Settings/UpdatesSettingsView.swift") && sources.keys.contains("Popover/PopoverFooter.swift"),
             "the walk did not reach the two surfaces this test guards — found \(sources.count) files: \(sources.keys.sorted())"
         )
 
@@ -222,10 +222,10 @@ struct UpdateCheckModelTests {
         let surfaces = Dictionary(grouping: callSites, by: \.file)
 
         #expect(
-            Set(surfaces.keys) == ["Settings/AboutSettingsView.swift", "Popover/PopoverFooter.swift", "MenuBar/StatusMenu.swift"],
+            Set(surfaces.keys) == ["Settings/UpdatesSettingsView.swift", "Popover/PopoverFooter.swift", "MenuBar/StatusMenu.swift"],
             """
             the install flow must be reachable from exactly the popover footer, the \
-            Settings About tab and the menu bar item's right-click menu. Found triggers in: \
+            Settings Updates pane and the menu bar item's right-click menu. Found triggers in: \
             \(surfaces.mapValues(\.count)). Another surface is a new way into installing.
             """
         )

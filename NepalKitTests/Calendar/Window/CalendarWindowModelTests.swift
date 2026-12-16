@@ -89,6 +89,19 @@ struct CalendarWindowModelTests {
         #expect(model.marksAsHoliday(saturday))
     }
 
+    @Test func theFiltersAreRememberedWithAStore() throws {
+        let scratch = ScratchDefaults()
+        let store = SettingsStore(defaults: try scratch.make())
+        let model = CalendarWindowModel(grid: try MonthGridModel.kartik2083(), store: store)
+        #expect(model.showsFestivals && model.showsHolidays)
+
+        model.showsFestivals = false
+        model.showsHolidays = false
+
+        let reopened = CalendarWindowModel(grid: try MonthGridModel.kartik2083(), store: store)
+        #expect(!reopened.showsFestivals && !reopened.showsHolidays)
+    }
+
     @Test func overflowBeyondThreeChipsIsCounted() throws {
         let model = try model()
         let busy = try model.grid.shownDay(9)

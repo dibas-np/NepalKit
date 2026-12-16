@@ -14,6 +14,9 @@ nonisolated struct SettingsStore {
     static let timeReferenceKey = "timeReference"
     static let menuBarLabelStyleKey = "menuBarLabelStyle"
     static let menuBarShowsMoonPhaseKey = "menuBarShowsMoonPhase"
+    static let newDayStartKey = "newDayStart"
+    static let calendarShowsFestivalsKey = "calendarShowsFestivals"
+    static let calendarShowsHolidaysKey = "calendarShowsHolidays"
 
     private let defaults: UserDefaults
 
@@ -60,5 +63,25 @@ nonisolated struct SettingsStore {
         defaults.set(format.showsTime, forKey: Self.menuBarShowsTimeKey)
         defaults.set(format.usesTwentyFourHourClock, forKey: Self.menuBarUsesTwentyFourHourClockKey)
         defaults.set(format.showsSeconds, forKey: Self.menuBarShowsSecondsKey)
+    }
+
+    var newDayStart: NewDayStart {
+        NewDayStart(rawValue: defaults.string(forKey: Self.newDayStartKey) ?? "") ?? .midnight
+    }
+
+    func save(_ start: NewDayStart) {
+        defaults.set(start.rawValue, forKey: Self.newDayStartKey)
+    }
+
+    /// Whether the calendar window shows festivals; on until turned off.
+    var calendarShowsFestivals: Bool {
+        get { defaults.object(forKey: Self.calendarShowsFestivalsKey) as? Bool ?? true }
+        nonmutating set { defaults.set(newValue, forKey: Self.calendarShowsFestivalsKey) }
+    }
+
+    /// Whether the calendar window shows public holidays; on until turned off.
+    var calendarShowsHolidays: Bool {
+        get { defaults.object(forKey: Self.calendarShowsHolidaysKey) as? Bool ?? true }
+        nonmutating set { defaults.set(newValue, forKey: Self.calendarShowsHolidaysKey) }
     }
 }

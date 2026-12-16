@@ -122,6 +122,16 @@ struct DisplaySettingsModelTests {
         #expect(relaunched.settings == DisplaySettings(digits: .devanagari, monthNames: .nepali))
     }
 
+    @Test func theNewDayStartIsRememberedAndStartsAtMidnight() throws {
+        let defaults = try scratch.make()
+        let model = DisplaySettingsModel(store: SettingsStore(defaults: defaults))
+        #expect(model.newDayStart == .midnight)
+
+        model.newDayStart = .sunrise
+
+        #expect(DisplaySettingsModel(store: SettingsStore(defaults: defaults)).newDayStart == .sunrise)
+    }
+
     @Test func startsFromStoreDefaults() throws {
         #expect(try freshModel().settings == DisplaySettings(digits: .latin, monthNames: .transliterated))
     }

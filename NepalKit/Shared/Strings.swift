@@ -82,7 +82,6 @@ nonisolated enum Strings {
     }
     static let menuBarTabTitle = "Menu Bar"
     static let generalTabTitle = "General"
-    static let aboutTabTitle = "About"
     static let aboutCurrentBuild = "This build"
     static let menuBarPreviewCaption = "The menu bar shows"
     static let displaySection = "Display"

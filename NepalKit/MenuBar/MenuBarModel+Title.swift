@@ -23,23 +23,23 @@ extension MenuBarModel {
     }
 
     /// Today's moon phase glyph, when the label shows it.
-    func moonPhase(in dataset: CalendarDataset = AppData.dataset) -> Symbols? {
-        todayTithi(in: dataset).map(MoonPhaseGlyph.symbol(for:))
+    func moonPhase(newDayStart: NewDayStart = .midnight, in dataset: CalendarDataset = AppData.dataset) -> Symbols? {
+        todayTithi(newDayStart: newDayStart, in: dataset).map(MoonPhaseGlyph.symbol(for:))
     }
 
-    private func todayTithi(in dataset: CalendarDataset) -> Tithi? {
-        guard format.showsMoonPhase, let today = BikramSambatDate.today(now: now, timeZone: timeZone, in: dataset)
-        else { return nil }
-        return DayPanchang(today, in: dataset)?.tithi
+    private func todayTithi(newDayStart: NewDayStart, in dataset: CalendarDataset) -> Tithi? {
+        guard format.showsMoonPhase else { return nil }
+        return newDayStart.panchang(now: now, timeZone: timeZone, in: dataset)?.tithi
     }
 
     func spokenTitle(
         settings: DisplaySettings,
+        newDayStart: NewDayStart = .midnight,
         in dataset: CalendarDataset = AppData.dataset,
         updateAvailable: Bool = false
     ) -> String {
         let date = SpokenDate.menuBarDate(now: now, timeZone: timeZone, format: format, monthNames: settings.monthNames, in: dataset)
-        let tithi = todayTithi(in: dataset).map { $0.fullName(style: settings.monthNames) }
+        let tithi = todayTithi(newDayStart: newDayStart, in: dataset).map { $0.fullName(style: settings.monthNames) }
         return SpokenDate.menuBar(
             spokenDate: date.map { date in tithi.map { "\(date), \($0)" } ?? date },
             dataset: dataset,

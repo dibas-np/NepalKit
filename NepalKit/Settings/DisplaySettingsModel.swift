@@ -9,6 +9,10 @@ import NepalKitCore
 final class DisplaySettingsModel {
     private(set) var settings: DisplaySettings
     private(set) var timeReference: TimeReference
+    /// When today's tithi takes over; the date still changes at midnight.
+    var newDayStart: NewDayStart {
+        didSet { store.save(newDayStart) }
+    }
 
     private let store: SettingsStore
     @ObservationIgnored private var timeReferenceObservers: [@MainActor (TimeReference) -> Void] = []
@@ -18,6 +22,7 @@ final class DisplaySettingsModel {
         self.store = store
         self.settings = store.settings
         self.timeReference = store.timeReference
+        self.newDayStart = store.newDayStart
     }
 
     var timeZone: TimeZone { timeReference.timeZone }

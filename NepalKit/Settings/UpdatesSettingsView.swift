@@ -3,7 +3,7 @@
 import NepalKitCore
 import SwiftUI
 
-struct AboutSettingsView: View {
+struct UpdatesSettingsView: View {
     @Bindable var updates: UpdateCheckModel
     let metadata: AppMetadata
     let dataset: CalendarDataset
@@ -59,8 +59,8 @@ struct AboutSettingsView: View {
 }
 
 #if DEBUG
-#Preview("About tab") {
-    AboutSettingsView(
+#Preview("Updates tab") {
+    UpdatesSettingsView(
         updates: UpdateCheckModel(service: PreviewUpdateService()),
         metadata: .current(),
         dataset: AppData.dataset

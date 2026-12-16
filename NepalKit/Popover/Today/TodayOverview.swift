@@ -28,9 +28,11 @@ struct TodayOverview {
     private let festivals: FestivalCalendar
     private let holidays: PublicHolidayCalendar
 
+    /// `panchang` is the one in force (see `NewDayStart`); it defaults to the date's own.
     init?(
         _ date: BikramSambatDate, settings: DisplaySettings, dataset: CalendarDataset = AppData.dataset,
-        festivals: FestivalCalendar = .panchanga, holidays: PublicHolidayCalendar = .gazette
+        festivals: FestivalCalendar = .panchanga, holidays: PublicHolidayCalendar = .gazette,
+        panchang: DayPanchang? = nil
     ) {
         guard let gregorian = GregorianDate(date, in: dataset) else { return nil }
         self.date = date
@@ -40,7 +42,7 @@ struct TodayOverview {
         self.holidays = holidays
         observances = TodayObservances(date, festivals: festivals, holidays: holidays)
         facts = CalendarDayFacts(date, settings: settings, dataset: dataset)
-        panchang = DayPanchang(date, in: dataset)
+        self.panchang = panchang ?? DayPanchang(date, in: dataset)
     }
 
     func title(settings: DisplaySettings) -> String {

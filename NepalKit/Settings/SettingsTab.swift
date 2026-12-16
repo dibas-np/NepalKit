@@ -5,7 +5,9 @@ import SwiftUI
 enum SettingsTab: String, CaseIterable, Identifiable {
     case general
     case menuBar
-    case about
+    case calendar
+    case updates
+    case privacy
 
     var id: Self { self }
 
@@ -13,7 +15,9 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         switch self {
         case .general: Strings.generalTabTitle
         case .menuBar: Strings.menuBarTabTitle
-        case .about: Strings.aboutTabTitle
+        case .calendar: Strings.calendarTabTitle
+        case .updates: Strings.updatesTabTitle
+        case .privacy: Strings.privacyTabTitle
         }
     }
 
@@ -21,7 +25,9 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         switch self {
         case .general: Symbols.general.rawValue
         case .menuBar: Symbols.menuBar.rawValue
-        case .about: Symbols.about.rawValue
+        case .calendar: Symbols.calendar.rawValue
+        case .updates: Symbols.update.rawValue
+        case .privacy: Symbols.privacy.rawValue
         }
     }
 

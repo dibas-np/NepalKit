@@ -45,7 +45,7 @@ Click the date in the menu bar to open NepalKit.
 - **Converter** converts a date in either direction.
 - **Clocks** shows Nepal Time beside your Mac's time.
 - **Open Calendar** opens the calendar in its own window, with each day's tithi and sun times beside the month.
-- The gear button opens Settings, where you choose the digits, the month names, the menu-bar format, and launch at login.
+- The gear button opens Settings, where you choose the digits, the month names, the menu-bar format, whether the tithi changes at midnight or at sunrise, the calendar's filters, and launch at login.
 
 The date follows Nepal Time by default. To follow your Mac's time zone instead, choose **Settings** > **General** > **Time zone** > **My time zone**.
 

@@ -40,7 +40,7 @@ struct PopoverView: View {
 
             ZStack(alignment: .topLeading) {
                 TodayDestination(
-                    clock: clock, settings: settings.settings, dataset: dataset,
+                    clock: clock, settings: settings.settings, newDayStart: settings.newDayStart, dataset: dataset,
                     openCalendar: {
                         close()
                         openWindow(id: CalendarWindow.id)

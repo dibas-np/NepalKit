@@ -14,14 +14,23 @@ struct CalendarChip: Hashable {
 final class CalendarWindowModel {
     let grid: MonthGridModel
     private(set) var selected: MonthGridDay?
-    var showsFestivals = true
-    var showsHolidays = true
+    var showsFestivals: Bool {
+        didSet { store?.calendarShowsFestivals = showsFestivals }
+    }
+    var showsHolidays: Bool {
+        didSet { store?.calendarShowsHolidays = showsHolidays }
+    }
     var showsInspector = true
+    private let store: SettingsStore?
 
     static let chipLimit = 3
 
-    init(grid: MonthGridModel) {
+    /// With a store, the Festivals and Public holidays filters are remembered.
+    init(grid: MonthGridModel, store: SettingsStore? = nil) {
         self.grid = grid
+        self.store = store
+        showsFestivals = store?.calendarShowsFestivals ?? true
+        showsHolidays = store?.calendarShowsHolidays ?? true
         selected = Self.todayCell(in: grid)
     }
 

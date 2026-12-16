@@ -5,22 +5,35 @@ import SwiftUI
 
 struct MenuBarSettingsView: View {
     @Bindable var menuBar: MenuBarModel
-    let settings: DisplaySettings
-    let timeReference: TimeReference
+    @Bindable var settings: DisplaySettingsModel
     let updateAvailable: Bool
 
     var body: some View {
         Form {
-            MenuBarPreview(menuBar: menuBar, settings: settings, updateAvailable: updateAvailable)
+            MenuBarPreview(
+                menuBar: menuBar, settings: settings.settings, newDayStart: settings.newDayStart,
+                updateAvailable: updateAvailable
+            )
             Section {
                 Picker(Strings.menuBarLabelStyle, selection: $menuBar.labelStyle) {
                     ForEach(MenuBarLabelStyle.allCases, id: \.self) { style in
-                        Text(menuBar.title(for: style, settings: settings)).tag(style)
+                        Text(menuBar.title(for: style, settings: settings.settings)).tag(style)
                     }
                 }
                 Toggle(Strings.menuBarShowsMoonPhase, isOn: $menuBar.showsMoonPhase)
             } footer: {
                 Text(Strings.menuBarMoonPhaseFootnote)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            Section {
+                Picker(Strings.newDayStartLabel, selection: $settings.newDayStart) {
+                    ForEach(NewDayStart.allCases, id: \.self) { start in
+                        Text(Strings.newDayStartTitle(start)).tag(start)
+                    }
+                }
+            } footer: {
+                Text(Strings.newDayStartFootnote)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -40,7 +53,7 @@ struct MenuBarSettingsView: View {
             } header: {
                 Text(Strings.menuBarFormatSection)
             } footer: {
-                Text(Strings.menuBarTimeFootnote(timeReference))
+                Text(Strings.menuBarTimeFootnote(settings.timeReference))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -52,12 +65,13 @@ struct MenuBarSettingsView: View {
 private struct MenuBarPreview: View {
     let menuBar: MenuBarModel
     let settings: DisplaySettings
+    let newDayStart: NewDayStart
     let updateAvailable: Bool
 
     var body: some View {
         Section {
             Group {
-                if let moon = menuBar.moonPhase() {
+                if let moon = menuBar.moonPhase(newDayStart: newDayStart) {
                     Text("\(Image(systemName: moon.rawValue)) \(preview)")
                 } else {
                     Text(preview)
@@ -91,6 +105,7 @@ private struct MenuBarPreview: View {
     private var spokenPreview: String {
         menuBar.spokenTitle(
             settings: settings,
+            newDayStart: newDayStart,
             in: AppData.dataset,
             updateAvailable: updateAvailable
         )
@@ -101,8 +116,7 @@ private struct MenuBarPreview: View {
 #Preview("Menu Bar tab") {
     MenuBarSettingsView(
         menuBar: MenuBarModel(now: AppData.previewInstant, refreshes: false),
-        settings: DisplaySettings(digits: .latin, monthNames: .transliterated),
-        timeReference: .nepal,
+        settings: .preview,
         updateAvailable: false
     )
     .frame(width: 460)
