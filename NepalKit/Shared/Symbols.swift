@@ -21,6 +21,7 @@ enum Symbols: String, CaseIterable {
     case share = "square.and.arrow.up"
     case festivals = "sparkles"
     case add = "plus"
+    case paper = "text.viewfinder"
     case family = "person.2"
     case delete = "trash"
     case newMoon = "moonphase.new.moon"

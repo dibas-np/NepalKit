@@ -31,6 +31,8 @@ final class CalendarWindowModel {
     let appleCalendar: AppleCalendarModel?
     /// Answers the search as a question: "next Purnima", "in 10 days".
     let ask: AskModel?
+    /// Reads dates off a picture of an invitation or a patro page.
+    let paper: PaperImportModel?
     private let store: SettingsStore?
 
     static let chipLimit = 3
@@ -38,10 +40,11 @@ final class CalendarWindowModel {
     /// With a store, the Festivals and Public holidays filters are remembered.
     init(
         grid: MonthGridModel, store: SettingsStore? = nil, appleCalendar: AppleCalendarModel? = nil,
-        personalEvents: PersonalEventsModel? = nil, ask: AskModel? = nil
+        personalEvents: PersonalEventsModel? = nil, ask: AskModel? = nil, paper: PaperImportModel? = nil
     ) {
         self.grid = grid
         self.ask = ask
+        self.paper = paper
         self.store = store
         self.appleCalendar = appleCalendar
         self.personalEvents = personalEvents
@@ -124,6 +127,11 @@ final class CalendarWindowModel {
     /// A draft for the new event sheet, on the selected day.
     func newEventDraft() -> EventDraft {
         EventDraft(date: shownDay?.bikramSambat ?? grid.today ?? BikramSambatDate(year: grid.shown.year, month: grid.shown.month, day: 1))
+    }
+
+    /// Saves each event read off a picture.
+    func addEvents(_ drafts: [EventDraft], settings: DisplaySettings) async {
+        for draft in drafts { await addEvent(draft, settings: settings) }
     }
 
     /// Saves a new event, and adds its next dates to Apple Calendar when asked.

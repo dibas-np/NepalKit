@@ -48,6 +48,14 @@ nonisolated extension Strings {
     static let remindersFootnote = "Public holidays the evening before, followed festivals two days before, your events at the alert you chose, and, if you turn it on, a morning brief of the day."
     static let remindCallWindowLabel = "Family call window"
     static let remindDailyBriefLabel = "Morning brief"
+    static let paperTitle = "Dates from the Picture"
+    static let paperReading = "Reading the picture…"
+    static let paperFoundNothing = "NepalKit found no dates in this picture. Try a clearer photo of the invitation or patro page."
+    static let paperPickLabel = "Add from Picture"
+    static let paperPickHelp = "Find the dates on an invitation or a patro page. You can also drop or paste a picture on the calendar."
+    static func paperAdd(_ count: Int, digits: DigitScript) -> String {
+        count == 1 ? "Add 1 Event".replacing("1", with: digits.format(1)) : "Add \(digits.format(count)) Events"
+    }
     static let dailyBriefTimeLabel = "Time"
     static func briefHoliday(_ names: String) -> String { names.isEmpty ? "Public holiday" : "Public holiday: \(names)" }
     static func briefMoreEvents(_ count: Int, digits: DigitScript) -> String { "and \(digits.format(count)) more" }

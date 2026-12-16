@@ -36,7 +36,7 @@ extension CalendarTools {
     }
 
     /// A date without a year is the next one: this year's, or next year's once it has passed.
-    func resolve(_ date: AskDate) -> DayInput {
+    public func resolve(_ date: AskDate) -> DayInput {
         if let year = date.year { return DayInput(date.calendar, year: year, month: date.month, day: date.day) }
         let thisYear = switch date.calendar {
         case .bikramSambat: BikramSambatDate(today, in: dataset)?.year ?? today.year

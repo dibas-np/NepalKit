@@ -42,6 +42,23 @@ struct CalendarWindow: View {
                 add: { draft in Task { await model.addEvent(draft, settings: settings.settings) } }
             )
         }
+        .sheet(isPresented: Binding(get: { model.paper?.isShowing == true }, set: { if !$0 { model.paper?.dismiss() } })) {
+            if let paper = model.paper {
+                PaperImportSheet(
+                    model: paper, settings: settings.settings, canAddToAppleCalendar: model.appleCalendar?.canRead == true,
+                    add: { drafts in Task { await model.addEvents(drafts, settings: settings.settings) } }
+                )
+            }
+        }
+        .dropDestination(for: PaperPicture.self) { pictures, _ in
+            guard let paper = model.paper, model.personalEvents != nil, let picture = pictures.first else { return false }
+            Task { await paper.read(picture) }
+            return true
+        }
+        .pasteDestination(for: PaperPicture.self) { pictures in
+            guard let paper = model.paper, model.personalEvents != nil, let picture = pictures.first else { return }
+            Task { await paper.read(picture) }
+        }
         .task { await model.appleCalendar?.watchChanges() }
         .onOpenURL { url in
             if case .calendar(let date) = AppLink(url) { model.open(date) }

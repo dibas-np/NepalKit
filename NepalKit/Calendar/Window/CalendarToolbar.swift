@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
+import PhotosUI
 import SwiftUI
 
 struct CalendarToolbar: ToolbarContent {
@@ -35,6 +36,11 @@ struct CalendarToolbar: ToolbarContent {
                 .keyboardShortcut("n")
                 .disabled(model.personalEvents == nil)
         }
+        if let paper = model.paper, model.personalEvents != nil {
+            ToolbarItem(placement: .primaryAction) {
+                PaperPickerButton(paper: paper)
+            }
+        }
         ToolbarItem(placement: .primaryAction) {
             Button(Strings.openFestivalsLabel, systemImage: Symbols.festivals.rawValue) {
                 openWindow(id: FestivalsWindow.id)
@@ -46,6 +52,24 @@ struct CalendarToolbar: ToolbarContent {
                 model.showsInspector.toggle()
             }
             .help(Strings.dayDetailsHelp)
+        }
+    }
+}
+
+/// Picks a picture from Photos to read dates off.
+private struct PaperPickerButton: View {
+    let paper: PaperImportModel
+    @State private var item: PhotosPickerItem?
+
+    var body: some View {
+        PhotosPicker(selection: $item, matching: .images) {
+            Label(Strings.paperPickLabel, systemImage: Symbols.paper.rawValue)
+        }
+        .help(Strings.paperPickHelp)
+        .onChange(of: item) { _, picked in
+            guard let picked else { return }
+            item = nil
+            Task { await paper.read(try? await picked.loadTransferable(type: PaperPicture.self)) }
         }
     }
 }
