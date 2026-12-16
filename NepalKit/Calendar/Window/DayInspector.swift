@@ -15,7 +15,8 @@ struct DayInspector: View {
                 Section {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(detail.bikramSambat)
-                            .font(.title2.weight(.bold))
+                            .font(.title2)
+                            .bold()
                             .accessibilityLabel(detail.spokenBikramSambat)
                         Text(detail.gregorian)
                             .accessibilityLabel(detail.spokenGregorian)

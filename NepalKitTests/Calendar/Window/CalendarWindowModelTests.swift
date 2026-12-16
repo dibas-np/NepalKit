@@ -110,6 +110,30 @@ struct CalendarWindowModelTests {
         #expect(model.selected?.bikramSambat == Self.kartik(9))
     }
 
+    @Test func atTheMonthsEndTodayAndItsSelectionMoveIntoTheNextMonth() throws {
+        let model = try model()
+        // Mangsir 1 begins at 18:15 UTC on 16 November.
+        model.refreshToday(now: try TestDates.utc(2026, 11, 16, 18, 30))
+        #expect(model.grid.shown == MonthGridMonth(year: 2083, month: 8))
+        #expect(model.selected?.bikramSambat == BikramSambatDate(year: 2083, month: 8, day: 1))
+        #expect(model.selected?.isToday == true)
+    }
+
+    @Test func aDifferentSelectionKeepsTheMonthWhenTodayLeavesIt() throws {
+        let model = try model()
+        model.select(try model.grid.shownDay(9))
+        model.refreshToday(now: try TestDates.utc(2026, 11, 16, 18, 30))
+        #expect(model.grid.shown == MonthGridMonth(year: 2083, month: 7))
+        #expect(model.selected?.bikramSambat == Self.kartik(9))
+    }
+
+    @Test func aFirstOpenDaysLaterStartsOnTheNewToday() throws {
+        let model = try model()
+        model.refreshToday(now: try TestDates.utc(2026, 12, 15, 6, 0))
+        #expect(model.grid.shown == MonthGridMonth(year: 2083, month: 8))
+        #expect(model.selected?.bikramSambat == BikramSambatDate(year: 2083, month: 8, day: 29))
+    }
+
     @Test func gregorianLabelsNameTheMonthWhereOneStarts() throws {
         let model = try model()
         let first = try model.grid.shownDay(1)

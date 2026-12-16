@@ -82,11 +82,15 @@ final class CalendarWindowModel {
         return (today.formatted(settings), parts.compactMap { $0 }.joined(separator: " \(Strings.weekdaySeparator) "))
     }
 
-    /// Moves today forward at midnight, and the selection with it if it was on today.
+    /// Moves today forward at midnight or on a late first open. A selection
+    /// that was on today follows it, into the next month if that month was showing.
     func refreshToday(now: Date) {
         let followsToday = selected?.isToday ?? true
+        let wasShowingToday = grid.isShowingTodayMonth
         grid.refreshToday(now: now)
-        if followsToday { selected = Self.todayCell(in: grid) ?? selected }
+        guard followsToday else { return }
+        if wasShowingToday, !grid.isShowingTodayMonth { grid.showToday(now: now) }
+        selected = Self.todayCell(in: grid) ?? selected
     }
 
     private static func todayCell(in grid: MonthGridModel) -> MonthGridDay? {

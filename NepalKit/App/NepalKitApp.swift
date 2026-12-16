@@ -69,6 +69,8 @@ struct NepalKitApp: App {
             CalendarWindow(model: calendarWindowModel, settings: settingsModel)
         }
         .defaultSize(width: 1100, height: 720)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
         Settings {
             SettingsView(
                 settings: settingsModel,

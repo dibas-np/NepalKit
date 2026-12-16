@@ -47,38 +47,52 @@ private struct CalendarDayCell: View {
     let settings: DisplaySettings
 
     var body: some View {
-        let chips = model.chips(for: day, settings: settings)
         let isSelected = model.isSelected(day)
         Button { model.select(day) } label: {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .firstTextBaseline) {
-                    CalendarDayNumber(
-                        text: model.grid.dayText(day, settings: settings),
-                        isToday: day.isToday, isHoliday: model.marksAsHoliday(day)
-                    )
-                    Spacer(minLength: 4)
-                    Text(model.gregorianLabel(for: day, settings: settings))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+            // An overlay never sizes the row, so every week gets an equal share and extra chips clip.
+            Color.clear
+                .overlay(alignment: .topLeading) {
+                    CalendarDayCellContent(model: model, day: day, settings: settings)
                 }
-                ForEach(chips.shown, id: \.self) { chip in
-                    CalendarChipView(chip: chip)
-                }
-                if chips.more > 0 {
-                    Text(Strings.moreChips(chips.more, digits: settings.digits))
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .padding(6)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .opacity(day.isInShownMonth ? 1 : 0.4)
-            .contentShape(.rect)
+                .clipped()
+                .opacity(day.isInShownMonth ? 1 : 0.4)
+                .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .background(isSelected ? AnyShapeStyle(.tint.opacity(0.1)) : AnyShapeStyle(.background))
         .accessibilityLabel(model.grid.spokenLabel(for: day, settings: settings))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+private struct CalendarDayCellContent: View {
+    let model: CalendarWindowModel
+    let day: MonthGridDay
+    let settings: DisplaySettings
+
+    var body: some View {
+        let chips = model.chips(for: day, settings: settings)
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline) {
+                CalendarDayNumber(
+                    text: model.grid.dayText(day, settings: settings),
+                    isToday: day.isToday, isHoliday: model.marksAsHoliday(day)
+                )
+                Spacer(minLength: 4)
+                Text(model.gregorianLabel(for: day, settings: settings))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(chips.shown, id: \.self) { chip in
+                CalendarChipView(chip: chip)
+            }
+            if chips.more > 0 {
+                Text(Strings.moreChips(chips.more, digits: settings.digits))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(6)
     }
 }
 
@@ -93,9 +107,7 @@ private struct CalendarDayNumber: View {
             .monospacedDigit()
             .foregroundStyle(isToday ? AnyShapeStyle(.white) : isHoliday ? AnyShapeStyle(.holiday) : AnyShapeStyle(.primary))
             .padding(.horizontal, isToday ? 7 : 0)
-            .background {
-                if isToday { Capsule().fill(.crimson) }
-            }
+            .background(isToday ? AnyShapeStyle(.crimson) : AnyShapeStyle(.clear), in: .capsule)
     }
 }
 
