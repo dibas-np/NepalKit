@@ -16,6 +16,7 @@
 		4D4350000000000000000001 /* nepalkit-mcp in Embed Helpers */ = {isa = PBXBuildFile; fileRef = 4D4350000000000000000005 /* nepalkit-mcp */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		4D4350000000000000000002 /* NepalKitMCP in Frameworks */ = {isa = PBXBuildFile; productRef = 4D4350000000000000000021 /* NepalKitMCP */; };
 		5E57A0000000000000000002 /* NepalKitStore in Frameworks */ = {isa = PBXBuildFile; productRef = 5E57A0000000000000000021 /* NepalKitStore */; };
+		7001500000000000000000B1 /* NepalKitTools in Frameworks */ = {isa = PBXBuildFile; productRef = 7001500000000000000000B2 /* NepalKitTools */; };
 		5E57A0000000000000000032 /* NepalKitCore in Frameworks */ = {isa = PBXBuildFile; productRef = 5E57A0000000000000000031 /* NepalKitCore */; };
 		5E57A0000000000000000034 /* NepalKitStore in Frameworks */ = {isa = PBXBuildFile; productRef = 5E57A0000000000000000033 /* NepalKitStore */; };
 		5EA7C4000000000000000011 /* NepalKitWatchSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 5EA7C4000000000000000021 /* NepalKitWatchSupport */; };
@@ -228,6 +229,7 @@
 			files = (
 				233A5E40306D237D0012DD85 /* Sparkle in Frameworks */,
 				5E57A0000000000000000002 /* NepalKitStore in Frameworks */,
+				7001500000000000000000B1 /* NepalKitTools in Frameworks */,
 				233B3DE2306975960098472F /* NepalKitCore in Frameworks */,
 			);
 		};
@@ -344,6 +346,7 @@
 				233B3DE1306975960098472F /* NepalKitCore */,
 				A17E000000000000000000A2 /* Sparkle */,
 				5E57A0000000000000000021 /* NepalKitStore */,
+				7001500000000000000000B2 /* NepalKitTools */,
 			);
 			productName = NepalKit;
 			productReference = 233B3DC7306975960098472F /* NepalKit.app */;
@@ -560,6 +563,7 @@
 				5EA7C4000000000000000001 /* XCLocalSwiftPackageReference "NepalKitWatchSupport" */,
 				4D4350000000000000000020 /* XCLocalSwiftPackageReference "NepalKitMCP" */,
 				5E57A0000000000000000020 /* XCLocalSwiftPackageReference "NepalKitStore" */,
+				7001500000000000000000B0 /* XCLocalSwiftPackageReference "NepalKitTools" */,
 			);
 			preferredProjectObjectVersion = 100;
 			productRefGroup = 233B3DC8306975960098472F /* Products */;
@@ -1350,6 +1354,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = NepalKitStore;
 		};
+		7001500000000000000000B0 /* XCLocalSwiftPackageReference "NepalKitTools" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = NepalKitTools;
+		};
 		5EA7C4000000000000000001 /* XCLocalSwiftPackageReference "NepalKitWatchSupport" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = NepalKitWatchSupport;
@@ -1382,6 +1390,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 5E57A0000000000000000020 /* XCLocalSwiftPackageReference "NepalKitStore" */;
 			productName = NepalKitStore;
+		};
+		7001500000000000000000B2 /* NepalKitTools */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7001500000000000000000B0 /* XCLocalSwiftPackageReference "NepalKitTools" */;
+			productName = NepalKitTools;
 		};
 		5E57A0000000000000000031 /* NepalKitCore */ = {
 			isa = XCSwiftPackageProductDependency;

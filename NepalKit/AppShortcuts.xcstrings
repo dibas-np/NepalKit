@@ -67,6 +67,17 @@
         }
       }
     },
+    "Today's tithi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's tithi"
+          }
+        }
+      }
+    },
     "Tomorrow or yesterday": {
       "extractionState": "manual",
       "localizations": {
@@ -151,6 +162,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "What is today's Nepali date with ${applicationName}"
+          }
+        }
+      }
+    },
+    "What is today's tithi with ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is today's tithi with ${applicationName}"
+          }
+        }
+      }
+    },
+    "What tithi is it in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What tithi is it in ${applicationName}"
           }
         }
       }

@@ -52,5 +52,14 @@ struct NepalKitShortcuts: AppShortcutsProvider {
             shortTitle: "When is a festival",
             systemImageName: "sparkles"
         )
+        AppShortcut(
+            intent: TithiIntent(),
+            phrases: [
+                "What is today's tithi with \(.applicationName)",
+                "What tithi is it in \(.applicationName)",
+            ],
+            shortTitle: "Today's tithi",
+            systemImageName: "moonphase.waxing.crescent"
+        )
     }
 }

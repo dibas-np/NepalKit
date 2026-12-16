@@ -10,6 +10,7 @@ let package = Package(
     dependencies: [
         .package(path: "../../NepalKitCore"),
         .package(path: "../../NepalKitStore"),
+        .package(path: "../../NepalKitTools"),
     ],
     targets: [
         .target(
@@ -17,6 +18,7 @@ let package = Package(
             dependencies: [
                 .product(name: "NepalKitCore", package: "NepalKitCore"),
                 .product(name: "NepalKitStore", package: "NepalKitStore"),
+                .product(name: "NepalKitTools", package: "NepalKitTools"),
             ],
             exclude: [
                 "App/AppModels.swift",
@@ -41,6 +43,7 @@ let package = Package(
                 "NepalKit",
                 .product(name: "NepalKitCore", package: "NepalKitCore"),
                 .product(name: "NepalKitStore", package: "NepalKitStore"),
+                .product(name: "NepalKitTools", package: "NepalKitTools"),
             ],
             swiftSettings: [
                 .defaultIsolation(MainActor.self),

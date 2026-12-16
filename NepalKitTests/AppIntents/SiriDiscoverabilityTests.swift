@@ -10,7 +10,7 @@ struct SiriDiscoverabilityTests {
         #expect(Strings.siriShortcutsSection == "Siri & Shortcuts")
         #expect(
             Strings.siriShortcutsSummary
-                == "Ask Siri for today's, tomorrow's or yesterday's Nepali date, or when a festival falls; run the conversions from Shortcuts."
+                == "Ask Siri for today's, tomorrow's or yesterday's Nepali date, today's tithi, or when a festival falls; run the conversions, date math and tithi dates from Shortcuts."
         )
     }
 
@@ -25,6 +25,7 @@ struct SiriDiscoverabilityTests {
             Strings.siriConvertToBSCapability,
             Strings.siriConvertToGregorianCapability,
             Strings.siriFestivalCapability,
+            Strings.siriTithiCapability,
         ])
 
         for capability in capabilities {
