@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
 import NepalKitCore
+import NepalKitStore
+import SwiftData
 import SwiftUI
 
 struct DayInspector: View {
@@ -58,6 +60,26 @@ struct DayInspector: View {
                         }
                         ForEach(detail.holidays, id: \.self) { holiday in
                             Text(holiday).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                if let personalEvents = model.personalEvents, !personalEvents.events(on: day.bikramSambat).isEmpty {
+                    Section(Strings.yourEventsSection) {
+                        ForEach(personalEvents.events(on: day.bikramSambat), id: \.persistentModelID) { event in
+                            HStack {
+                                Label {
+                                    Text(event.title)
+                                } icon: {
+                                    Image(systemName: Symbols.calendarDot.rawValue)
+                                        .foregroundStyle(ObservanceKind.personalEvent.color)
+                                }
+                                Spacer()
+                                Button(Strings.deleteEventLabel, systemImage: Symbols.delete.rawValue) {
+                                    personalEvents.delete(event)
+                                }
+                                .labelStyle(.iconOnly)
+                                .buttonStyle(.borderless)
+                            }
                         }
                     }
                 }

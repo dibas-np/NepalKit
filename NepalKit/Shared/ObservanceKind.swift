@@ -8,6 +8,8 @@ enum ObservanceKind: Hashable {
     case monthStart
     case festival
     case publicHoliday
+    /// A date the person saved in NepalKit, such as a tithi birthday.
+    case personalEvent
     /// An Apple Calendar event, in its calendar's colour.
     case appleCalendar(Color)
 
@@ -16,6 +18,7 @@ enum ObservanceKind: Hashable {
         case .monthStart: .indigo
         case .festival: .orange
         case .publicHoliday: .red
+        case .personalEvent: .purple
         case .appleCalendar(let color): color
         }
     }

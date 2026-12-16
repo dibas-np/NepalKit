@@ -9,6 +9,7 @@ struct StatusMenu: View {
     @Bindable var menuBar: MenuBarModel
     let settings: DisplaySettingsModel
     let updates: UpdateCheckModel
+    let calendarWindow: CalendarWindowModel
     let showConverter: () -> Void
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
@@ -20,6 +21,12 @@ struct StatusMenu: View {
                     WindowPresentation.present(open: { openWindow(id: CalendarWindow.id) })
                 }
                 .keyboardShortcut("o")
+                Button(Strings.newEventLabel) {
+                    calendarWindow.showsNewEventSheet = true
+                    WindowPresentation.present(open: { openWindow(id: CalendarWindow.id) })
+                }
+                .keyboardShortcut("n")
+                .disabled(calendarWindow.personalEvents == nil)
                 Button(Strings.openFestivalsLabel) {
                     WindowPresentation.present(open: { openWindow(id: FestivalsWindow.id) })
                 }

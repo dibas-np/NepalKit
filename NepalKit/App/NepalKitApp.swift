@@ -31,7 +31,8 @@ struct NepalKitApp: App {
         let monthGrid = MonthGridModel(timeZone: reference.timeZone)
         let appleCalendar = AppleCalendarModel(source: EventKitCalendarSource(), store: SettingsStore())
         let calendarWindow = CalendarWindowModel(
-            grid: MonthGridModel(timeZone: reference.timeZone), store: SettingsStore(), appleCalendar: appleCalendar
+            grid: MonthGridModel(timeZone: reference.timeZone), store: SettingsStore(), appleCalendar: appleCalendar,
+            personalEvents: (try? LocalStore.container()).map { PersonalEventsModel(container: $0) }
         )
         let converter = ConverterModel(timeZone: reference.timeZone)
         _festivalsModel = State(initialValue: FestivalsModel(timeZone: reference.timeZone, store: SettingsStore()))
@@ -56,7 +57,7 @@ struct NepalKitApp: App {
         _updateCheckModel = State(initialValue: updates)
         AppDelegate.statusItem = StatusItemController(
             menuBar: menuBar, settings: settings, updates: updates,
-            clock: clock, converter: converter, monthGrid: monthGrid, appleCalendar: appleCalendar
+            clock: clock, converter: converter, monthGrid: monthGrid, appleCalendar: appleCalendar, calendarWindow: calendarWindow
         )
     }
 

@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Dibas Sigdel
 import Foundation
 import NepalKitCore
+import NepalKitStore
 
 struct CalendarChip: Hashable {
     let title: String
@@ -22,6 +23,9 @@ final class CalendarWindowModel {
     }
     var showsInspector = true
     var viewMode: CalendarViewMode = .month
+    var showsNewEventSheet = false
+    /// The person's own saved dates.
+    let personalEvents: PersonalEventsModel?
     var searchText = ""
     /// The person's Apple Calendar events, when NepalKit may read them.
     let appleCalendar: AppleCalendarModel?
@@ -30,10 +34,14 @@ final class CalendarWindowModel {
     static let chipLimit = 3
 
     /// With a store, the Festivals and Public holidays filters are remembered.
-    init(grid: MonthGridModel, store: SettingsStore? = nil, appleCalendar: AppleCalendarModel? = nil) {
+    init(
+        grid: MonthGridModel, store: SettingsStore? = nil, appleCalendar: AppleCalendarModel? = nil,
+        personalEvents: PersonalEventsModel? = nil
+    ) {
         self.grid = grid
         self.store = store
         self.appleCalendar = appleCalendar
+        self.personalEvents = personalEvents
         showsFestivals = store?.calendarShowsFestivals ?? true
         showsHolidays = store?.calendarShowsHolidays ?? true
         selected = Self.todayCell(in: grid)
@@ -49,9 +57,10 @@ final class CalendarWindowModel {
 
     /// Reads the Apple Calendar events for every day the grid shows.
     func loadEvents() {
-        let days = grid.weeks.joined().compactMap { $0 }.map(\.gregorian)
-        guard let first = days.min(), let last = days.max() else { return }
-        appleCalendar?.load(from: first, through: last, timeZone: grid.timeZone)
+        let days = grid.weeks.joined().compactMap { $0 }
+        guard let first = days.first, let last = days.last else { return }
+        appleCalendar?.load(from: first.gregorian, through: last.gregorian, timeZone: grid.timeZone)
+        personalEvents?.load(from: first.bikramSambat, through: last.bikramSambat)
     }
 
     /// The day the day view shows: the selected one, or today.
@@ -104,6 +113,22 @@ final class CalendarWindowModel {
     func go(to date: BikramSambatDate) {
         grid.show(MonthGridMonth(year: date.year, month: date.month))
         selected = grid.weeks.joined().compactMap { $0 }.first { $0.isInShownMonth && $0.bikramSambat == date } ?? selected
+    }
+
+    /// A draft for the new event sheet, on the selected day.
+    func newEventDraft() -> EventDraft {
+        EventDraft(date: shownDay?.bikramSambat ?? grid.today ?? BikramSambatDate(year: grid.shown.year, month: grid.shown.month, day: 1))
+    }
+
+    /// Saves a new event, and adds its next dates to Apple Calendar when asked.
+    func addEvent(_ draft: EventDraft, settings: DisplaySettings) async {
+        personalEvents?.add(draft)
+        guard draft.addsToAppleCalendar, let appleCalendar, let today = grid.today else { return }
+        for date in draft.nextDates(from: today, in: grid.dataset) {
+            guard let gregorian = GregorianDate(date, in: grid.dataset) else { continue }
+            let event = CalendarEvent(title: draft.trimmedTitle, notes: date.formatted(settings), date: gregorian)
+            guard await appleCalendar.add(event, announce: { _ in }) == .added else { break }
+        }
     }
 
     /// Zooms from the year into one of its months.
@@ -191,6 +216,7 @@ final class CalendarWindowModel {
         if showsHolidays, day.isNationwideHoliday {
             chips.append(CalendarChip(title: Strings.publicHoliday(.nationwide, monthNames: settings.monthNames), kind: .publicHoliday))
         }
+        chips += (personalEvents?.events(on: day.bikramSambat) ?? []).map { CalendarChip(title: $0.title, kind: .personalEvent) }
         return chips
     }
 

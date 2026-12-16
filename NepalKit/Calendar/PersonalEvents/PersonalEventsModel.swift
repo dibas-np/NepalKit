@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Dibas Sigdel
+import Foundation
+import NepalKitCore
+import NepalKitStore
+import Observation
+import SwiftData
+
+/// The person's saved events and where they fall on the days the calendar shows.
+@MainActor
+@Observable
+final class PersonalEventsModel {
+    private(set) var events: [PersonalEvent] = []
+    private(set) var eventsByDay: [BikramSambatDate: [PersonalEvent]] = [:]
+
+    private let container: ModelContainer
+    private let dataset: CalendarDataset
+    @ObservationIgnored private var loaded: ClosedRange<BikramSambatDate>?
+
+    private var context: ModelContext { container.mainContext }
+
+    init(container: ModelContainer, dataset: CalendarDataset = AppData.dataset) {
+        self.container = container
+        self.dataset = dataset
+        reload()
+    }
+
+    @discardableResult
+    func add(_ draft: EventDraft) -> PersonalEvent {
+        let event = draft.makeEvent()
+        context.insert(event)
+        try? context.save()
+        reload()
+        return event
+    }
+
+    func delete(_ event: PersonalEvent) {
+        context.delete(event)
+        try? context.save()
+        reload()
+    }
+
+    /// Works out the events' dates from `first` through `last`.
+    func load(from first: BikramSambatDate, through last: BikramSambatDate) {
+        loaded = first ... last
+        place()
+    }
+
+    func events(on day: BikramSambatDate) -> [PersonalEvent] {
+        eventsByDay[day] ?? []
+    }
+
+    private func reload() {
+        events = (try? context.fetch(FetchDescriptor<PersonalEvent>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
+        place()
+    }
+
+    private func place() {
+        guard let loaded else { return }
+        var byDay: [BikramSambatDate: [PersonalEvent]] = [:]
+        for event in events {
+            // A monthly date can fall twice in the six weeks a month grid shows.
+            for date in event.nextDates(from: loaded.lowerBound, count: 3, in: dataset) where loaded.contains(date) {
+                byDay[date, default: []].append(event)
+            }
+        }
+        eventsByDay = byDay
+    }
+}

@@ -30,6 +30,12 @@ struct CalendarToolbar: ToolbarContent {
             }
         }
         ToolbarItem(placement: .primaryAction) {
+            Button(Strings.newEventLabel, systemImage: Symbols.add.rawValue) { model.showsNewEventSheet = true }
+                .help(Strings.newEventHelp)
+                .keyboardShortcut("n")
+                .disabled(model.personalEvents == nil)
+        }
+        ToolbarItem(placement: .primaryAction) {
             Button(Strings.openFestivalsLabel, systemImage: Symbols.festivals.rawValue) {
                 openWindow(id: FestivalsWindow.id)
             }

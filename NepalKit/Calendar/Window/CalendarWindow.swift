@@ -34,6 +34,13 @@ struct CalendarWindow: View {
             model.refreshToday(now: .now)
         }
         .task(id: model.grid.shown) { model.loadEvents() }
+        .sheet(isPresented: $model.showsNewEventSheet) {
+            NewEventSheet(
+                draft: model.newEventDraft(), today: model.grid.today ?? model.newEventDraft().date,
+                settings: settings.settings,
+                add: { draft in Task { await model.addEvent(draft, settings: settings.settings) } }
+            )
+        }
         .task { await model.appleCalendar?.watchChanges() }
         .onDisappear { DockPresence.shared.windowClosed() }
     }

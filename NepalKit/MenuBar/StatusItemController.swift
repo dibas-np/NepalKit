@@ -16,17 +16,19 @@ final class StatusItemController: NSObject {
     private let converter: ConverterModel
     private let monthGrid: MonthGridModel
     private let appleCalendar: AppleCalendarModel
+    private let calendarWindow: CalendarWindowModel
     private let navigation = PopoverNavigation()
     private var statusItem: NSStatusItem?
     private let popover = NSPopover()
     private lazy var menu = NSHostingMenu(rootView: StatusMenu(
-        menuBar: menuBar, settings: settings, updates: updates,
+        menuBar: menuBar, settings: settings, updates: updates, calendarWindow: calendarWindow,
         showConverter: { [weak self] in self?.showPopover(at: .convert) }
     ))
 
     init(
         menuBar: MenuBarModel, settings: DisplaySettingsModel, updates: UpdateCheckModel,
-        clock: ClockModel, converter: ConverterModel, monthGrid: MonthGridModel, appleCalendar: AppleCalendarModel
+        clock: ClockModel, converter: ConverterModel, monthGrid: MonthGridModel, appleCalendar: AppleCalendarModel,
+        calendarWindow: CalendarWindowModel
     ) {
         self.menuBar = menuBar
         self.settings = settings
@@ -35,6 +37,7 @@ final class StatusItemController: NSObject {
         self.converter = converter
         self.monthGrid = monthGrid
         self.appleCalendar = appleCalendar
+        self.calendarWindow = calendarWindow
         super.init()
     }
 

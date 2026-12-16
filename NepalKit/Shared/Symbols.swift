@@ -20,6 +20,8 @@ enum Symbols: String, CaseIterable {
     case copy = "doc.on.doc"
     case share = "square.and.arrow.up"
     case festivals = "sparkles"
+    case add = "plus"
+    case delete = "trash"
     case newMoon = "moonphase.new.moon"
     case waxingCrescent = "moonphase.waxing.crescent"
     case firstQuarter = "moonphase.first.quarter"
