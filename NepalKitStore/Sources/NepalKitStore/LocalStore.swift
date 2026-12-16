@@ -3,8 +3,9 @@
 import Foundation
 import SwiftData
 
-/// The SwiftData store of personal events and family members, kept on this
-/// device in the App Group's container so the widgets can read it.
+/// The SwiftData store of personal events and family members, in the App
+/// Group's container on the Mac, synced through iCloud when the build is
+/// signed for it (CloudSync).
 public enum LocalStore {
     public static let models: [any PersistentModel.Type] = [PersonalEvent.self, FamilyMember.self]
     static let fileName = "NepalKit.store"
@@ -22,18 +23,23 @@ public enum LocalStore {
     }
 
     /// The app's container, or an in-memory one for tests and previews.
-    public static func container(inMemory: Bool = false) throws -> ModelContainer {
+    public static func container(inMemory: Bool = false, syncs: Bool = CloudSync.isEnabled()) throws -> ModelContainer {
         if inMemory {
             return try ModelContainer(
                 for: Schema(models), configurations: ModelConfiguration(schema: Schema(models), isStoredInMemoryOnly: true)
             )
         }
-        return try container(at: storeURL(groupContainer: AppGroup.containerURL))
+        return try container(at: storeURL(groupContainer: AppGroup.containerURL), syncs: syncs)
     }
 
-    /// A container for the store file at `url`, kept on this device.
-    public static func container(at url: URL) throws -> ModelContainer {
+    /// A container for the store file at `url`, synced through iCloud when
+    /// `syncs`. If iCloud can't take the store, it stays on this device.
+    public static func container(at url: URL, syncs: Bool = false) throws -> ModelContainer {
         let schema = Schema(models)
-        return try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none))
+        func open(_ database: ModelConfiguration.CloudKitDatabase) throws -> ModelContainer {
+            try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, url: url, cloudKitDatabase: database))
+        }
+        guard syncs, let synced = try? open(CloudSync.database(syncs: true)) else { return try open(.none) }
+        return synced
     }
 }

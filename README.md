@@ -24,7 +24,7 @@
 - A standalone Apple Watch app with complications.
 - An MCP server, so Claude and other AI assistants convert dates with NepalKit's table instead of searching the web.
 
-NepalKit works offline and has no account, analytics, or telemetry. It goes online only to check for updates.
+NepalKit works offline and has no account of its own, analytics, or telemetry. It goes online to check for updates and, through your own iCloud, to sync your events, family clocks and display settings between your Macs and your Apple Watch.
 
 ## Install
 

@@ -24,5 +24,7 @@
 	<true/>
 	<key>WKWatchOnly</key>
 	<true/>
+	<key>NepalKitSyncs</key>
+	<string>$(CODE_SIGNING_ALLOWED)</string>
 </dict>
 </plist>

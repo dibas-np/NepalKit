@@ -33,6 +33,10 @@
 	<key>LSUIElement</key>
 	<true/>
 
+	<!-- YES in signed builds, which carry the iCloud entitlements (CloudSync). -->
+	<key>NepalKitSyncs</key>
+	<string>$(CODE_SIGNING_ALLOWED)</string>
+
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 

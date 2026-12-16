@@ -15,14 +15,12 @@ extension NSUbiquitousKeyValueStore: SettingsCloud {}
 /// defaults and iCloud. Settings about one machine, such as the menu bar's
 /// format or hidden calendars, stay local.
 ///
-/// Off until the app is signed with the iCloud key-value entitlement and its
-/// Info.plist sets `NepalKitSyncsSettings`.
+/// Runs only in builds signed for iCloud (CloudSync).
 public struct SettingsMirror {
     public static let keys = [
         SharedSettings.digitScriptKey, SharedSettings.monthNameStyleKey, SharedSettings.followedFestivalsKey,
         SharedSettings.remindsHolidaysKey, SharedSettings.remindsFestivalsKey, SharedSettings.remindsBirthdaysKey,
     ]
-    public static let enabledInfoKey = "NepalKitSyncsSettings"
 
     private let local: UserDefaults
     private let cloud: SettingsCloud
@@ -32,8 +30,26 @@ public struct SettingsMirror {
         self.cloud = cloud
     }
 
-    public static func isEnabled(in bundle: Bundle = .main) -> Bool {
-        bundle.object(forInfoDictionaryKey: enabledInfoKey) as? Bool == true
+    /// Pulls, pushes, then keeps `local` and iCloud in step while the app
+    /// runs. `reload` runs after a pull changes a setting here.
+    @MainActor
+    public static func start(local: UserDefaults, reload: @escaping @MainActor () -> Void) {
+        let cloud = NSUbiquitousKeyValueStore.default
+        let mirror = SettingsMirror(local: local, cloud: cloud)
+        cloud.synchronize()
+        if mirror.pull() { reload() }
+        mirror.push()
+        Task {
+            let changes = NotificationCenter.default.notifications(named: NSUbiquitousKeyValueStore.didChangeExternallyNotification)
+            for await note in changes where mirror.pull(note.userInfo?[NSUbiquitousKeyValueStoreChangedKeysKey] as? [String]) {
+                reload()
+            }
+        }
+        Task {
+            for await _ in NotificationCenter.default.notifications(named: UserDefaults.didChangeNotification) {
+                mirror.push()
+            }
+        }
     }
 
     /// Sends what changed on this device since the last sync. A value that only

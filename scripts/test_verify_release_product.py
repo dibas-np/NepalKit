@@ -192,6 +192,28 @@ class VerifyReleaseProductTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("com.apple.security.network.client", out)
 
+    def test_the_team_prefix_expands_to_the_projects_team(self):
+        key = "com.apple.developer.ubiquity-kvstore-identifier"
+        file = {**FILE_ENTITLEMENTS, key: "$(TeamIdentifierPrefix)com.dibas.NepalKit"}
+        signed = {**GOOD_ENTITLEMENTS, key: "CA89X9954L.com.dibas.NepalKit"}
+        project = pbxproj() + "\t\t\t\tDEVELOPMENT_TEAM = CA89X9954L;\n"
+        code, out = self.run_case(signed=signed, expected=file, pin=project)
+        self.assertEqual(code, 0, out)
+        code, out = self.run_case(signed={**signed, key: "OTHERTEAM.com.dibas.NepalKit"}, expected=file, pin=project)
+        self.assertEqual(code, 1)
+        self.assertIn(key, out)
+
+    def test_the_profiles_identifiers_must_name_the_team_and_app(self):
+        project = pbxproj() + "\t\t\t\tDEVELOPMENT_TEAM = CA89X9954L;\n"
+        profile = {"com.apple.application-identifier": f"CA89X9954L.{BUNDLE_ID}",
+                   "com.apple.developer.team-identifier": "CA89X9954L"}
+        code, out = self.run_case(signed={**GOOD_ENTITLEMENTS, **profile}, pin=project)
+        self.assertEqual(code, 0, out)
+        wrong = {**profile, "com.apple.developer.team-identifier": "OTHERTEAM"}
+        code, out = self.run_case(signed={**GOOD_ENTITLEMENTS, **wrong}, pin=project)
+        self.assertEqual(code, 1)
+        self.assertIn("com.apple.developer.team-identifier", out)
+
     def test_changed_value_fails(self):
         changed = {**GOOD_ENTITLEMENTS, "com.apple.security.app-sandbox": False}
         code, out = self.run_case(signed=changed)

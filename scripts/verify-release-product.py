@@ -8,6 +8,7 @@ import base64
 import binascii
 import json
 import plistlib
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -57,22 +58,35 @@ def signature_details(path, run=subprocess.run):
     return team, runtime
 
 
-def _expand(value, bundle_id):
+def _expand(value, bundle_id, team=""):
     if isinstance(value, str):
-        return value.replace("$(PRODUCT_BUNDLE_IDENTIFIER)", bundle_id)
+        return (value.replace("$(PRODUCT_BUNDLE_IDENTIFIER)", bundle_id)
+                .replace("$(CFBundleIdentifier)", bundle_id)
+                .replace("$(TeamIdentifierPrefix)", f"{team}." if team else ""))
     if isinstance(value, list):
-        return [_expand(v, bundle_id) for v in value]
+        return [_expand(v, bundle_id, team) for v in value]
     return value
 
 
-def check_entitlements(app, info, entitlements_path, run):
+def project_team(project_text):
+    """The DEVELOPMENT_TEAM the project signs with, or "" when it names none."""
+    match = re.search(r"DEVELOPMENT_TEAM = (\w+);", project_text)
+    return match.group(1) if match else ""
+
+
+def check_entitlements(app, info, entitlements_path, run, team=""):
     bundle_id = info.get("CFBundleIdentifier", "")
     with open(entitlements_path, "rb") as fh:  # NOSONAR
-        expected = {k: _expand(v, bundle_id) for k, v in plistlib.load(fh).items()}
+        expected = {k: _expand(v, bundle_id, team) for k, v in plistlib.load(fh).items()}
     try:
         actual = signed_entitlements(app, run)
     except Exception as exc:  # noqa: BLE001 - reported as a failure, not raised
         return [("FAIL", f"could not read signed entitlements: {exc}")]
+    # The provisioning profile iCloud needs adds these two, with these values.
+    for key, value in (("com.apple.application-identifier", f"{team}.{bundle_id}"),
+                       ("com.apple.developer.team-identifier", team)):
+        if key in actual and team:
+            expected.setdefault(key, value)
     results = []
     for key in sorted(set(actual) - set(expected)):
         results.append(("FAIL", f"entitlement {key} is in the product and absent from the entitlements file"))
@@ -245,14 +259,14 @@ def verify(app, project, entitlements, source_info, run=subprocess.run, widget_e
         info = plistlib.load(fh)
     with open(source_info, "rb") as fh:  # NOSONAR
         source = plistlib.load(fh)
+    project_text = Path(project).read_text()  # NOSONAR
     results = []
-    results += check_entitlements(app, info, entitlements, run)
+    results += check_entitlements(app, info, entitlements, run, project_team(project_text))
     results += check_sparkle_keys(info, source)
     results += check_sparkle_helpers(app, run)
     results += check_mcp_helper(app, run)
     if widget_entitlements:
         results += check_widget_extension(app, widget_entitlements, run)
-    project_text = Path(project).read_text()  # NOSONAR
     results += check_sparkle_version(app, project_text)
     return results
 

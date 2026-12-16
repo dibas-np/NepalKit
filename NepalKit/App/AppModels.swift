@@ -86,24 +86,10 @@ final class AppModels {
     }
 
     /// Mirrors digits, month names, followed festivals and reminder switches
-    /// through iCloud, once the app is signed for it (SettingsMirror).
+    /// through iCloud, in builds signed for it.
     private func startSettingsSync() {
-        guard SettingsMirror.isEnabled() else { return }
-        let mirror = SettingsMirror(local: AppGroup.defaults, cloud: NSUbiquitousKeyValueStore.default)
-        NSUbiquitousKeyValueStore.default.synchronize()
-        if mirror.pull() { reloadSyncedSettings() }
-        mirror.push()
-        Task { [weak self] in
-            for await note in NotificationCenter.default.notifications(named: NSUbiquitousKeyValueStore.didChangeExternallyNotification) {
-                let keys = note.userInfo?[NSUbiquitousKeyValueStoreChangedKeysKey] as? [String]
-                if mirror.pull(keys) { self?.reloadSyncedSettings() }
-            }
-        }
-        Task {
-            for await _ in NotificationCenter.default.notifications(named: UserDefaults.didChangeNotification) {
-                mirror.push()
-            }
-        }
+        guard CloudSync.isEnabled() else { return }
+        SettingsMirror.start(local: AppGroup.defaults) { [weak self] in self?.reloadSyncedSettings() }
     }
 
     private func reloadSyncedSettings() {

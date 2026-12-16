@@ -25,6 +25,14 @@ public enum WatchSettings {
         )
     }
 
+    /// Keeps these settings in step with the Mac through iCloud, in builds
+    /// signed for it. `reload` runs after the Mac's values arrive.
+    @MainActor
+    public static func startSync(reload: @escaping @MainActor () -> Void) {
+        guard CloudSync.isEnabled() else { return }
+        SettingsMirror.start(local: .standard, reload: reload)
+    }
+
     /// Whether the Watch reminds the evening before a new month or a public holiday.
     public static func remindsMonthsAndHolidays(in defaults: UserDefaults) -> Bool {
         defaults.object(forKey: SharedSettings.remindsHolidaysKey) as? Bool ?? true

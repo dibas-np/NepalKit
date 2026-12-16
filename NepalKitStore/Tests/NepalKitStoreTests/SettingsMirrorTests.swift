@@ -76,8 +76,4 @@ struct SettingsMirrorTests {
         mirror.push()
         #expect(cloud.values[SharedSettings.digitScriptKey] as? String == "latin")
     }
-
-    @Test func syncIsOffUntilTheAppSaysSo() {
-        #expect(!SettingsMirror.isEnabled(in: Bundle(for: FakeCloud.self)))
-    }
 }
