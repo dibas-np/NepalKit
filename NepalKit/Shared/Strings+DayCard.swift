@@ -3,6 +3,8 @@
 
 nonisolated extension Strings {
     static let addToCalendarLabel = "Add to Calendar"
-    static let addToCalendarHelp = "Opens this day as an all-day event in your calendar app"
-    static let addToCalendarFailed = "Couldn't open the event in a calendar app."
+    static let addToCalendarHelp = "Adds this day to Apple Calendar as an all-day event"
+    static let addToCalendarFailed = "Couldn't add the event to Calendar."
+    static let addedToCalendar = "Added to Calendar."
+    static let addToCalendarNotAllowed = "NepalKit can't add to your calendars. You can allow it in Privacy & Security."
 }

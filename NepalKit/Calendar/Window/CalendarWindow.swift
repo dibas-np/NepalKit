@@ -44,6 +44,7 @@ final class PreviewCalendarSource: AppleCalendarSource {
     var access: CalendarAccess = .fullAccess
     var changeNotification: Notification.Name { Notification.Name("PreviewCalendarSourceChanged") }
     func requestFullAccess() async -> Bool { true }
+    func add(_ event: CalendarEvent) throws {}
 
     func calendars() -> [AppleCalendarInfo] {
         [AppleCalendarInfo(id: "home", title: "Home", color: .blue), AppleCalendarInfo(id: "work", title: "Work", color: .green)]

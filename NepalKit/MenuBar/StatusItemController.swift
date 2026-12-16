@@ -15,6 +15,7 @@ final class StatusItemController: NSObject {
     private let clock: ClockModel
     private let converter: ConverterModel
     private let monthGrid: MonthGridModel
+    private let appleCalendar: AppleCalendarModel
     private let navigation = PopoverNavigation()
     private var statusItem: NSStatusItem?
     private let popover = NSPopover()
@@ -25,7 +26,7 @@ final class StatusItemController: NSObject {
 
     init(
         menuBar: MenuBarModel, settings: DisplaySettingsModel, updates: UpdateCheckModel,
-        clock: ClockModel, converter: ConverterModel, monthGrid: MonthGridModel
+        clock: ClockModel, converter: ConverterModel, monthGrid: MonthGridModel, appleCalendar: AppleCalendarModel
     ) {
         self.menuBar = menuBar
         self.settings = settings
@@ -33,6 +34,7 @@ final class StatusItemController: NSObject {
         self.clock = clock
         self.converter = converter
         self.monthGrid = monthGrid
+        self.appleCalendar = appleCalendar
         super.init()
     }
 
@@ -47,7 +49,7 @@ final class StatusItemController: NSObject {
         popover.behavior = .transient
         popover.contentViewController = NSHostingController(rootView: PopoverView(
             settings: settings, clock: clock, converter: converter, monthGrid: monthGrid,
-            dataset: AppData.dataset, updates: updates, navigation: navigation,
+            dataset: AppData.dataset, updates: updates, appleCalendar: appleCalendar, navigation: navigation,
             close: { [weak self] in self?.popover.performClose(nil) }
         ))
         updateLabel()

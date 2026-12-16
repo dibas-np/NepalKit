@@ -37,4 +37,6 @@ protocol AppleCalendarSource: AnyObject {
     func requestFullAccess() async -> Bool
     func calendars() -> [AppleCalendarInfo]
     func events(from start: Date, to end: Date, calendarIDs: Set<String>) -> [AppleCalendarEvent]
+    /// Adds an all-day event to the person's default calendar.
+    func add(_ event: CalendarEvent) throws
 }

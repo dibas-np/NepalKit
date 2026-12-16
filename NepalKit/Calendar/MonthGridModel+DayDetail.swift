@@ -51,14 +51,4 @@ extension MonthGridModel {
         let notes = ([detail.bikramSambat + " · " + detail.gregorian] + detail.holidays).joined(separator: "\n")
         return CalendarEvent(title: title, notes: notes, date: day.gregorian)
     }
-
-    func addToCalendar(
-        _ day: MonthGridDay, settings: DisplaySettings,
-        open: (CalendarEvent) -> Bool = { $0.open() },
-        announce: (String) -> Void = { AccessibilityNotification.Announcement($0).post() }
-    ) -> Bool {
-        let added = open(calendarEvent(for: day, settings: settings))
-        if !added { announce(Strings.addToCalendarFailed) }
-        return added
-    }
 }

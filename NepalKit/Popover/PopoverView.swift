@@ -29,6 +29,7 @@ struct PopoverView: View {
     @Environment(\.openWindow) private var openWindow
     let dataset: CalendarDataset
     let updates: UpdateCheckModel
+    var appleCalendar: AppleCalendarModel?
     @Bindable var navigation: PopoverNavigation
     let close: () -> Void
 
@@ -49,7 +50,7 @@ struct PopoverView: View {
                 .destinationLayer(isShowing: navigation.destination == .today)
 
                 MonthGridView(
-                    model: monthGrid, settings: settings.settings, clock: clock,
+                    model: monthGrid, settings: settings.settings, clock: clock, appleCalendar: appleCalendar,
                     isActive: navigation.destination == .month
                 )
                 .destinationLayer(isShowing: navigation.destination == .month)

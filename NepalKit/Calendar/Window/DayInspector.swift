@@ -6,7 +6,7 @@ import SwiftUI
 struct DayInspector: View {
     let model: CalendarWindowModel
     let settings: DisplaySettings
-    @State private var addToCalendarFailed = false
+    @State private var calendarMessage: String?
 
     var body: some View {
         if let day = model.selected {
@@ -75,17 +75,21 @@ struct DayInspector: View {
                         Button(Strings.copyDateLabel) { model.grid.copy(detail) }
                             .accessibilityHint(Strings.copyDateHelp)
                         Button(Strings.addToCalendarLabel) {
-                            addToCalendarFailed = !model.grid.addToCalendar(day, settings: settings)
+                            let event = model.grid.calendarEvent(for: day, settings: settings)
+                            Task {
+                                guard let appleCalendar = model.appleCalendar else { return }
+                                calendarMessage = AppleCalendarModel.message(for: await appleCalendar.add(event))
+                            }
                         }
                         .accessibilityHint(Strings.addToCalendarHelp)
                     }
-                    if addToCalendarFailed {
-                        Text(Strings.addToCalendarFailed).foregroundStyle(.secondary)
+                    if let calendarMessage {
+                        Text(calendarMessage).foregroundStyle(.secondary)
                     }
                 }
             }
             .formStyle(.grouped)
-            .onChange(of: day) { addToCalendarFailed = false }
+            .onChange(of: day) { calendarMessage = nil }
         } else {
             ContentUnavailableView(Strings.dayDetailsLabel, systemImage: Symbols.calendar.rawValue, description: Text(Strings.selectADay))
         }

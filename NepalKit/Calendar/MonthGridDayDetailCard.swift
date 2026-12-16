@@ -7,7 +7,7 @@ struct MonthGridDayDetailCard: View {
     let detail: MonthGridDayDetail
     let copy: () -> Void
     let addToCalendar: () -> Void
-    var addToCalendarFailed = false
+    var calendarMessage: String?
     let close: () -> Void
 
     var body: some View {
@@ -56,8 +56,8 @@ struct MonthGridDayDetailCard: View {
                 Button(Strings.addToCalendarLabel, action: addToCalendar)
                     .accessibilityHint(Strings.addToCalendarHelp)
             }
-            if addToCalendarFailed {
-                Text(Strings.addToCalendarFailed)
+            if let calendarMessage {
+                Text(calendarMessage)
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
+import Accessibility
 import Foundation
 import NepalKitCore
 import Observation
@@ -43,6 +44,41 @@ final class AppleCalendarModel {
         _ = await source.requestFullAccess()
         access = source.access
         reload()
+    }
+
+    enum AddOutcome: Equatable {
+        case added
+        case notAllowed
+        case failed
+    }
+
+    /// Adds `event` to Apple Calendar, asking for access the first time, and
+    /// says how it went, aloud too for VoiceOver.
+    func add(
+        _ event: CalendarEvent,
+        announce: (String) -> Void = { AccessibilityNotification.Announcement($0).post() }
+    ) async -> AddOutcome {
+        if access == .notDetermined {
+            _ = await source.requestFullAccess()
+            access = source.access
+        }
+        let outcome: AddOutcome
+        if access == .fullAccess || access == .writeOnly {
+            outcome = (try? source.add(event)) == nil ? .failed : .added
+        } else {
+            outcome = .notAllowed
+        }
+        reload()
+        announce(Self.message(for: outcome))
+        return outcome
+    }
+
+    static func message(for outcome: AddOutcome) -> String {
+        switch outcome {
+        case .added: Strings.addedToCalendar
+        case .notAllowed: Strings.addToCalendarNotAllowed
+        case .failed: Strings.addToCalendarFailed
+        }
     }
 
     func isShown(_ calendar: AppleCalendarInfo) -> Bool {

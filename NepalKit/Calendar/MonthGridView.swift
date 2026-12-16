@@ -10,10 +10,11 @@ struct MonthGridView: View {
     let model: MonthGridModel
     let settings: DisplaySettings
     let clock: ClockModel
+    var appleCalendar: AppleCalendarModel?
     var isActive = true
 
     @State private var selected: MonthGridDay?
-    @State private var calendarFailed = false
+    @State private var calendarMessage: String?
 
     @FocusState private var isFocused: Bool
 
@@ -37,14 +38,20 @@ struct MonthGridView: View {
                 MonthGridDayDetailCard(
                     detail: detail,
                     copy: { model.copy(detail) },
-                    addToCalendar: { calendarFailed = !model.addToCalendar(day, settings: settings) },
-                    addToCalendarFailed: calendarFailed,
+                    addToCalendar: {
+                        let event = model.calendarEvent(for: day, settings: settings)
+                        Task {
+                            guard let appleCalendar else { return }
+                            calendarMessage = AppleCalendarModel.message(for: await appleCalendar.add(event))
+                        }
+                    },
+                    calendarMessage: calendarMessage,
                     close: { selected = nil }
                 )
             }
         }
         .onChange(of: model.shown) { selected = nil }
-        .onChange(of: selected) { calendarFailed = false }
+        .onChange(of: selected) { calendarMessage = nil }
         .onAppear { model.refreshToday(now: clock.now) }
         .background { TodayFollower(clock: clock, model: model) }
         // `.edit` makes the grid focusable without Full Keyboard Access.
