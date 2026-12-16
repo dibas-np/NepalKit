@@ -30,6 +30,13 @@ struct DayInspector: View {
                 if let facts = CalendarDayFacts(day.bikramSambat, settings: settings),
                    let spoken = CalendarDayFacts(day.bikramSambat, settings: DisplaySettings(digits: .latin, monthNames: settings.monthNames)) {
                     Section {
+                        if let position = model.grid.dayOfYear(day.bikramSambat),
+                           let left = model.grid.daysToNewYear(from: day.bikramSambat) {
+                            LabeledContent(Strings.dayOfYearLabel, value: Strings.dayOfYear(position.day, of: position.of, digits: settings.digits))
+                            LabeledContent(Strings.daysToNewYearLabel, value: settings.digits.format(left))
+                        }
+                    }
+                    Section {
                         LabeledContent(Strings.tithiLabel, value: facts.tithi)
                         LabeledContent(Strings.nakshatraLabel, value: facts.nakshatra)
                         LabeledContent(Strings.sunriseLabel, value: facts.sunrise)
@@ -82,6 +89,12 @@ struct DayInspector: View {
                             }
                         }
                         .accessibilityHint(Strings.addToCalendarHelp)
+                    }
+                    let card = DayShareCard(detail: detail, tithi: CalendarDayFacts(day.bikramSambat, settings: settings)?.tithi)
+                    if let image = card.image() {
+                        ShareLink(item: image, preview: SharePreview(detail.bikramSambat, image: image)) {
+                            Label(Strings.shareDayLabel, systemImage: Symbols.share.rawValue)
+                        }
                     }
                     if let calendarMessage {
                         Text(calendarMessage).foregroundStyle(.secondary)

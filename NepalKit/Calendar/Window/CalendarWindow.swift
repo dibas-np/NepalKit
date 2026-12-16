@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
+import NepalKitCore
 import SwiftUI
 
 struct CalendarWindow: View {
@@ -13,9 +14,9 @@ struct CalendarWindow: View {
             CalendarSidebar(model: model, settings: settings.settings)
                 .navigationSplitViewColumnWidth(min: 200, ideal: 230, max: 300)
         } detail: {
-            CalendarMonthView(model: model, settings: settings.settings)
-                .navigationTitle(model.grid.title(settings: settings.settings))
-                .navigationSubtitle(model.grid.gregorianSpan(settings: settings.settings) ?? "")
+            CalendarDetail(model: model, settings: settings.settings)
+                .navigationTitle(model.title(settings: settings.settings))
+                .navigationSubtitle(model.subtitle(settings: settings.settings))
                 .toolbar { CalendarToolbar(model: model) }
                 .inspector(isPresented: $model.showsInspector) {
                     DayInspector(model: model, settings: settings.settings)
@@ -35,6 +36,21 @@ struct CalendarWindow: View {
         .task(id: model.grid.shown) { model.loadEvents() }
         .task { await model.appleCalendar?.watchChanges() }
         .onDisappear { DockPresence.shared.windowClosed() }
+    }
+}
+
+/// The month, or the day, week or year the toolbar picker chose.
+private struct CalendarDetail: View {
+    let model: CalendarWindowModel
+    let settings: DisplaySettings
+
+    var body: some View {
+        switch model.viewMode {
+        case .day: CalendarTimeGrid(model: model, days: model.shownDay.map { [$0] } ?? [], settings: settings)
+        case .week: CalendarTimeGrid(model: model, days: model.shownWeek, settings: settings)
+        case .month: CalendarMonthView(model: model, settings: settings)
+        case .year: CalendarYearView(model: model, settings: settings)
+        }
     }
 }
 
@@ -65,14 +81,17 @@ final class PreviewCalendarSource: AppleCalendarSource {
     }
 }
 
-#Preview("Calendar window") {
-    CalendarWindow(
-        model: CalendarWindowModel(
-            grid: MonthGridModel(now: AppData.previewInstant),
-            appleCalendar: AppleCalendarModel(source: PreviewCalendarSource())
-        ),
-        settings: .preview
+@MainActor private func previewWindow(_ mode: CalendarViewMode) -> some View {
+    let model = CalendarWindowModel(
+        grid: MonthGridModel(now: AppData.previewInstant),
+        appleCalendar: AppleCalendarModel(source: PreviewCalendarSource())
     )
+    model.viewMode = mode
+    return CalendarWindow(model: model, settings: .preview)
         .frame(width: 1100, height: 720)
 }
+
+#Preview("Calendar window") { previewWindow(.month) }
+#Preview("Week") { previewWindow(.week) }
+#Preview("Year") { previewWindow(.year) }
 #endif

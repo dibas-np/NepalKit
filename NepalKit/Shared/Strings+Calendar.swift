@@ -29,4 +29,26 @@ nonisolated extension Strings {
     static let openPrivacySettings = "Open Privacy Settings"
     static let noCalendars = "No calendars"
     static let dayEventsSection = "Calendar"
+    static let dayViewLabel = "Day"
+    static let weekViewLabel = "Week"
+    static let monthViewLabel = "Month"
+    static let yearViewLabel = "Year"
+    static let viewModeLabel = "View"
+    static let previousLabel = "Previous"
+    static let nextLabel = "Next"
+    static let openMonthHint = "Opens this month"
+    static func hourLabel(_ hour: Int, digits: DigitScript) -> String {
+        let twelve = hour % 12 == 0 ? 12 : hour % 12
+        return "\(digits.format(twelve)) \(hour < 12 ? "AM" : "PM")"
+    }
+    static func miniMonthStart(_ start: GregorianDate, digits: DigitScript) -> String {
+        "from \(GregorianDate.monthName(start.month).prefix(3)) \(digits.format(start.day))"
+    }
+    static func yearProgress(day: Int, of total: Int, daysLeft: Int, year: Int, digits: DigitScript) -> String {
+        "Today is day \(digits.format(day)) of \(digits.format(total)) in \(digits.format(year)) · \(digits.format(daysLeft)) \(daysLeft == 1 ? "day" : "days") to the new year"
+    }
+    static let dayOfYearLabel = "Day of the year"
+    static func dayOfYear(_ day: Int, of total: Int, digits: DigitScript) -> String { "\(digits.format(day)) of \(digits.format(total))" }
+    static let daysToNewYearLabel = "Days to the new year"
+    static let shareDayLabel = "Share as Image"
 }

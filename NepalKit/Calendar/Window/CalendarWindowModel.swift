@@ -21,6 +21,7 @@ final class CalendarWindowModel {
         didSet { store?.calendarShowsHolidays = showsHolidays }
     }
     var showsInspector = true
+    var viewMode: CalendarViewMode = .month
     /// The person's Apple Calendar events, when NepalKit may read them.
     let appleCalendar: AppleCalendarModel?
     private let store: SettingsStore?
@@ -52,6 +53,84 @@ final class CalendarWindowModel {
         appleCalendar?.load(from: first, through: last, timeZone: grid.timeZone)
     }
 
+    /// The day the day view shows: the selected one, or today.
+    var shownDay: MonthGridDay? { selected ?? Self.todayCell(in: grid) }
+
+    /// The week the week view shows: the grid's row with the shown day in it.
+    var shownWeek: [MonthGridDay] {
+        let rows = grid.weeks.map { $0.compactMap { $0 } }
+        return rows.first { $0.contains { $0.bikramSambat == shownDay?.bikramSambat } } ?? rows.first ?? []
+    }
+
+    /// Moves the shown day by `days`, paging the month when it leaves it.
+    func move(byDays days: Int) {
+        guard let target = shownDay?.gregorian.advanced(byDays: days),
+              let date = BikramSambatDate(target, in: grid.dataset)
+        else { return }
+        grid.show(MonthGridMonth(year: date.year, month: date.month))
+        selected = grid.weeks.joined().compactMap { $0 }.first { $0.isInShownMonth && $0.bikramSambat == date }
+    }
+
+    /// One step back (-1) or forward (+1): a day, a week, a month or a year.
+    func step(_ direction: Int) {
+        switch viewMode {
+        case .day: move(byDays: direction)
+        case .week: move(byDays: 7 * direction)
+        case .month: grid.page(by: direction)
+        case .year: grid.show(MonthGridMonth(year: grid.shown.year + direction, month: grid.shown.month))
+        }
+    }
+
+    func canStep(_ direction: Int) -> Bool {
+        switch viewMode {
+        case .day, .week:
+            let days = (viewMode == .week ? 7 : 1) * direction
+            return shownDay?.gregorian.advanced(byDays: days).flatMap { BikramSambatDate($0, in: grid.dataset) } != nil
+        case .month: return direction < 0 ? grid.canShowPreviousMonth : grid.canShowNextMonth
+        case .year: return grid.dataset.supportedRange.contains(grid.shown.year + direction)
+        }
+    }
+
+    /// Zooms from the year into one of its months.
+    func open(_ month: MonthGridMonth) {
+        grid.show(month)
+        viewMode = .month
+    }
+
+    func title(settings: DisplaySettings) -> String {
+        switch viewMode {
+        case .day: shownDay.map { $0.bikramSambat.formatted(settings) } ?? grid.title(settings: settings)
+        case .week: weekSpan(settings: settings)
+        case .month: grid.title(settings: settings)
+        case .year: settings.digits.format(grid.shown.year)
+        }
+    }
+
+    func subtitle(settings: DisplaySettings) -> String {
+        let span = { (first: GregorianDate?, last: GregorianDate?) -> String in
+            guard let first, let last else { return "" }
+            return "\(first.formatted(digits: settings.digits)) – \(last.formatted(digits: settings.digits))"
+        }
+        switch viewMode {
+        case .day:
+            return shownDay.map { $0.gregorian.formatted(digits: settings.digits) } ?? ""
+        case .week:
+            return span(shownWeek.first?.gregorian, shownWeek.last?.gregorian)
+        case .month:
+            return grid.gregorianSpan(settings: settings) ?? ""
+        case .year:
+            let first = grid.yearMonths.first?.gregorianStart
+            let length = grid.dataset.monthLengths(for: grid.shown.year)?.reduce(0, +)
+            return span(first, length.flatMap { first?.advanced(byDays: $0 - 1) })
+        }
+    }
+
+    private func weekSpan(settings: DisplaySettings) -> String {
+        guard let first = shownWeek.first?.bikramSambat, let last = shownWeek.last?.bikramSambat else { return "" }
+        let short = { (date: BikramSambatDate) in date.formatted(settings, includesYear: false) }
+        return "\(short(first)) – \(short(last))"
+    }
+
     func select(_ day: MonthGridDay) {
         selected = day
     }
@@ -72,6 +151,20 @@ final class CalendarWindowModel {
 
     /// The chips a cell shows, at most `chipLimit`, and how many more there are.
     func chips(for day: MonthGridDay, settings: DisplaySettings) -> (shown: [CalendarChip], more: Int) {
+        let chips = observanceChips(for: day, settings: settings) + eventChips(for: day) { _ in true }
+        return (Array(chips.prefix(Self.chipLimit)), max(0, chips.count - Self.chipLimit))
+    }
+
+    /// What the day and week views show above the hours: observances and all-day events.
+    func allDayChips(for day: MonthGridDay, settings: DisplaySettings) -> [CalendarChip] {
+        observanceChips(for: day, settings: settings) + eventChips(for: day, where: \.isAllDay)
+    }
+
+    private func eventChips(for day: MonthGridDay, where include: (AppleCalendarEvent) -> Bool) -> [CalendarChip] {
+        (appleCalendar?.events(on: day.gregorian) ?? []).filter(include).map { CalendarChip(title: $0.title, kind: .appleCalendar($0.color)) }
+    }
+
+    private func observanceChips(for day: MonthGridDay, settings: DisplaySettings) -> [CalendarChip] {
         var chips: [CalendarChip] = []
         if day.bikramSambat.day == 1 {
             let month = BikramSambatDate.monthName(day.bikramSambat.month, style: settings.monthNames)
@@ -83,8 +176,7 @@ final class CalendarWindowModel {
         if showsHolidays, day.isNationwideHoliday {
             chips.append(CalendarChip(title: Strings.publicHoliday(.nationwide, monthNames: settings.monthNames), kind: .publicHoliday))
         }
-        chips += (appleCalendar?.events(on: day.gregorian) ?? []).map { CalendarChip(title: $0.title, kind: .appleCalendar($0.color)) }
-        return (Array(chips.prefix(Self.chipLimit)), max(0, chips.count - Self.chipLimit))
+        return chips
     }
 
     /// The Gregorian day under a cell's number, with its month where one starts.

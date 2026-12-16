@@ -120,8 +120,8 @@ final class AppleCalendarModel {
             return
         }
         calendars = source.calendars()
-        guard let loaded, let start = Self.midnight(loaded.first, in: loaded.timeZone),
-              let end = loaded.last.advanced(byDays: 1).flatMap({ Self.midnight($0, in: loaded.timeZone) })
+        guard let loaded, let start = CalendarTimeLayout.midnight(loaded.first, in: loaded.timeZone),
+              let end = loaded.last.advanced(byDays: 1).flatMap({ CalendarTimeLayout.midnight($0, in: loaded.timeZone) })
         else { return }
         let shownIDs = Set(calendars.map(\.id)).subtracting(hiddenCalendarIDs)
         var byDay: [GregorianDate: [AppleCalendarEvent]] = [:]
@@ -131,12 +131,6 @@ final class AppleCalendarModel {
             }
         }
         eventsByDay = byDay.mapValues { $0.sorted { ($0.isAllDay ? 0 : 1, $0.start) < ($1.isAllDay ? 0 : 1, $1.start) } }
-    }
-
-    private static func midnight(_ day: GregorianDate, in timeZone: TimeZone) -> Date? {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = timeZone
-        return calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day))
     }
 
     /// The days an event covers, in `timeZone`. Its end is exclusive.

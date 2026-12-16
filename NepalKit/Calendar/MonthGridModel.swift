@@ -4,9 +4,13 @@ import Foundation
 import Observation
 import NepalKitCore
 
-struct MonthGridMonth: Hashable {
+struct MonthGridMonth: Hashable, Comparable {
     let year: Int
     let month: Int
+
+    static func < (lhs: MonthGridMonth, rhs: MonthGridMonth) -> Bool {
+        (lhs.year, lhs.month) < (rhs.year, rhs.month)
+    }
 
     var previous: MonthGridMonth {
         month == 1 ? MonthGridMonth(year: year - 1, month: 12) : MonthGridMonth(year: year, month: month - 1)
@@ -50,9 +54,9 @@ final class MonthGridModel {
 
     private(set) var timeZone: TimeZone
 
-    private let dataset: CalendarDataset
-    private let festivalCalendar: FestivalCalendar
-    private let holidayCalendar: PublicHolidayCalendar
+    let dataset: CalendarDataset
+    let festivalCalendar: FestivalCalendar
+    let holidayCalendar: PublicHolidayCalendar
 
     @ObservationIgnored private var scrollPager = MonthScrollPager()
 
@@ -85,6 +89,11 @@ final class MonthGridModel {
     func showNextMonth() {
         guard canShowNextMonth else { return }
         shown = shown.next
+    }
+
+    /// Shows `month`, held to the supported range.
+    func show(_ month: MonthGridMonth) {
+        shown = min(max(month, first), last)
     }
 
     func page(by step: Int) {

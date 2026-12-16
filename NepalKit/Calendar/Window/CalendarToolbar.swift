@@ -3,19 +3,28 @@
 import SwiftUI
 
 struct CalendarToolbar: ToolbarContent {
-    let model: CalendarWindowModel
+    @Bindable var model: CalendarWindowModel
 
     var body: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            Picker(Strings.viewModeLabel, selection: $model.viewMode) {
+                ForEach(CalendarViewMode.allCases) { mode in
+                    Text(mode.title).tag(mode)
+                }
+            }
+            .pickerStyle(.segmented)
+            .fixedSize()
+        }
         ToolbarItem(placement: .primaryAction) {
             ControlGroup {
-                Button(Strings.previousMonthLabel, systemImage: Symbols.previousMonth.rawValue, action: model.grid.showPreviousMonth)
-                    .disabled(!model.grid.canShowPreviousMonth)
+                Button(Strings.previousLabel, systemImage: Symbols.previousMonth.rawValue) { model.step(-1) }
+                    .disabled(!model.canStep(-1))
                     .keyboardShortcut(.leftArrow, modifiers: .command)
                 Button(Strings.todayLabel) { model.showToday(now: .now) }
                     .help(Strings.showTodayHelp)
                     .keyboardShortcut("t", modifiers: .command)
-                Button(Strings.nextMonthLabel, systemImage: Symbols.nextMonth.rawValue, action: model.grid.showNextMonth)
-                    .disabled(!model.grid.canShowNextMonth)
+                Button(Strings.nextLabel, systemImage: Symbols.nextMonth.rawValue) { model.step(1) }
+                    .disabled(!model.canStep(1))
                     .keyboardShortcut(.rightArrow, modifiers: .command)
             }
         }
