@@ -65,10 +65,21 @@ final class AppModels {
         updates.start()
         Task { await reminders.keepScheduled() }
         FollowFestivalIntent.festivals = festivals
-        Task { try? await CSSearchableIndex.default().indexAppEntities(FestivalEntity.upcoming()) }
+        Task { await Self.refreshFestivalsDaily() }
         AppDelegate.statusItem = StatusItemController(
             menuBar: menuBar, settings: settings, updates: updates, clock: clock, converter: converter, monthGrid: monthGrid,
             appleCalendar: appleCalendar, calendarWindow: calendarWindow, family: family
         )
+    }
+
+    /// Keeps Siri's festival names and Spotlight's festivals to the ones ahead,
+    /// refreshed after each Nepal midnight, since the app runs for weeks.
+    private static func refreshFestivalsDaily() async {
+        while !Task.isCancelled {
+            NepalKitShortcuts.updateAppShortcutParameters()
+            try? await CSSearchableIndex.default().indexAppEntities(FestivalEntity.upcoming())
+            guard let midnight = TimeZone.nepal.nextMidnight(after: .now) else { return }
+            try? await Task.sleep(for: .seconds(midnight.timeIntervalSinceNow + 60))
+        }
     }
 }

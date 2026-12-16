@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
 import AppKit
-import AppIntents
 import NepalKitCore
 import NepalKitStore
 import SwiftUI
@@ -13,7 +12,6 @@ struct NepalKitApp: App {
 
     init() {
         SettingsStore.moveSettings(from: .standard, to: AppGroup.defaults)
-        NepalKitShortcuts.updateAppShortcutParameters()
         let models = AppModels()
         models.start()
         _models = State(initialValue: models)
