@@ -16,12 +16,12 @@
 		4D4350000000000000000001 /* nepalkit-mcp in Embed Helpers */ = {isa = PBXBuildFile; fileRef = 4D4350000000000000000005 /* nepalkit-mcp */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		4D4350000000000000000002 /* NepalKitMCP in Frameworks */ = {isa = PBXBuildFile; productRef = 4D4350000000000000000021 /* NepalKitMCP */; };
 		5E57A0000000000000000002 /* NepalKitStore in Frameworks */ = {isa = PBXBuildFile; productRef = 5E57A0000000000000000021 /* NepalKitStore */; };
-		7001500000000000000000B1 /* NepalKitTools in Frameworks */ = {isa = PBXBuildFile; productRef = 7001500000000000000000B2 /* NepalKitTools */; };
 		5E57A0000000000000000032 /* NepalKitCore in Frameworks */ = {isa = PBXBuildFile; productRef = 5E57A0000000000000000031 /* NepalKitCore */; };
 		5E57A0000000000000000034 /* NepalKitStore in Frameworks */ = {isa = PBXBuildFile; productRef = 5E57A0000000000000000033 /* NepalKitStore */; };
 		5EA7C4000000000000000011 /* NepalKitWatchSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 5EA7C4000000000000000021 /* NepalKitWatchSupport */; };
 		5EA7C4000000000000000012 /* NepalKitWatchSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 5EA7C4000000000000000022 /* NepalKitWatchSupport */; };
 		5EA7C4000000000000000013 /* NepalKitWatchSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 5EA7C4000000000000000023 /* NepalKitWatchSupport */; };
+		7001500000000000000000B1 /* NepalKitTools in Frameworks */ = {isa = PBXBuildFile; productRef = 7001500000000000000000B2 /* NepalKitTools */; };
 		7A7B7C0C06975960098472F /* NepalKitCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7A7B7C0D06975960098472F /* NepalKitCore */; };
 		CAFEF00D0000000000000001 /* NepalKitCore in Frameworks */ = {isa = PBXBuildFile; productRef = CAFEF00D000000000000002E /* NepalKitCore */; };
 		CAFEF00D0000000000000002 /* NepalKitCore in Frameworks */ = {isa = PBXBuildFile; productRef = CAFEF00D000000000000002F /* NepalKitCore */; };
@@ -1354,13 +1354,13 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = NepalKitStore;
 		};
-		7001500000000000000000B0 /* XCLocalSwiftPackageReference "NepalKitTools" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = NepalKitTools;
-		};
 		5EA7C4000000000000000001 /* XCLocalSwiftPackageReference "NepalKitWatchSupport" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = NepalKitWatchSupport;
+		};
+		7001500000000000000000B0 /* XCLocalSwiftPackageReference "NepalKitTools" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = NepalKitTools;
 		};
 /* End XCLocalSwiftPackageReference section */
 
@@ -1391,11 +1391,6 @@
 			package = 5E57A0000000000000000020 /* XCLocalSwiftPackageReference "NepalKitStore" */;
 			productName = NepalKitStore;
 		};
-		7001500000000000000000B2 /* NepalKitTools */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 7001500000000000000000B0 /* XCLocalSwiftPackageReference "NepalKitTools" */;
-			productName = NepalKitTools;
-		};
 		5E57A0000000000000000031 /* NepalKitCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 233B3DE0306975960098472F /* XCLocalSwiftPackageReference "NepalKitCore" */;
@@ -1420,6 +1415,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 5EA7C4000000000000000001 /* XCLocalSwiftPackageReference "NepalKitWatchSupport" */;
 			productName = NepalKitWatchSupport;
+		};
+		7001500000000000000000B2 /* NepalKitTools */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7001500000000000000000B0 /* XCLocalSwiftPackageReference "NepalKitTools" */;
+			productName = NepalKitTools;
 		};
 		7A7B7C0D06975960098472F /* NepalKitCore */ = {
 			isa = XCSwiftPackageProductDependency;
