@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Dibas Sigdel
+import Foundation
+import NepalKitCore
+import NepalKitStore
+
+/// Works out the reminders for the coming weeks.
+struct ReminderPlanner {
+    /// How far ahead reminders are set, and at most how many: macOS keeps 64 pending.
+    static let horizon = 60
+    static let limit = 60
+    static let morningHour = 9
+    static let eveningHour = 18
+    static let festivalLead = 2
+
+    var remindsHolidays = true
+    var remindsFestivals = true
+    var remindsBirthdays = true
+    var followedFestivals: Set<String> = []
+    var dataset: CalendarDataset = AppData.dataset
+    var festivals: FestivalCalendar = .panchanga
+    var holidays: PublicHolidayCalendar = .gazette
+
+    func plan(events: [PersonalEvent], now: Date, timeZone: TimeZone, settings: DisplaySettings) -> [ReminderRequest] {
+        guard let todayAD = GregorianDate.today(now: now, timeZone: timeZone),
+              let today = BikramSambatDate(todayAD, in: dataset)
+        else { return [] }
+        let days = (0 ... Self.horizon).compactMap { offset in
+            todayAD.advanced(byDays: offset).flatMap { gregorian in BikramSambatDate(gregorian, in: dataset).map { ($0, gregorian) } }
+        }
+        var requests: [ReminderRequest] = []
+        for (day, gregorian) in days {
+            let names = holidays.observances(on: day, festivals: festivals).map { $0.name(style: settings.monthNames) }
+            if remindsHolidays, holidays.isNationwideHoliday(day),
+               let fire = moment(gregorian, daysBefore: 1, hour: Self.eveningHour, timeZone: timeZone) {
+                requests.append(ReminderRequest(
+                    id: "holiday-\(day.year)-\(day.month)-\(day.day)", title: Strings.holidayTomorrowTitle,
+                    body: names.isEmpty ? day.formatted(settings) : names.joined(separator: ", "), fireDate: fire,
+                    category: .month, isTimeSensitive: false, link: AppLink.calendar(day).url
+                ))
+            }
+            for festival in festivals.festivals(on: day) where remindsFestivals && followedFestivals.contains(festival.english) {
+                guard let fire = moment(gregorian, daysBefore: Self.festivalLead, hour: Self.morningHour, timeZone: timeZone) else { continue }
+                requests.append(ReminderRequest(
+                    id: "festival-\(day.year)-\(day.month)-\(day.day)-\(festival.english)",
+                    title: Strings.festivalSoonTitle(festival.name(style: settings.monthNames), days: Self.festivalLead),
+                    body: "\(day.formatted(settings)) · \(gregorian.formatted(digits: settings.digits))", fireDate: fire,
+                    category: .festivals, isTimeSensitive: false, link: AppLink.calendar(day).url
+                ))
+            }
+        }
+        if remindsBirthdays {
+            requests += birthdayRequests(events: events, today: today, timeZone: timeZone, settings: settings)
+        }
+        let end = now.addingTimeInterval(Double(Self.horizon + 1) * 86_400)
+        return Array(requests.filter { $0.fireDate > now && $0.fireDate < end }.sorted { $0.fireDate < $1.fireDate }.prefix(Self.limit))
+    }
+
+    private func birthdayRequests(
+        events: [PersonalEvent], today: BikramSambatDate, timeZone: TimeZone, settings: DisplaySettings
+    ) -> [ReminderRequest] {
+        events.flatMap { event -> [ReminderRequest] in
+            guard let lead = event.alertDaysBefore else { return [] }
+            return event.nextDates(from: today, count: 3, in: dataset).compactMap { date in
+                guard let gregorian = GregorianDate(date, in: dataset),
+                      let fire = moment(gregorian, daysBefore: lead, hour: Self.morningHour, timeZone: timeZone)
+                else { return nil }
+                return ReminderRequest(
+                    id: "event-\(Int(event.createdAt.timeIntervalSince1970))-\(date.year)-\(date.month)-\(date.day)", title: event.title,
+                    body: "\(Strings.countdown(lead, digits: settings.digits)) · \(date.formatted(settings))", fireDate: fire,
+                    category: .birthdays, isTimeSensitive: lead == 0, link: AppLink.calendar(date).url
+                )
+            }
+        }
+    }
+
+    /// `hour` o'clock, `daysBefore` days before `day`, in `timeZone`.
+    private func moment(_ day: GregorianDate, daysBefore: Int, hour: Int, timeZone: TimeZone) -> Date? {
+        guard let target = day.advanced(byDays: -daysBefore), let midnight = CalendarTimeLayout.midnight(target, in: timeZone) else { return nil }
+        return midnight.addingTimeInterval(Double(hour) * 3600)
+    }
+}

@@ -65,6 +65,8 @@ struct InfoPlistKeysTests {
         #expect(info["LSApplicationCategoryType"] as? String == "public.app-category.utilities", "the category clears a build warning only if it arrives")
         #expect(info["LSMinimumSystemVersion"] is String, "the deployment floor must be stated in the product")
         #expect(info["NSCalendarsFullAccessUsageDescription"] is String, "EventKit refuses to ask for calendar access without it")
+        let schemes = (info["CFBundleURLTypes"] as? [[String: Any]])?.flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] }
+        #expect(schemes == [AppLink.scheme], "reminders and widgets open the app through nepalkit:// links")
     }
 
     @Test(.enabled(if: hasBuiltProduct, "no built product to check — run a build first"))

@@ -131,6 +131,12 @@ final class CalendarWindowModel {
         }
     }
 
+    /// Shows `date` in the month view, as a reminder's link asks.
+    func open(_ date: BikramSambatDate) {
+        viewMode = .month
+        go(to: date)
+    }
+
     /// Zooms from the year into one of its months.
     func open(_ month: MonthGridMonth) {
         grid.show(month)

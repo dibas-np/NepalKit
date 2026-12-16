@@ -8,6 +8,7 @@ struct SettingsView: View {
 
     @Environment(\.scenePhase) private var scenePhase
     let settings: DisplaySettingsModel
+    var reminders: RemindersModel?
     let loginItem: LoginItemModel
     let updates: UpdateCheckModel
     let menuBar: MenuBarModel
@@ -47,6 +48,7 @@ struct SettingsView: View {
             MenuBarSettingsView(
                 menuBar: menuBar,
                 settings: settings,
+                reminders: reminders,
                 updateAvailable: updates.isShowingReminder
             )
         case .general:

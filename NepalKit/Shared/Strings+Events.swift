@@ -38,4 +38,12 @@ nonisolated extension Strings {
     static let addEventLabel = "Add Event"
     static let yourEventsSection = "Your events"
     static let deleteEventLabel = "Delete"
+    static let holidayTomorrowTitle = "Tomorrow is a public holiday"
+    static func festivalSoonTitle(_ name: String, days: Int) -> String { "\(name) in \(days) days" }
+    static let openMonthAction = "Open Month"
+    static let remindersSection = "Reminders"
+    static let remindHolidaysLabel = "Public holidays"
+    static let remindFestivalsLabel = "Festivals you follow"
+    static let remindBirthdaysLabel = "Birthdays and your events"
+    static let remindersFootnote = "Public holidays the evening before, followed festivals two days before, and your events at the alert you chose."
 }

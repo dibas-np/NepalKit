@@ -21,6 +21,9 @@ nonisolated struct SettingsStore {
     static let hiddenCalendarIDsKey = "hiddenCalendarIDs"
     static let followedFestivalsKey = "followedFestivals"
     static let greetingFromKey = "greetingFrom"
+    static let remindsHolidaysKey = "remindsHolidays"
+    static let remindsFestivalsKey = "remindsFestivals"
+    static let remindsBirthdaysKey = "remindsBirthdays"
     /// The defaults SwiftUI's `@AppStorage` reads, the same App Group defaults.
     static var sharedDefaults: UserDefaults { AppGroup.defaults }
 
@@ -29,7 +32,8 @@ nonisolated struct SettingsStore {
         digitScriptKey, monthNameStyleKey, menuBarShowsWeekdayKey, menuBarShowsYearKey, menuBarShowsTimeKey,
         menuBarUsesTwentyFourHourClockKey, menuBarShowsSecondsKey, timeReferenceKey, menuBarLabelStyleKey,
         menuBarShowsMoonPhaseKey, newDayStartKey, calendarShowsFestivalsKey, calendarShowsHolidaysKey,
-        hiddenCalendarIDsKey, followedFestivalsKey, greetingFromKey,
+        hiddenCalendarIDsKey, followedFestivalsKey, greetingFromKey, remindsHolidaysKey, remindsFestivalsKey,
+        remindsBirthdaysKey,
     ]
 
     private let defaults: UserDefaults
@@ -122,5 +126,21 @@ nonisolated struct SettingsStore {
     var followedFestivals: Set<String> {
         get { Set(defaults.stringArray(forKey: Self.followedFestivalsKey) ?? []) }
         nonmutating set { defaults.set(newValue.sorted(), forKey: Self.followedFestivalsKey) }
+    }
+
+    /// Reminders of public holidays, festivals and birthdays: each on until turned off.
+    var remindsHolidays: Bool {
+        get { defaults.object(forKey: Self.remindsHolidaysKey) as? Bool ?? true }
+        nonmutating set { defaults.set(newValue, forKey: Self.remindsHolidaysKey) }
+    }
+
+    var remindsFestivals: Bool {
+        get { defaults.object(forKey: Self.remindsFestivalsKey) as? Bool ?? true }
+        nonmutating set { defaults.set(newValue, forKey: Self.remindsFestivalsKey) }
+    }
+
+    var remindsBirthdays: Bool {
+        get { defaults.object(forKey: Self.remindsBirthdaysKey) as? Bool ?? true }
+        nonmutating set { defaults.set(newValue, forKey: Self.remindsBirthdaysKey) }
     }
 }

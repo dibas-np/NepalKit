@@ -42,6 +42,9 @@ struct CalendarWindow: View {
             )
         }
         .task { await model.appleCalendar?.watchChanges() }
+        .onOpenURL { url in
+            if case .calendar(let date) = AppLink(url) { model.open(date) }
+        }
         .onDisappear { DockPresence.shared.windowClosed() }
     }
 }

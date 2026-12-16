@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Dibas Sigdel
+import Foundation
+import NepalKitCore
+import Observation
+
+/// Which reminders the person wants, and keeping the pending ones up to date
+/// as events, followed festivals and the day change.
+@MainActor
+@Observable
+final class RemindersModel {
+    var remindsHolidays: Bool {
+        didSet { store?.remindsHolidays = remindsHolidays; scheduleChanged() }
+    }
+    var remindsFestivals: Bool {
+        didSet { store?.remindsFestivals = remindsFestivals; scheduleChanged() }
+    }
+    var remindsBirthdays: Bool {
+        didSet { store?.remindsBirthdays = remindsBirthdays; scheduleChanged() }
+    }
+    private(set) var scheduled: [ReminderRequest] = []
+
+    private let scheduler: any ReminderScheduling
+    private let store: SettingsStore?
+    private let personalEvents: PersonalEventsModel?
+    private let festivals: FestivalsModel?
+    private let settings: DisplaySettingsModel
+    @ObservationIgnored private var pending: Task<Void, Never>?
+
+    init(
+        scheduler: any ReminderScheduling, settings: DisplaySettingsModel, store: SettingsStore? = nil,
+        personalEvents: PersonalEventsModel? = nil, festivals: FestivalsModel? = nil
+    ) {
+        self.scheduler = scheduler
+        self.settings = settings
+        self.store = store
+        self.personalEvents = personalEvents
+        self.festivals = festivals
+        remindsHolidays = store?.remindsHolidays ?? true
+        remindsFestivals = store?.remindsFestivals ?? true
+        remindsBirthdays = store?.remindsBirthdays ?? true
+    }
+
+    var planner: ReminderPlanner {
+        ReminderPlanner(
+            remindsHolidays: remindsHolidays, remindsFestivals: remindsFestivals, remindsBirthdays: remindsBirthdays,
+            followedFestivals: festivals?.followed ?? []
+        )
+    }
+
+    /// Replaces the pending reminders with a fresh plan. It asks for
+    /// permission only when `asking`, which a switch the person turned on,
+    /// or onboarding, passes; otherwise it waits until it has been given.
+    func reschedule(now: Date = .now, asking: Bool = false) async {
+        let plan = planner.plan(
+            events: personalEvents?.events ?? [], now: now, timeZone: settings.timeZone, settings: settings.settings
+        )
+        if !plan.isEmpty {
+            let allowed = await scheduler.isAuthorized()
+            let granted = allowed == nil && asking ? await scheduler.requestAuthorization() : allowed ?? false
+            guard granted else {
+                scheduled = []
+                return
+            }
+        }
+        await scheduler.replace(with: plan)
+        scheduled = plan
+    }
+
+    /// How often the plan is refreshed with nothing else changing, so new days come into it.
+    static let refreshInterval: Duration = .seconds(6 * 3600)
+
+    /// Reschedules now, and again whenever events, followed festivals or the
+    /// settings change, or the refresh interval passes, until cancelled.
+    func keepScheduled(refreshEvery interval: Duration = refreshInterval) async {
+        while !Task.isCancelled {
+            let changed = AsyncStream<Void> { continuation in
+                withObservationTracking {
+                    _ = personalEvents?.events
+                    _ = festivals?.followed
+                    _ = settings.settings
+                    _ = settings.timeReference
+                } onChange: {
+                    continuation.yield()
+                    continuation.finish()
+                }
+            }
+            await reschedule()
+            await withTaskGroup(of: Void.self) { group in
+                group.addTask { for await _ in changed { return } }
+                group.addTask { try? await Task.sleep(for: interval) }
+                await group.next()
+                group.cancelAll()
+            }
+        }
+    }
+
+    private func scheduleChanged() {
+        pending?.cancel()
+        pending = Task { await reschedule(asking: true) }
+    }
+}

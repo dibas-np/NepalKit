@@ -39,6 +39,18 @@
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
 
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>nepalkit</string>
+			</array>
+		</dict>
+	</array>
+
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>NepalKit shows your Apple Calendar events on the Bikram Sambat calendar and adds the dates you choose. Your events stay on this Mac.</string>
 

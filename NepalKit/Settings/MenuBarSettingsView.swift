@@ -6,6 +6,7 @@ import SwiftUI
 struct MenuBarSettingsView: View {
     @Bindable var menuBar: MenuBarModel
     @Bindable var settings: DisplaySettingsModel
+    var reminders: RemindersModel?
     let updateAvailable: Bool
 
     var body: some View {
@@ -37,6 +38,9 @@ struct MenuBarSettingsView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+            if let reminders {
+                RemindersSection(reminders: reminders)
+            }
             Section {
                 Group {
                     Toggle(Strings.menuBarShowsWeekday, isOn: $menuBar.showsWeekday)
@@ -59,6 +63,24 @@ struct MenuBarSettingsView: View {
             }
         }
         .formStyle(.grouped)
+    }
+}
+
+private struct RemindersSection: View {
+    @Bindable var reminders: RemindersModel
+
+    var body: some View {
+        Section {
+            Toggle(Strings.remindHolidaysLabel, isOn: $reminders.remindsHolidays)
+            Toggle(Strings.remindFestivalsLabel, isOn: $reminders.remindsFestivals)
+            Toggle(Strings.remindBirthdaysLabel, isOn: $reminders.remindsBirthdays)
+        } header: {
+            Text(Strings.remindersSection)
+        } footer: {
+            Text(Strings.remindersFootnote)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
     }
 }
 

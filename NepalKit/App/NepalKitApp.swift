@@ -17,6 +17,7 @@ struct NepalKitApp: App {
     @State private var calendarWindowModel: CalendarWindowModel
     @State private var festivalsModel: FestivalsModel
     @State private var appleCalendarModel: AppleCalendarModel
+    @State private var remindersModel: RemindersModel
     @State private var loginItemModel: LoginItemModel
     @State private var updateCheckModel: UpdateCheckModel
     @State private var metadataCache = DeferredAppMetadata()
@@ -35,7 +36,14 @@ struct NepalKitApp: App {
             personalEvents: (try? LocalStore.container()).map { PersonalEventsModel(container: $0) }
         )
         let converter = ConverterModel(timeZone: reference.timeZone)
-        _festivalsModel = State(initialValue: FestivalsModel(timeZone: reference.timeZone, store: SettingsStore()))
+        let festivals = FestivalsModel(timeZone: reference.timeZone, store: SettingsStore())
+        _festivalsModel = State(initialValue: festivals)
+        let reminders = RemindersModel(
+            scheduler: UserNotificationScheduler(), settings: settings, store: SettingsStore(),
+            personalEvents: calendarWindow.personalEvents, festivals: festivals
+        )
+        _remindersModel = State(initialValue: reminders)
+        Task { await reminders.keepScheduled() }
         _appleCalendarModel = State(initialValue: appleCalendar)
         _converterModel = State(initialValue: converter)
         settings.observeTimeReference { [weak menuBar, weak clock, weak monthGrid, weak calendarWindow] reference in
@@ -65,6 +73,7 @@ struct NepalKitApp: App {
         Window(Strings.calendarWindowTitle, id: CalendarWindow.id) {
             CalendarWindow(model: calendarWindowModel, settings: settingsModel)
         }
+        .handlesExternalEvents(matching: [AppLink.calendarHost])
         .defaultSize(width: 1100, height: 720)
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)
@@ -83,6 +92,7 @@ struct NepalKitApp: App {
         Settings {
             SettingsView(
                 settings: settingsModel,
+                reminders: remindersModel,
                 loginItem: loginItemModel,
                 updates: updateCheckModel,
                 menuBar: menuBarModel,
