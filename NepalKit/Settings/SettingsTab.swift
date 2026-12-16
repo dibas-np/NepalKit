@@ -6,6 +6,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case general
     case menuBar
     case calendar
+    case familyClocks
     case updates
     case privacy
 
@@ -16,6 +17,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .general: Strings.generalTabTitle
         case .menuBar: Strings.menuBarTabTitle
         case .calendar: Strings.calendarTabTitle
+        case .familyClocks: Strings.familyClocksTabTitle
         case .updates: Strings.updatesTabTitle
         case .privacy: Strings.privacyTabTitle
         }
@@ -26,6 +28,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .general: Symbols.general.rawValue
         case .menuBar: Symbols.menuBar.rawValue
         case .calendar: Symbols.calendar.rawValue
+        case .familyClocks: Symbols.family.rawValue
         case .updates: Symbols.update.rawValue
         case .privacy: Symbols.privacy.rawValue
         }

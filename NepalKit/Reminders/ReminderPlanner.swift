@@ -12,10 +12,13 @@ struct ReminderPlanner {
     static let morningHour = 9
     static let eveningHour = 18
     static let festivalLead = 2
+    static let callWindowDays = 7
 
     var remindsHolidays = true
     var remindsFestivals = true
     var remindsBirthdays = true
+    var remindsCallWindow = false
+    var familyZones: [TimeZone] = []
     var followedFestivals: Set<String> = []
     var dataset: CalendarDataset = AppData.dataset
     var festivals: FestivalCalendar = .panchanga
@@ -52,6 +55,9 @@ struct ReminderPlanner {
         if remindsBirthdays {
             requests += birthdayRequests(events: events, today: today, timeZone: timeZone, settings: settings)
         }
+        if remindsCallWindow, !familyZones.isEmpty {
+            requests += callWindowRequests(days: days.prefix(Self.callWindowDays).map(\.1), timeZone: timeZone)
+        }
         let end = now.addingTimeInterval(Double(Self.horizon + 1) * 86_400)
         return Array(requests.filter { $0.fireDate > now && $0.fireDate < end }.sorted { $0.fireDate < $1.fireDate }.prefix(Self.limit))
     }
@@ -71,6 +77,20 @@ struct ReminderPlanner {
                     category: .birthdays, isTimeSensitive: lead == 0, link: AppLink.calendar(date).url
                 )
             }
+        }
+    }
+
+    /// The start of each day's best time to call everyone.
+    private func callWindowRequests(days: [GregorianDate], timeZone: TimeZone) -> [ReminderRequest] {
+        days.compactMap { day in
+            guard let window = CallWindow.best(on: day, in: timeZone, zones: [timeZone] + familyZones),
+                  let date = BikramSambatDate(day, in: dataset)
+            else { return nil }
+            let until = window.end.formatted(Date.FormatStyle(date: .omitted, time: .shortened, timeZone: timeZone))
+            return ReminderRequest(
+                id: "call-\(day.year)-\(day.month)-\(day.day)", title: Strings.callWindowTitle, body: Strings.callWindowBody(until: until),
+                fireDate: window.start, category: .family, isTimeSensitive: false, link: AppLink.calendar(date).url
+            )
         }
     }
 

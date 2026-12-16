@@ -18,6 +18,7 @@ struct NepalKitApp: App {
     @State private var festivalsModel: FestivalsModel
     @State private var appleCalendarModel: AppleCalendarModel
     @State private var remindersModel: RemindersModel
+    @State private var familyModel: FamilyClocksModel?
     @State private var loginItemModel: LoginItemModel
     @State private var updateCheckModel: UpdateCheckModel
     @State private var metadataCache = DeferredAppMetadata()
@@ -31,16 +32,19 @@ struct NepalKitApp: App {
         let clock = ClockModel(timeReference: reference)
         let monthGrid = MonthGridModel(timeZone: reference.timeZone)
         let appleCalendar = AppleCalendarModel(source: EventKitCalendarSource(), store: SettingsStore())
+        let localStore = try? LocalStore.container()
+        let family = localStore.map { FamilyClocksModel(container: $0) }
+        _familyModel = State(initialValue: family)
         let calendarWindow = CalendarWindowModel(
             grid: MonthGridModel(timeZone: reference.timeZone), store: SettingsStore(), appleCalendar: appleCalendar,
-            personalEvents: (try? LocalStore.container()).map { PersonalEventsModel(container: $0) }
+            personalEvents: localStore.map { PersonalEventsModel(container: $0) }
         )
         let converter = ConverterModel(timeZone: reference.timeZone)
         let festivals = FestivalsModel(timeZone: reference.timeZone, store: SettingsStore())
         _festivalsModel = State(initialValue: festivals)
         let reminders = RemindersModel(
             scheduler: UserNotificationScheduler(), settings: settings, store: SettingsStore(),
-            personalEvents: calendarWindow.personalEvents, festivals: festivals
+            personalEvents: calendarWindow.personalEvents, festivals: festivals, family: family
         )
         _remindersModel = State(initialValue: reminders)
         Task { await reminders.keepScheduled() }
@@ -65,7 +69,8 @@ struct NepalKitApp: App {
         _updateCheckModel = State(initialValue: updates)
         AppDelegate.statusItem = StatusItemController(
             menuBar: menuBar, settings: settings, updates: updates,
-            clock: clock, converter: converter, monthGrid: monthGrid, appleCalendar: appleCalendar, calendarWindow: calendarWindow
+            clock: clock, converter: converter, monthGrid: monthGrid, appleCalendar: appleCalendar, calendarWindow: calendarWindow,
+            family: family
         )
     }
 
@@ -93,6 +98,7 @@ struct NepalKitApp: App {
             SettingsView(
                 settings: settingsModel,
                 reminders: remindersModel,
+                family: familyModel,
                 loginItem: loginItemModel,
                 updates: updateCheckModel,
                 menuBar: menuBarModel,

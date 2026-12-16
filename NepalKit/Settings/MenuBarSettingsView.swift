@@ -74,6 +74,7 @@ private struct RemindersSection: View {
             Toggle(Strings.remindHolidaysLabel, isOn: $reminders.remindsHolidays)
             Toggle(Strings.remindFestivalsLabel, isOn: $reminders.remindsFestivals)
             Toggle(Strings.remindBirthdaysLabel, isOn: $reminders.remindsBirthdays)
+            Toggle(Strings.remindCallWindowLabel, isOn: $reminders.remindsCallWindow)
         } header: {
             Text(Strings.remindersSection)
         } footer: {

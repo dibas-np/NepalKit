@@ -9,6 +9,7 @@ struct SettingsView: View {
     @Environment(\.scenePhase) private var scenePhase
     let settings: DisplaySettingsModel
     var reminders: RemindersModel?
+    var family: FamilyClocksModel?
     let loginItem: LoginItemModel
     let updates: UpdateCheckModel
     let menuBar: MenuBarModel
@@ -59,6 +60,10 @@ struct SettingsView: View {
             )
         case .calendar:
             CalendarSettingsView(calendarWindow: calendarWindow)
+        case .familyClocks:
+            if let family {
+                FamilyClocksSettingsView(family: family, reference: settings.timeZone)
+            }
         case .updates:
             UpdatesSettingsView(
                 updates: updates,

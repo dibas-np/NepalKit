@@ -24,6 +24,7 @@ nonisolated struct SettingsStore {
     static let remindsHolidaysKey = "remindsHolidays"
     static let remindsFestivalsKey = "remindsFestivals"
     static let remindsBirthdaysKey = "remindsBirthdays"
+    static let remindsCallWindowKey = "remindsCallWindow"
     /// The defaults SwiftUI's `@AppStorage` reads, the same App Group defaults.
     static var sharedDefaults: UserDefaults { AppGroup.defaults }
 
@@ -33,7 +34,7 @@ nonisolated struct SettingsStore {
         menuBarUsesTwentyFourHourClockKey, menuBarShowsSecondsKey, timeReferenceKey, menuBarLabelStyleKey,
         menuBarShowsMoonPhaseKey, newDayStartKey, calendarShowsFestivalsKey, calendarShowsHolidaysKey,
         hiddenCalendarIDsKey, followedFestivalsKey, greetingFromKey, remindsHolidaysKey, remindsFestivalsKey,
-        remindsBirthdaysKey,
+        remindsBirthdaysKey, remindsCallWindowKey,
     ]
 
     private let defaults: UserDefaults
@@ -142,5 +143,11 @@ nonisolated struct SettingsStore {
     var remindsBirthdays: Bool {
         get { defaults.object(forKey: Self.remindsBirthdaysKey) as? Bool ?? true }
         nonmutating set { defaults.set(newValue, forKey: Self.remindsBirthdaysKey) }
+    }
+
+    /// A reminder at the start of the day's best time to call family: off until turned on.
+    var remindsCallWindow: Bool {
+        get { defaults.bool(forKey: Self.remindsCallWindowKey) }
+        nonmutating set { defaults.set(newValue, forKey: Self.remindsCallWindowKey) }
     }
 }

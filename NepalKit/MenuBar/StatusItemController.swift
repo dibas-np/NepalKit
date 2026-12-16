@@ -17,6 +17,7 @@ final class StatusItemController: NSObject {
     private let monthGrid: MonthGridModel
     private let appleCalendar: AppleCalendarModel
     private let calendarWindow: CalendarWindowModel
+    private let family: FamilyClocksModel?
     private let navigation = PopoverNavigation()
     private var statusItem: NSStatusItem?
     private let popover = NSPopover()
@@ -28,7 +29,7 @@ final class StatusItemController: NSObject {
     init(
         menuBar: MenuBarModel, settings: DisplaySettingsModel, updates: UpdateCheckModel,
         clock: ClockModel, converter: ConverterModel, monthGrid: MonthGridModel, appleCalendar: AppleCalendarModel,
-        calendarWindow: CalendarWindowModel
+        calendarWindow: CalendarWindowModel, family: FamilyClocksModel?
     ) {
         self.menuBar = menuBar
         self.settings = settings
@@ -38,6 +39,7 @@ final class StatusItemController: NSObject {
         self.monthGrid = monthGrid
         self.appleCalendar = appleCalendar
         self.calendarWindow = calendarWindow
+        self.family = family
         super.init()
     }
 
@@ -52,7 +54,7 @@ final class StatusItemController: NSObject {
         popover.behavior = .transient
         popover.contentViewController = NSHostingController(rootView: PopoverView(
             settings: settings, clock: clock, converter: converter, monthGrid: monthGrid,
-            dataset: AppData.dataset, updates: updates, appleCalendar: appleCalendar, navigation: navigation,
+            dataset: AppData.dataset, updates: updates, appleCalendar: appleCalendar, family: family, navigation: navigation,
             close: { [weak self] in self?.popover.performClose(nil) }
         ))
         updateLabel()

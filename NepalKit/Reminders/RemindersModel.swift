@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Dibas Sigdel
 import Foundation
 import NepalKitCore
+import NepalKitStore
 import Observation
 
 /// Which reminders the person wants, and keeping the pending ones up to date
@@ -18,32 +19,39 @@ final class RemindersModel {
     var remindsBirthdays: Bool {
         didSet { store?.remindsBirthdays = remindsBirthdays; scheduleChanged() }
     }
+    var remindsCallWindow: Bool {
+        didSet { store?.remindsCallWindow = remindsCallWindow; scheduleChanged() }
+    }
     private(set) var scheduled: [ReminderRequest] = []
 
     private let scheduler: any ReminderScheduling
     private let store: SettingsStore?
     private let personalEvents: PersonalEventsModel?
     private let festivals: FestivalsModel?
+    private let family: FamilyClocksModel?
     private let settings: DisplaySettingsModel
     @ObservationIgnored private var pending: Task<Void, Never>?
 
     init(
         scheduler: any ReminderScheduling, settings: DisplaySettingsModel, store: SettingsStore? = nil,
-        personalEvents: PersonalEventsModel? = nil, festivals: FestivalsModel? = nil
+        personalEvents: PersonalEventsModel? = nil, festivals: FestivalsModel? = nil, family: FamilyClocksModel? = nil
     ) {
         self.scheduler = scheduler
         self.settings = settings
         self.store = store
         self.personalEvents = personalEvents
         self.festivals = festivals
+        self.family = family
         remindsHolidays = store?.remindsHolidays ?? true
         remindsFestivals = store?.remindsFestivals ?? true
         remindsBirthdays = store?.remindsBirthdays ?? true
+        remindsCallWindow = store?.remindsCallWindow ?? false
     }
 
     var planner: ReminderPlanner {
         ReminderPlanner(
             remindsHolidays: remindsHolidays, remindsFestivals: remindsFestivals, remindsBirthdays: remindsBirthdays,
+            remindsCallWindow: remindsCallWindow, familyZones: family?.members.map(\.timeZone) ?? [],
             followedFestivals: festivals?.followed ?? []
         )
     }
@@ -78,6 +86,7 @@ final class RemindersModel {
                 withObservationTracking {
                     _ = personalEvents?.events
                     _ = festivals?.followed
+                    _ = family?.members
                     _ = settings.settings
                     _ = settings.timeReference
                 } onChange: {

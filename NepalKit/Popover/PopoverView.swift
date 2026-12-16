@@ -30,6 +30,7 @@ struct PopoverView: View {
     let dataset: CalendarDataset
     let updates: UpdateCheckModel
     var appleCalendar: AppleCalendarModel?
+    var family: FamilyClocksModel?
     @Bindable var navigation: PopoverNavigation
     let close: () -> Void
 
@@ -58,7 +59,7 @@ struct PopoverView: View {
                 ConverterView(model: converter, settings: settings.settings)
                     .destinationLayer(isShowing: navigation.destination == .convert)
 
-                ClocksDestination(clock: clock, digits: settings.settings.digits)
+                ClocksDestination(clock: clock, digits: settings.settings.digits, family: family)
                     .destinationLayer(isShowing: navigation.destination == .clocks)
             }
             .animation(.default, value: navigation.destination)

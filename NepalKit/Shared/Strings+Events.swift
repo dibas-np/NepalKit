@@ -46,4 +46,7 @@ nonisolated extension Strings {
     static let remindFestivalsLabel = "Festivals you follow"
     static let remindBirthdaysLabel = "Birthdays and your events"
     static let remindersFootnote = "Public holidays the evening before, followed festivals two days before, and your events at the alert you chose."
+    static let remindCallWindowLabel = "Family call window"
+    static let callWindowTitle = "A good time to call home"
+    static func callWindowBody(until: String) -> String { "Everyone is awake until \(until)." }
 }
