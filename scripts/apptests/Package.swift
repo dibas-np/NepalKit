@@ -15,11 +15,11 @@ let package = Package(
             name: "NepalKit",
             dependencies: [.product(name: "NepalKitCore", package: "NepalKitCore")],
             exclude: [
-                "NepalKitApp.swift",
+                "App/NepalKitApp.swift",
                 "Assets.xcassets",
                 "Info.plist",
                 "NepalKit.entitlements",
-                "SparkleUpdateService.swift",
+                "Updates/SparkleUpdateService.swift",
             ],
             swiftSettings: [
                 .defaultIsolation(MainActor.self),

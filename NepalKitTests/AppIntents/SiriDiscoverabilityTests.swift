@@ -91,7 +91,7 @@ struct SiriDiscoverabilityTests {
     @Test("The popover carries no Siri hint")
     func popoverStaysUntouched() throws {
         let source = try String(
-            contentsOf: Repository.root.appendingPathComponent("NepalKit/PopoverView.swift"),
+            contentsOf: Repository.root.appendingPathComponent("NepalKit/Popover/PopoverView.swift"),
             encoding: .utf8
         )
 

@@ -193,7 +193,7 @@ struct SpokenOptionLabelTests {
 
     private static func sourceLines() throws -> [String] {
         try String(
-            contentsOf: Repository.root.appendingPathComponent("NepalKit/Strings.swift"),
+            contentsOf: Repository.root.appendingPathComponent("NepalKit/Shared/Strings.swift"),
             encoding: .utf8
         ).split(separator: "\n").map(String.init)
     }

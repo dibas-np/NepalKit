@@ -110,14 +110,8 @@ struct InfoPlistKeysTests {
 
         #expect(copyright == "Copyright (C) 2026 Dibas Sigdel")
 
-        let appSources = try FileManager.default.contentsOfDirectory(atPath: Repository.root.appendingPathComponent("NepalKit").path)
-            .filter { $0.hasSuffix(".swift") }
-        #expect(!appSources.isEmpty, "no app sources found beside the project")
-
-        let headers = try appSources.map { filename in
-            try String(contentsOf: Repository.root
-                .appendingPathComponent("NepalKit/\(filename)"), encoding: .utf8)
-        }
+        let headers = Array(try Repository.appSources().values)
+        #expect(!headers.isEmpty, "no app sources found beside the project")
         #expect(headers.contains { $0.contains(copyright) },
                 "the About surfaces and the source headers state different holders")
         #expect(headers.contains { $0.contains("SPDX-License-Identifier: GPL-3.0-or-later") },

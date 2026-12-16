@@ -18,4 +18,20 @@ enum Repository {
     nonisolated static func file(_ relativePath: String) -> URL {
         root.appending(path: relativePath)
     }
+
+    /// Every Swift file under `NepalKit/`, keyed by its path relative to that folder.
+    nonisolated static func appSources() throws -> [String: String] {
+        let directory = file("NepalKit").standardizedFileURL
+        guard let enumerator = FileManager.default.enumerator(at: directory, includingPropertiesForKeys: nil) else {
+            throw CocoaError(.fileReadUnknown)
+        }
+        let prefix = directory.path + "/"
+        return try enumerator
+            .compactMap { $0 as? URL }
+            .filter { $0.pathExtension == "swift" && !$0.pathComponents.contains("Assets.xcassets") }
+            .reduce(into: [String: String]()) { sources, url in
+                let path = String(url.standardizedFileURL.path.dropFirst(prefix.count))
+                sources[path] = try String(contentsOf: url, encoding: .utf8)
+            }
+    }
 }

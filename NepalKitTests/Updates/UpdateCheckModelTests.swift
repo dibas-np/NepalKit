@@ -200,16 +200,11 @@ struct UpdateCheckModelTests {
     }
 
     @Test func thePopoverAndSettingsShareOneTriggerForTheInstallFlow() throws {
-        let appDir = Repository.root.appendingPathComponent("NepalKit")
-        let names = try Self.appSources(under: appDir)
+        let sources = try Repository.appSources()
         #expect(
-            names.contains("AboutSettingsView.swift") && names.contains("PopoverFooter.swift"),
-            "the walk did not reach the two surfaces this test guards — found \(names.count) files: \(names)"
+            sources.keys.contains("Settings/AboutSettingsView.swift") && sources.keys.contains("Popover/PopoverFooter.swift"),
+            "the walk did not reach the two surfaces this test guards — found \(sources.count) files: \(sources.keys.sorted())"
         )
-
-        let sources = try names.reduce(into: [String: String]()) { result, name in
-            result[name] = try String(contentsOf: appDir.appendingPathComponent(name), encoding: .utf8)
-        }
 
         let callSites = sources.flatMap { name, source -> [InstallCallSite] in
             source
@@ -227,7 +222,7 @@ struct UpdateCheckModelTests {
         let surfaces = Dictionary(grouping: callSites, by: \.file)
 
         #expect(
-            Set(surfaces.keys) == ["AboutSettingsView.swift", "PopoverFooter.swift"],
+            Set(surfaces.keys) == ["Settings/AboutSettingsView.swift", "Popover/PopoverFooter.swift"],
             """
             the install flow must be reachable from exactly the popover footer and the \
             Settings About tab. Found triggers in: \(surfaces.mapValues(\.count)). \
@@ -251,19 +246,6 @@ struct UpdateCheckModelTests {
             service.remind(showing)
             #expect(model.isShowingReminder == showing)
         }
-    }
-
-    private static func appSources(under directory: URL) throws -> [String] {
-        let root = directory.standardizedFileURL
-        guard let enumerator = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil) else {
-            throw CocoaError(.fileReadUnknown)
-        }
-        let prefix = root.path + "/"
-        return enumerator
-            .compactMap { $0 as? URL }
-            .map { String($0.standardizedFileURL.path.dropFirst(prefix.count)) }
-            .filter { $0.hasSuffix(".swift") && !$0.split(separator: "/").contains { $0 == "Assets.xcassets" } }
-            .sorted()
     }
 
     @Test func automaticChecksFollowTheServiceWhenItChangesElsewhere() {

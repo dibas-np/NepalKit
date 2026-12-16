@@ -16,10 +16,9 @@ struct SymbolTests {
     }
 
     @Test func everySymbolIsReachableFromTheApp() throws {
-        let appDir = Repository.root.appendingPathComponent("NepalKit")
-        let sources = try FileManager.default.contentsOfDirectory(atPath: appDir.path)
-            .filter { $0.hasSuffix(".swift") && $0 != "Symbols.swift" }
-            .map { try String(contentsOf: appDir.appendingPathComponent($0), encoding: .utf8) }
+        let sources = try Repository.appSources()
+            .filter { !$0.key.hasSuffix("/Symbols.swift") }
+            .map(\.value)
         #expect(!sources.isEmpty, "found no app sources at all — the path walk is broken")
 
         for symbol in Symbols.allCases {
