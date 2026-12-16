@@ -22,6 +22,7 @@
 		CAFEF00D0000000000000037 /* NepalKitComplications.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CAFEF00D0000000000000009 /* NepalKitComplications.appex */; };
 		4D4350000000000000000001 /* nepalkit-mcp in Embed Helpers */ = {isa = PBXBuildFile; fileRef = 4D4350000000000000000005 /* nepalkit-mcp */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		4D4350000000000000000002 /* NepalKitMCP in Frameworks */ = {isa = PBXBuildFile; productRef = 4D4350000000000000000021 /* NepalKitMCP */; };
+		5E57A0000000000000000002 /* NepalKitStore in Frameworks */ = {isa = PBXBuildFile; productRef = 5E57A0000000000000000021 /* NepalKitStore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -189,6 +190,7 @@
 			isa = PBXFrameworksBuildPhase;
 			files = (
 				233A5E40306D237D0012DD85 /* Sparkle in Frameworks */,
+				5E57A0000000000000000002 /* NepalKitStore in Frameworks */,
 				233B3DE2306975960098472F /* NepalKitCore in Frameworks */,
 			);
 		};
@@ -282,6 +284,7 @@
 			packageProductDependencies = (
 				233B3DE1306975960098472F /* NepalKitCore */,
 				A17E000000000000000000A2 /* Sparkle */,
+				5E57A0000000000000000021 /* NepalKitStore */,
 			);
 			productName = NepalKit;
 			productReference = 233B3DC7306975960098472F /* NepalKit.app */;
@@ -472,6 +475,7 @@
 				233B3DE0306975960098472F /* XCLocalSwiftPackageReference "NepalKitCore" */,
 				5EA7C4000000000000000001 /* XCLocalSwiftPackageReference "NepalKitWatchSupport" */,
 				4D4350000000000000000020 /* XCLocalSwiftPackageReference "NepalKitMCP" */,
+				5E57A0000000000000000020 /* XCLocalSwiftPackageReference "NepalKitStore" */,
 			);
 			preferredProjectObjectVersion = 100;
 			productRefGroup = 233B3DC8306975960098472F /* Products */;
@@ -1159,6 +1163,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = NepalKitMCP;
 		};
+		5E57A0000000000000000020 /* XCLocalSwiftPackageReference "NepalKitStore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = NepalKitStore;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -1222,6 +1230,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 4D4350000000000000000020 /* XCLocalSwiftPackageReference "NepalKitMCP" */;
 			productName = NepalKitMCP;
+		};
+		5E57A0000000000000000021 /* NepalKitStore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5E57A0000000000000000020 /* XCLocalSwiftPackageReference "NepalKitStore" */;
+			productName = NepalKitStore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

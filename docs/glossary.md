@@ -53,3 +53,25 @@ _Avoid_: product boundary, date range, supported years
 **Range boundary state**:
 What NepalKit shows when the current date is past the supported range: "Bikram Sambat date unavailable" and the last supported year, beside the Gregorian date and Nepal Time. It is an expected result, not an error.
 _Avoid_: error state, unavailable date, out-of-range
+
+**Tithi**:
+The lunar day in force at Kathmandu sunrise, one of thirty, half in the Shukla (waxing) paksha and half in the Krishna (waning). `DayPanchang` computes it; the civil date still changes at midnight.
+_Avoid_: lunar date, moon day
+
+**Lunar day**:
+A tithi in a purnimanta lunar month, such as Ashwin Shukla Dashami (`LunarDay`). A date that follows the Moon recurs on one.
+_Avoid_: lunar date
+
+## Your data
+
+**Personal event**:
+A date the user saves in NepalKit (`PersonalEvent`). It repeats never, yearly on its Bikram Sambat date, yearly on its tithi, or monthly on its tithi.
+_Avoid_: reminder, appointment
+
+**Tithi birthday**:
+A personal event that repeats yearly on its tithi.
+_Avoid_: lunar birthday, Nepali birthday
+
+**Family member**:
+Someone whose time NepalKit shows beside Nepal Time in family clocks (`FamilyMember`), with their city and time zone.
+_Avoid_: contact, friend

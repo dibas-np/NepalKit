@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Dibas Sigdel
 import Foundation
 import NepalKitCore
+import NepalKitStore
 
 nonisolated struct SettingsStore {
     static let digitScriptKey = "digitScript"
@@ -18,10 +19,30 @@ nonisolated struct SettingsStore {
     static let calendarShowsFestivalsKey = "calendarShowsFestivals"
     static let calendarShowsHolidaysKey = "calendarShowsHolidays"
 
+    private static let movedToSharedKey = "settingsMovedToAppGroup"
+    static let sharedKeys = [
+        digitScriptKey, monthNameStyleKey, menuBarShowsWeekdayKey, menuBarShowsYearKey, menuBarShowsTimeKey,
+        menuBarUsesTwentyFourHourClockKey, menuBarShowsSecondsKey, timeReferenceKey, menuBarLabelStyleKey,
+        menuBarShowsMoonPhaseKey, newDayStartKey, calendarShowsFestivalsKey, calendarShowsHolidaysKey,
+    ]
+
     private let defaults: UserDefaults
 
-    init(defaults: UserDefaults = .standard) {
+    /// Settings live in the App Group's defaults, where the widgets can read them.
+    init(defaults: UserDefaults = AppGroup.defaults) {
         self.defaults = defaults
+    }
+
+    /// Copies settings saved before they moved to the App Group, once. A
+    /// setting already in the shared defaults is kept.
+    static func moveSettings(from old: UserDefaults, to shared: UserDefaults) {
+        guard !shared.bool(forKey: movedToSharedKey) else { return }
+        for key in sharedKeys where shared.object(forKey: key) == nil {
+            if let value = old.object(forKey: key) {
+                shared.set(value, forKey: key)
+            }
+        }
+        shared.set(true, forKey: movedToSharedKey)
     }
 
     var settings: DisplaySettings {

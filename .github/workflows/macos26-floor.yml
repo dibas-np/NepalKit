@@ -107,6 +107,10 @@ jobs:
         working-directory: NepalKitMCP
         run: swift test
 
+      - name: Store suite
+        working-directory: NepalKitStore
+        run: swift test
+
       - name: Build the application and the hosted test bundle
         run: |
           set -euo pipefail

@@ -3,6 +3,7 @@
 import AppKit
 import AppIntents
 import NepalKitCore
+import NepalKitStore
 import SwiftUI
 
 @main
@@ -19,6 +20,7 @@ struct NepalKitApp: App {
     @State private var metadataCache = DeferredAppMetadata()
 
     init() {
+        SettingsStore.moveSettings(from: .standard, to: AppGroup.defaults)
         NepalKitShortcuts.updateAppShortcutParameters()
         let settings = DisplaySettingsModel()
         let reference = settings.timeReference

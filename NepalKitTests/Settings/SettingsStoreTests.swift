@@ -76,4 +76,24 @@ struct SettingsStoreTests {
 
         #expect(store.menuBarFormat == MenuBarFormat(showsTime: true))
     }
+
+    @Test func settingsMoveToTheSharedDefaultsOnceWithoutOverwriting() throws {
+        let old = try scratch.make()
+        let shared = try scratch.make()
+        old.set("devanagari", forKey: SettingsStore.digitScriptKey)
+        old.set("nepali", forKey: SettingsStore.monthNameStyleKey)
+        old.set(false, forKey: SettingsStore.calendarShowsHolidaysKey)
+        shared.set("transliterated", forKey: SettingsStore.monthNameStyleKey)
+
+        SettingsStore.moveSettings(from: old, to: shared)
+
+        let store = SettingsStore(defaults: shared)
+        #expect(store.settings == DisplaySettings(digits: .devanagari, monthNames: .transliterated))
+        #expect(!store.calendarShowsHolidays)
+
+        old.set("latin", forKey: SettingsStore.digitScriptKey)
+        SettingsStore.moveSettings(from: old, to: shared)
+        #expect(SettingsStore(defaults: shared).settings.digits == .devanagari)
+        #expect(SettingsStore.sharedKeys.count == Set(SettingsStore.sharedKeys).count)
+    }
 }
