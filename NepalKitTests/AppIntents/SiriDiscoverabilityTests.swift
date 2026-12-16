@@ -49,7 +49,7 @@ struct SiriDiscoverabilityTests {
             let template = capability.phrase
                 .replacing(Strings.appName, with: "\\(.applicationName)")
                 .replacing("tomorrow", with: "\\(\\.$day)")
-                .replacing("Dashain", with: "\\(\\.$festival)")
+                .replacing("Maghe Sankranti", with: "\\(\\.$festival)")
             #expect(
                 source.contains("\"" + template + "\""),
                 "Settings lists a phrase the provider does not register: \(capability.phrase)"
@@ -86,7 +86,7 @@ struct SiriDiscoverabilityTests {
             let key = capability.phrase
                 .replacing(Strings.appName, with: "${applicationName}")
                 .replacing("tomorrow", with: "${day}")
-                .replacing("Dashain", with: "${festival}")
+                .replacing("Maghe Sankranti", with: "${festival}")
             #expect(strings[key] != nil, "catalog is missing \(key)")
         }
     }

@@ -49,7 +49,7 @@ Click the date in the menu bar to open NepalKit.
 
 The date follows Nepal Time by default. To follow your Mac's time zone instead, choose **Settings** > **General** > **Time zone** > **My time zone**.
 
-To ask Siri, say "What is today's Nepali date with NepalKit", "What is tomorrow's Nepali date with NepalKit" or "When is Dashain with NepalKit". **Settings** > **General** > **Siri & Shortcuts** lists a phrase for each action.
+To ask Siri, say "What is today's Nepali date with NepalKit", "What is tomorrow's Nepali date with NepalKit" or "When is Maghe Sankranti with NepalKit". **Settings** > **General** > **Siri & Shortcuts** lists a phrase for each action.
 
 ## Use with AI assistants
 
@@ -82,7 +82,7 @@ If NepalKit isn't in **Applications**, replace `/Applications/NepalKit.app` in t
   <img src="docs/img/watch-complications.png" alt="A watch face with NepalKit complications" width="200" />
 </p>
 
-The Watch app is not on the App Store. To install it, run the **NepalKitWatch Watch App** scheme in Xcode on a watch or a simulator. It needs watchOS 26 or later and always follows Nepal Time.
+Swipe through Today, the month, a converter, the next festivals and your family's clocks; complications show the date, the month as a ring, Nepal Time and the next festival. The Watch app is not on the App Store. To install it, run the **NepalKitWatch Watch App** scheme in Xcode on a watch or a simulator. It needs watchOS 26 or later and always follows Nepal Time.
 
 ## Supported dates
 

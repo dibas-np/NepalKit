@@ -116,7 +116,7 @@ nonisolated enum Strings {
     static let siriConvertToBSPhrase = "Convert a date to Bikram Sambat with \(appName)"
     static let siriConvertToGregorianPhrase = "Convert a Bikram Sambat date to Gregorian with \(appName)"
     static let siriFestivalCapability = "When a festival falls next"
-    static let siriFestivalPhrase = "When is Dashain with \(appName)"
+    static let siriFestivalPhrase = "When is Maghe Sankranti with \(appName)"
     static let updatesSection = "Software Update"
     static let updateAutomaticallyLabel = "Check automatically"
     static let checkForUpdatesLabel = "Check for Updates…"
