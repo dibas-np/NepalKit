@@ -12,6 +12,8 @@ nonisolated struct SettingsStore {
     static let menuBarUsesTwentyFourHourClockKey = "menuBarUsesTwentyFourHourClock"
     static let menuBarShowsSecondsKey = "menuBarShowsSeconds"
     static let timeReferenceKey = "timeReference"
+    static let menuBarLabelStyleKey = "menuBarLabelStyle"
+    static let menuBarShowsMoonPhaseKey = "menuBarShowsMoonPhase"
 
     private let defaults: UserDefaults
 
@@ -40,6 +42,8 @@ nonisolated struct SettingsStore {
 
     var menuBarFormat: MenuBarFormat {
         MenuBarFormat(
+            style: MenuBarLabelStyle(rawValue: defaults.string(forKey: Self.menuBarLabelStyleKey) ?? "") ?? .date,
+            showsMoonPhase: defaults.bool(forKey: Self.menuBarShowsMoonPhaseKey),
             showsWeekday: defaults.bool(forKey: Self.menuBarShowsWeekdayKey),
             showsYear: defaults.bool(forKey: Self.menuBarShowsYearKey),
             showsTime: defaults.bool(forKey: Self.menuBarShowsTimeKey),
@@ -49,6 +53,8 @@ nonisolated struct SettingsStore {
     }
 
     func save(_ format: MenuBarFormat) {
+        defaults.set(format.style.rawValue, forKey: Self.menuBarLabelStyleKey)
+        defaults.set(format.showsMoonPhase, forKey: Self.menuBarShowsMoonPhaseKey)
         defaults.set(format.showsWeekday, forKey: Self.menuBarShowsWeekdayKey)
         defaults.set(format.showsYear, forKey: Self.menuBarShowsYearKey)
         defaults.set(format.showsTime, forKey: Self.menuBarShowsTimeKey)

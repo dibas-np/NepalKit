@@ -13,15 +13,30 @@ struct MenuBarSettingsView: View {
         Form {
             MenuBarPreview(menuBar: menuBar, settings: settings, updateAvailable: updateAvailable)
             Section {
-                Toggle(Strings.menuBarShowsWeekday, isOn: $menuBar.showsWeekday)
-                Toggle(Strings.menuBarShowsYear, isOn: $menuBar.showsYear)
-                Toggle(Strings.menuBarShowsTime, isOn: $menuBar.showsTime)
+                Picker(Strings.menuBarLabelStyle, selection: $menuBar.labelStyle) {
+                    ForEach(MenuBarLabelStyle.allCases, id: \.self) { style in
+                        Text(menuBar.title(for: style, settings: settings)).tag(style)
+                    }
+                }
+                Toggle(Strings.menuBarShowsMoonPhase, isOn: $menuBar.showsMoonPhase)
+            } footer: {
+                Text(Strings.menuBarMoonPhaseFootnote)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            Section {
+                Group {
+                    Toggle(Strings.menuBarShowsWeekday, isOn: $menuBar.showsWeekday)
+                    Toggle(Strings.menuBarShowsYear, isOn: $menuBar.showsYear)
+                    Toggle(Strings.menuBarShowsTime, isOn: $menuBar.showsTime)
+                }
+                .disabled(menuBar.labelStyle != .date)
                 Group {
                     Toggle(Strings.menuBarUsesTwentyFourHourClock, isOn: $menuBar.usesTwentyFourHourClock)
                     Toggle(Strings.menuBarShowsSeconds, isOn: $menuBar.showsSeconds)
                 }
                 .padding(.leading)
-                .disabled(!menuBar.showsTime)
+                .disabled(!menuBar.format.showsClock)
             } header: {
                 Text(Strings.menuBarFormatSection)
             } footer: {
@@ -41,7 +56,13 @@ private struct MenuBarPreview: View {
 
     var body: some View {
         Section {
-            Text(preview)
+            Group {
+                if let moon = menuBar.moonPhase() {
+                    Text("\(Image(systemName: moon.rawValue)) \(preview)")
+                } else {
+                    Text(preview)
+                }
+            }
                 .font(.body.monospacedDigit())
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)

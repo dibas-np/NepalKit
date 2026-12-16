@@ -14,16 +14,47 @@ extension MenuBarModel {
         return updateAvailable ? Strings.menuBarUpdateMarker + text : text
     }
 
+    /// What the label would say in `style`, for the style picker.
+    func title(for style: MenuBarLabelStyle, settings: DisplaySettings, in dataset: CalendarDataset = AppData.dataset) -> String {
+        var sample = format
+        sample.style = style
+        return formatMenuBarTitle(now: now, timeZone: timeZone, format: sample, settings: settings, in: dataset)
+            ?? Strings.menuBarBeyondRange
+    }
+
+    /// Today's moon phase glyph, when the label shows it.
+    func moonPhase(in dataset: CalendarDataset = AppData.dataset) -> Symbols? {
+        todayTithi(in: dataset).map(MoonPhaseGlyph.symbol(for:))
+    }
+
+    private func todayTithi(in dataset: CalendarDataset) -> Tithi? {
+        guard format.showsMoonPhase, let today = BikramSambatDate.today(now: now, timeZone: timeZone, in: dataset)
+        else { return nil }
+        return DayPanchang(today, in: dataset)?.tithi
+    }
+
     func spokenTitle(
         settings: DisplaySettings,
         in dataset: CalendarDataset = AppData.dataset,
         updateAvailable: Bool = false
     ) -> String {
-        SpokenDate.menuBar(
-            spokenDate: SpokenDate.menuBarDate(now: now, timeZone: timeZone, format: format, monthNames: settings.monthNames, in: dataset),
+        let date = SpokenDate.menuBarDate(now: now, timeZone: timeZone, format: format, monthNames: settings.monthNames, in: dataset)
+        let tithi = todayTithi(in: dataset).map { $0.fullName(style: settings.monthNames) }
+        return SpokenDate.menuBar(
+            spokenDate: date.map { date in tithi.map { "\(date), \($0)" } ?? date },
             dataset: dataset,
             updateAvailable: updateAvailable
         )
+    }
+
+    var labelStyle: MenuBarLabelStyle {
+        get { format.style }
+        set { saveFormat { $0.style = newValue } }
+    }
+
+    var showsMoonPhase: Bool {
+        get { format.showsMoonPhase }
+        set { saveFormat { $0.showsMoonPhase = newValue } }
     }
 
     var showsWeekday: Bool {

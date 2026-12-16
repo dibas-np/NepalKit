@@ -123,4 +123,53 @@ struct MenuBarFormatTests {
             now: now, timeZone: newYork, format: Self.everything, monthNames: .transliterated, in: .v2
         ) == "Saturday, 10 Ashoj 2083, 7:30 PM")
     }
+
+    @Test func dayAndTimeIsTheDayNumberAndTheClock() throws {
+        let now = try Self.utc(27, 5, 12, 7)
+        let format = MenuBarFormat(style: .dayAndTime, showsWeekday: true, showsYear: true, usesTwentyFourHourClock: true)
+        #expect(title(now, format) == "11 · 10:57")
+        #expect(title(now, format, Self.devanagari) == "११ · १०:५७")
+    }
+
+    @Test func compactIsNumbersWithNepalTimeNamed() throws {
+        let now = try Self.utc(27, 5, 12, 7)
+        let format = MenuBarFormat(style: .compact)
+        #expect(title(now, format) == "11/06 · NPT 10:57")
+        #expect(title(now, format, Self.devanagari) == "११/०६ · NPT १०:५७")
+        let newYork = try #require(TimeZone(identifier: "America/New_York"))
+        #expect(formatMenuBarTitle(now: now, timeZone: newYork, format: format, settings: Self.latin, in: .v2) == "11/06 · 1:12")
+    }
+
+    @Test func dayOnlyIsTheDayNumber() throws {
+        let now = try Self.utc(27, 5, 12, 7)
+        #expect(title(now, MenuBarFormat(style: .dayOnly, showsTime: true)) == "11")
+        #expect(title(now, MenuBarFormat(style: .dayOnly), Self.devanagari) == "११")
+    }
+
+    @Test func onlyTheDateStyleUsesTheTimeSetting() {
+        #expect(!MenuBarFormat(style: .date).showsClock)
+        #expect(MenuBarFormat(style: .date, showsTime: true).showsClock)
+        #expect(MenuBarFormat(style: .dayAndTime).showsClock)
+        #expect(MenuBarFormat(style: .compact).showsClock)
+        #expect(!MenuBarFormat(style: .dayOnly, showsTime: true).showsClock)
+    }
+
+    @Test func otherStylesSpeakTheFullDate() throws {
+        let now = try Self.utc(27, 5, 12, 7)
+        let spoken = SpokenDate.menuBarDate(
+            now: now, format: MenuBarFormat(style: .dayAndTime, showsWeekday: true, usesTwentyFourHourClock: true),
+            monthNames: .transliterated, in: .v2
+        )
+        #expect(spoken == "11 Ashoj 2083, 10:57")
+    }
+
+    @Test(arguments: [
+        (30, Symbols.newMoon), (1, .newMoon), (2, .waxingCrescent), (6, .waxingCrescent), (7, .firstQuarter),
+        (8, .firstQuarter), (9, .waxingGibbous), (13, .waxingGibbous), (14, .fullMoon), (15, .fullMoon),
+        (16, .fullMoon), (17, .waningGibbous), (21, .waningGibbous), (22, .lastQuarter), (23, .lastQuarter),
+        (24, .waningCrescent), (29, .waningCrescent),
+    ])
+    func theMoonGlyphFollowsTheTithi(number: Int, symbol: Symbols) throws {
+        #expect(MoonPhaseGlyph.symbol(for: try #require(Tithi(number: number))) == symbol)
+    }
 }

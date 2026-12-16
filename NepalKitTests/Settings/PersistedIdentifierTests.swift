@@ -56,6 +56,19 @@ struct PersistedIdentifierTests {
         #expect(defaults.object(forKey: "menuBarShowsSeconds") as? Bool == true)
     }
 
+    @Test func theLabelStyleAndMoonUseTheLiteralKeysAndRawValues() throws {
+        let defaults = try scratch.make()
+        #expect(SettingsStore(defaults: defaults).menuBarFormat.style == .date)
+        defaults.set("dayOnly", forKey: "menuBarLabelStyle")
+        defaults.set(true, forKey: "menuBarShowsMoonPhase")
+        #expect(SettingsStore(defaults: defaults).menuBarFormat == MenuBarFormat(style: .dayOnly, showsMoonPhase: true))
+
+        SettingsStore(defaults: defaults).save(MenuBarFormat(style: .compact))
+        #expect(defaults.string(forKey: "menuBarLabelStyle") == "compact")
+        #expect(defaults.object(forKey: "menuBarShowsMoonPhase") as? Bool == false)
+        #expect(MenuBarLabelStyle.allCases.map(\.rawValue) == ["date", "dayAndTime", "compact", "dayOnly"])
+    }
+
     @Test func timeReferenceUsesTheLiteralKeyAndRawValues() throws {
         let defaults = try scratch.make()
         defaults.set("local", forKey: "timeReference")

@@ -166,4 +166,44 @@ struct MenuBarFormatModelTests {
 
         #expect(model.isTickingForTime)
     }
+
+    @Test func timeStylesTickWithoutTheTimeSetting() throws {
+        let model = try refreshingModel()
+        model.labelStyle = .dayAndTime
+        #expect(model.isTickingForTime)
+        model.labelStyle = .dayOnly
+        #expect(!model.isTickingForTime)
+        model.labelStyle = .compact
+        #expect(model.isTickingForTime)
+    }
+
+    @Test func theStyleAndMoonPersist() throws {
+        let (store, _) = try freshStore()
+        let model = try fixedModel(store: store)
+        model.labelStyle = .compact
+        model.showsMoonPhase = true
+        #expect(store.menuBarFormat.style == .compact)
+        #expect(store.menuBarFormat.showsMoonPhase)
+        #expect(try fixedModel(store: store).format == model.format)
+    }
+
+    @Test func theMoonShowsOnlyWhenTurnedOnAndIsSpoken() throws {
+        let model = try fixedModel()
+        let settings = DisplaySettings(digits: .latin, monthNames: .transliterated)
+        #expect(model.moonPhase() == nil)
+        let plain = model.spokenTitle(settings: settings)
+
+        model.showsMoonPhase = true
+        let tithi = try #require(DayPanchang(BikramSambatDate(year: 2083, month: 6, day: 11))?.tithi)
+        #expect(model.moonPhase() == MoonPhaseGlyph.symbol(for: tithi))
+        #expect(model.spokenTitle(settings: settings) == plain.replacing("11 Ashoj 2083", with: "11 Ashoj 2083, \(tithi.fullName(style: .transliterated))"))
+    }
+
+    @Test func thePickerPreviewsEachStyleOnToday() throws {
+        let model = try fixedModel()
+        let settings = DisplaySettings(digits: .latin, monthNames: .transliterated)
+        #expect(MenuBarLabelStyle.allCases.map { model.title(for: $0, settings: settings) }
+            == ["11 Ashoj", "11 · 5:45", "11/06 · NPT 5:45", "11"])
+        #expect(model.labelStyle == .date)
+    }
 }

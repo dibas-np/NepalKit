@@ -4,6 +4,8 @@ import Foundation
 import NepalKitCore
 
 nonisolated struct MenuBarFormat: Sendable, Hashable {
+    var style: MenuBarLabelStyle
+    var showsMoonPhase: Bool
     var showsWeekday: Bool
     var showsYear: Bool
     var showsTime: Bool
@@ -11,12 +13,16 @@ nonisolated struct MenuBarFormat: Sendable, Hashable {
     var showsSeconds: Bool
 
     init(
+        style: MenuBarLabelStyle = .date,
+        showsMoonPhase: Bool = false,
         showsWeekday: Bool = false,
         showsYear: Bool = false,
         showsTime: Bool = false,
         usesTwentyFourHourClock: Bool = false,
         showsSeconds: Bool = false
     ) {
+        self.style = style
+        self.showsMoonPhase = showsMoonPhase
         self.showsWeekday = showsWeekday
         self.showsYear = showsYear
         self.showsTime = showsTime
@@ -25,6 +31,9 @@ nonisolated struct MenuBarFormat: Sendable, Hashable {
     }
 
     static let standard = MenuBarFormat()
+
+    /// Whether the label shows the time, by its style or the time setting.
+    var showsClock: Bool { style == .date ? showsTime : style.includesTime }
 }
 
 nonisolated func formatMenuBarTitle(
@@ -35,6 +44,18 @@ nonisolated func formatMenuBarTitle(
     in dataset: CalendarDataset
 ) -> String? {
     guard let today = BikramSambatDate.today(now: now, timeZone: timeZone, in: dataset) else { return nil }
+    let digits = settings.digits
+    let time = { digits.formatTime(now, in: timeZone, twentyFourHour: format.usesTwentyFourHourClock, showsSeconds: format.showsSeconds) }
+    switch format.style {
+    case .date: break
+    case .dayAndTime:
+        return "\(digits.format(today.day)) \(Strings.weekdaySeparator) \(time())"
+    case .compact:
+        let zone = timeZone == .nepal ? "\(Strings.nepalTimeAbbreviation) " : ""
+        return "\(twoDigits(today.day, digits))/\(twoDigits(today.month, digits)) \(Strings.weekdaySeparator) \(zone)\(time())"
+    case .dayOnly:
+        return digits.format(today.day)
+    }
     var parts: [String] = []
     if format.showsWeekday, let name = todayWeekday(now: now, timeZone: timeZone).flatMap({ BikramSambatDate.shortWeekdayName($0, style: settings.monthNames) }) {
         parts.append(name)
@@ -51,6 +72,10 @@ nonisolated func formatMenuBarTitle(
     return parts.joined(separator: " ")
 }
 
+nonisolated private func twoDigits(_ value: Int, _ digits: DigitScript) -> String {
+    value < 10 ? digits.format(0) + digits.format(value) : digits.format(value)
+}
+
 nonisolated private func todayWeekday(now: Date, timeZone: TimeZone) -> Int? {
     GregorianDate.today(now: now, timeZone: timeZone).flatMap { $0.weekday }
 }
@@ -65,11 +90,12 @@ extension SpokenDate {
     ) -> String? {
         guard let today = BikramSambatDate.today(now: now, timeZone: timeZone, in: dataset) else { return nil }
         var parts: [String] = []
-        if format.showsWeekday, let name = todayWeekday(now: now, timeZone: timeZone).flatMap({ BikramSambatDate.weekdayName($0, style: monthNames) }) {
+        if format.style == .date, format.showsWeekday,
+           let name = todayWeekday(now: now, timeZone: timeZone).flatMap({ BikramSambatDate.weekdayName($0, style: monthNames) }) {
             parts.append(name)
         }
         parts.append(bikramSambat(today, monthNames: monthNames))
-        if format.showsTime {
+        if format.showsClock {
             let time = DigitScript.latin.formatTime(
                 now,
                 in: timeZone,

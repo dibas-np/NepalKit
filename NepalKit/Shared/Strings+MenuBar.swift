@@ -8,4 +8,8 @@ nonisolated extension Strings {
     static let menuBarShowsTime = "Show time"
     static let menuBarUsesTwentyFourHourClock = "Use a 24-hour clock"
     static let menuBarShowsSeconds = "Show seconds"
+    static let menuBarLabelStyle = "Label"
+    static let menuBarShowsMoonPhase = "Show the moon phase"
+    static let menuBarMoonPhaseFootnote = "The moon follows today's tithi at Kathmandu sunrise."
+    static let nepalTimeAbbreviation = "NPT"
 }

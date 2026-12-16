@@ -8,7 +8,14 @@ struct MenuBarLabel: View {
     let updates: UpdateCheckModel
 
     var body: some View {
-        Text(menuBar.title(settings: settings.settings, updateAvailable: updates.isShowingReminder))
-            .accessibilityLabel(menuBar.spokenTitle(settings: settings.settings, updateAvailable: updates.isShowingReminder))
+        let title = menuBar.title(settings: settings.settings, updateAvailable: updates.isShowingReminder)
+        Group {
+            if let moon = menuBar.moonPhase() {
+                Text("\(Image(systemName: moon.rawValue)) \(title)")
+            } else {
+                Text(title)
+            }
+        }
+        .accessibilityLabel(menuBar.spokenTitle(settings: settings.settings, updateAvailable: updates.isShowingReminder))
     }
 }

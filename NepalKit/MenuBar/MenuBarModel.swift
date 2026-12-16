@@ -131,7 +131,7 @@ final class MenuBarModel {
     private func scheduleTimeTick() {
         timeTickTimer?.invalidate()
         timeTickTimer = nil
-        guard refreshes, format.showsTime else { return }
+        guard refreshes, format.showsClock else { return }
         let interval = Self.timeTickInterval(after: now, showsSeconds: format.showsSeconds, in: timeZone)
         timeTickTimer = scheduledMainActorTimer(withTimeInterval: interval, repeats: false) { [weak self] in
             self?.now = .now
