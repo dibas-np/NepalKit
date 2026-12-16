@@ -9,6 +9,8 @@ struct TodayDestination: View {
     let newDayStart: NewDayStart
     let dataset: CalendarDataset
     let openCalendar: () -> Void
+    var ask: AskModel?
+    var show: (BikramSambatDate) -> Void = { _ in }
 
     var body: some View {
         TimelineView(SunriseSchedule()) { context in
@@ -19,7 +21,8 @@ struct TodayDestination: View {
                ) {
                 GlassEffectContainer(spacing: 2) {
                     TodayOverviewContent(
-                        clock: clock, overview: overview, settings: settings, dataset: dataset, openCalendar: openCalendar
+                        clock: clock, overview: overview, settings: settings, dataset: dataset, openCalendar: openCalendar,
+                        ask: ask, show: show
                     )
                 }
             } else {
@@ -35,6 +38,8 @@ private struct TodayOverviewContent: View {
     let settings: DisplaySettings
     let dataset: CalendarDataset
     let openCalendar: () -> Void
+    let ask: AskModel?
+    let show: (BikramSambatDate) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -54,6 +59,9 @@ private struct TodayOverviewContent: View {
                     .accessibilityLabel(overview.spokenSunTimes(monthNames: settings.monthNames) ?? "")
             }
             ComingUpList(items: overview.comingUp(settings: settings), settings: settings)
+            if let ask {
+                AskSection(ask: ask, settings: settings, show: show)
+            }
             HStack {
                 Button { WindowPresentation.present(open: openCalendar) } label: {
                     Text(Strings.openCalendarLabel).frame(maxWidth: .infinity)

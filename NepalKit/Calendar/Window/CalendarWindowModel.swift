@@ -29,6 +29,8 @@ final class CalendarWindowModel {
     var searchText = ""
     /// The person's Apple Calendar events, when NepalKit may read them.
     let appleCalendar: AppleCalendarModel?
+    /// Answers the search as a question: "next Purnima", "in 10 days".
+    let ask: AskModel?
     private let store: SettingsStore?
 
     static let chipLimit = 3
@@ -36,9 +38,10 @@ final class CalendarWindowModel {
     /// With a store, the Festivals and Public holidays filters are remembered.
     init(
         grid: MonthGridModel, store: SettingsStore? = nil, appleCalendar: AppleCalendarModel? = nil,
-        personalEvents: PersonalEventsModel? = nil
+        personalEvents: PersonalEventsModel? = nil, ask: AskModel? = nil
     ) {
         self.grid = grid
+        self.ask = ask
         self.store = store
         self.appleCalendar = appleCalendar
         self.personalEvents = personalEvents
@@ -102,11 +105,14 @@ final class CalendarWindowModel {
     }
 
     /// What the sidebar's search finds.
+    /// An answer to the search as a question comes first.
     func searchResults(settings: DisplaySettings) -> [CalendarSearchResult] {
-        CalendarSearch.results(
+        let answers = ask?.rows(for: searchText, settings: settings) ?? []
+        let found = CalendarSearch.results(
             for: searchText, today: grid.today, settings: settings, dataset: grid.dataset,
             festivals: grid.festivalCalendar, holidays: grid.holidayCalendar
         )
+        return answers + found.filter { !answers.contains($0) }
     }
 
     /// Shows and selects `date`.

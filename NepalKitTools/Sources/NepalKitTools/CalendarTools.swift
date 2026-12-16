@@ -74,6 +74,15 @@ public struct CalendarTools: Sendable {
         throw ToolFailure("NepalKit has no date ahead for \(query); its festival data runs through \(festivals.years.max() ?? 0) BS.")
     }
 
+    /// The English names of the festivals and holidays from today on, once
+    /// each, soonest first: the only names a model may give back.
+    public func festivalNames() -> [String] {
+        guard let start = BikramSambatDate(today, in: dataset) else { return [] }
+        let days = Set(festivals.allEntries.map(\.day)).union(holidays.allEntries.map(\.day)).filter { $0 >= start }.sorted()
+        var seen = Set<String>()
+        return days.flatMap { holidays.observances(on: $0, festivals: festivals).map(\.english) }.filter { seen.insert($0).inserted }
+    }
+
     /// Whether `name` holds the query, or each of its words once punctuation
     /// is set aside: "holi tarai" finds "Holi (Tarai)".
     static func name(_ name: String, matches query: String) -> Bool {

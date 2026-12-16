@@ -57,4 +57,15 @@ struct CalendarSearchTests {
         #expect(model.grid.shown == MonthGridMonth(year: result.date.year, month: result.date.month))
         #expect(model.selected?.bikramSambat == result.date)
     }
+
+    @Test func theSearchAnswersAQuestionFirst() throws {
+        let now = try TestDates.utc(2026, 12, 16, 6, 0)
+        let model = CalendarWindowModel(grid: try MonthGridModel.kartik2083(), ask: AskModel(timeZone: { .nepal }, now: { now }))
+        model.searchText = "days until 1 Magh"
+        let results = model.searchResults(settings: latin)
+        #expect(results.first?.title == "30 days")
+        #expect(Set(results).count == results.count)
+        model.searchText = "4 Kartik 2083"
+        #expect(model.searchResults(settings: latin).filter { $0.date == BikramSambatDate(year: 2083, month: 7, day: 4) }.count >= 1)
+    }
 }

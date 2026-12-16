@@ -37,7 +37,8 @@ final class AppModels {
         family = localStore.map { FamilyClocksModel(container: $0) }
         calendarWindow = CalendarWindowModel(
             grid: MonthGridModel(timeZone: zone), store: SettingsStore(), appleCalendar: appleCalendar,
-            personalEvents: localStore.map { PersonalEventsModel(container: $0) }
+            personalEvents: localStore.map { PersonalEventsModel(container: $0) },
+            ask: AskModel(router: FoundationModelsAskRouter(), timeZone: { SettingsStore().timeReference.timeZone })
         )
         festivals = FestivalsModel(timeZone: zone, store: SettingsStore())
         reminders = RemindersModel(

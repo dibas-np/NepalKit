@@ -27,7 +27,7 @@ nonisolated extension Strings {
         default: "in \(digits.format(days)) days"
         }
     }
-    static let searchCalendarPrompt = "Search dates, festivals"
+    static let searchCalendarPrompt = "Search or ask: next Purnima"
     static let searchResultsSection = "Results"
     static let noSearchResults = "No dates or festivals match."
     static let greetingCardSection = "Greeting card"

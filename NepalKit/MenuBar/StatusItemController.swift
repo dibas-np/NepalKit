@@ -53,6 +53,7 @@ final class StatusItemController: NSObject {
         popover.contentViewController = NSHostingController(rootView: PopoverView(
             settings: settings, clock: clock, converter: converter, monthGrid: monthGrid,
             dataset: AppData.dataset, updates: updates, appleCalendar: appleCalendar, family: family,
+            calendarWindow: calendarWindow,
             close: { [weak self] in self?.popover.performClose(nil) }
         ))
         updateLabel()

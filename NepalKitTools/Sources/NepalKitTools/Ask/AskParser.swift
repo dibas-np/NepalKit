@@ -51,7 +51,7 @@ public enum AskParser {
 
     /// Lowercased words, with Devanagari digits as Latin ones, punctuation
     /// dropped, and known Nepali endings split off.
-    static func words(_ text: String) -> [String] {
+    public static func words(_ text: String) -> [String] {
         var cleaned = ""
         for character in text.lowercased() {
             if let digit = devanagariDigits[character] {

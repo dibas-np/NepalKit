@@ -31,6 +31,8 @@ struct PopoverView: View {
     let updates: UpdateCheckModel
     var appleCalendar: AppleCalendarModel?
     var family: FamilyClocksModel?
+    /// The calendar window, where an answer from Ask NepalKit opens.
+    var calendarWindow: CalendarWindowModel?
     @State private var destination: PopoverDestination = .today
     let close: () -> Void
 
@@ -46,6 +48,12 @@ struct PopoverView: View {
                     openCalendar: {
                         close()
                         openWindow(id: CalendarWindow.id)
+                    },
+                    ask: calendarWindow?.ask,
+                    show: { date in
+                        calendarWindow?.go(to: date)
+                        close()
+                        WindowPresentation.present { openWindow(id: CalendarWindow.id) }
                     }
                 )
                 .destinationLayer(isShowing: destination == .today)

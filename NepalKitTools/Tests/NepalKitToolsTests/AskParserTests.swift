@@ -110,6 +110,13 @@ struct AskAnswerTests {
         #expect(tomorrow.daysFromToday == 1)
     }
 
+    @Test func theModelsFestivalListIsWhatLiesAhead() {
+        let names = tools.festivalNames()
+        #expect(names.contains("Maghe Sankranti") && Set(names).count == names.count)
+        #expect(!names.contains("Bhai Tika"))  // Tihar 2083 is behind 1 Poush.
+        #expect(CalendarTools(today: GregorianDate(year: 2030, month: 1, day: 1)).festivalNames().isEmpty)
+    }
+
     @Test func tithisAndFestivals() throws {
         guard case let .tithi(today) = try tools.answer(.tithi(nil, offset: 0)) else { Issue.record("not a tithi"); return }
         #expect(today.day.daysFromToday == 0)
