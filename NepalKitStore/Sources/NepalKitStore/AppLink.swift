@@ -7,22 +7,33 @@ import NepalKitCore
 public enum AppLink: Equatable, Sendable {
     /// The calendar window on a Bikram Sambat date: nepalkit://calendar/2083-09-06.
     case calendar(BikramSambatDate)
+    /// The Date Converter window: nepalkit://converter.
+    case converter
 
     public static let scheme = "nepalkit"
     public static let calendarHost = "calendar"
+    public static let converterHost = "converter"
 
     public var url: URL {
-        switch self {
-        case .calendar(let date):
-            // swiftlint:disable:next force_unwrapping
-            URL(string: "\(Self.scheme)://calendar/\(date.year)-\(date.month)-\(date.day)")!
+        let path = switch self {
+        case .calendar(let date): "\(Self.calendarHost)/\(date.year)-\(date.month)-\(date.day)"
+        case .converter: Self.converterHost
         }
+        // swiftlint:disable:next force_unwrapping
+        return URL(string: "\(Self.scheme)://\(path)")!
     }
 
     public init?(_ url: URL) {
-        guard url.scheme == Self.scheme, url.host() == Self.calendarHost else { return nil }
-        let parts = url.lastPathComponent.split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 3 else { return nil }
-        self = .calendar(BikramSambatDate(year: parts[0], month: parts[1], day: parts[2]))
+        guard url.scheme == Self.scheme else { return nil }
+        switch url.host() {
+        case Self.converterHost:
+            self = .converter
+        case Self.calendarHost:
+            let parts = url.lastPathComponent.split(separator: "-").compactMap { Int($0) }
+            guard parts.count == 3 else { return nil }
+            self = .calendar(BikramSambatDate(year: parts[0], month: parts[1], day: parts[2]))
+        default:
+            return nil
+        }
     }
 }

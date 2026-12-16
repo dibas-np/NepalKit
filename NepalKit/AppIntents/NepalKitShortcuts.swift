@@ -43,5 +43,14 @@ struct NepalKitShortcuts: AppShortcutsProvider {
             shortTitle: "Convert to Gregorian",
             systemImageName: "arrow.left.arrow.right"
         )
+        AppShortcut(
+            intent: WhenIsFestivalIntent(),
+            phrases: [
+                "When is \(\.$festival) with \(.applicationName)",
+                "When is \(\.$festival) in \(.applicationName)",
+            ],
+            shortTitle: "When is a festival",
+            systemImageName: "sparkles"
+        )
     }
 }

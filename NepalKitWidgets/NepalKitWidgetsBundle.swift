@@ -8,5 +8,8 @@ struct NepalKitWidgetsBundle: WidgetBundle {
     var body: some Widget {
         TodayWidget()
         CountdownWidget()
+        CopyTodayControl()
+        NepalTimeControl()
+        QuickConvertControl()
     }
 }

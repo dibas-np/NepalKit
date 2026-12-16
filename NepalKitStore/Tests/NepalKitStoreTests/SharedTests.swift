@@ -45,5 +45,9 @@ struct SharedTests {
         let date = BikramSambatDate(year: 2083, month: 9, day: 6)
         #expect(AppLink(AppLink.calendar(date).url) == .calendar(date))
         #expect(AppLink(try #require(URL(string: "nepalkit://elsewhere/2083-9-6"))) == nil)
+        #expect(AppLink(try #require(URL(string: "nepalkit://calendar/2083-9"))) == nil)
+        #expect(AppLink(try #require(URL(string: "https://converter"))) == nil)
+        #expect(AppLink.converter.url.absoluteString == "nepalkit://converter")
+        #expect(AppLink(AppLink.converter.url) == .converter)
     }
 }

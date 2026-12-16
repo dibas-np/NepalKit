@@ -37,6 +37,7 @@ struct NepalKitApp: App {
             ConverterWindow(converter: models.converterWindow, dateMath: models.dateMath, settings: models.settings,
                             appleCalendar: models.appleCalendar)
         }
+        .handlesExternalEvents(matching: [AppLink.converterHost])
         .windowResizability(.contentSize)
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)

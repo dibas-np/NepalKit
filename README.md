@@ -49,7 +49,7 @@ Click the date in the menu bar to open NepalKit.
 
 The date follows Nepal Time by default. To follow your Mac's time zone instead, choose **Settings** > **General** > **Time zone** > **My time zone**.
 
-To ask Siri, say "What is today's Nepali date with NepalKit" or "What is tomorrow's Nepali date with NepalKit". **Settings** > **General** > **Siri & Shortcuts** lists a phrase for each action.
+To ask Siri, say "What is today's Nepali date with NepalKit", "What is tomorrow's Nepali date with NepalKit" or "When is Dashain with NepalKit". **Settings** > **General** > **Siri & Shortcuts** lists a phrase for each action.
 
 ## Use with AI assistants
 

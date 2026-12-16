@@ -88,7 +88,7 @@ nonisolated enum Strings {
     static let startupSection = "Startup"
 
     static let siriShortcutsSection = "Siri & Shortcuts"
-    static let siriShortcutsSummary = "Ask Siri for today's, tomorrow's or yesterday's Nepali date; run the conversions from Shortcuts."
+    static let siriShortcutsSummary = "Ask Siri for today's, tomorrow's or yesterday's Nepali date, or when a festival falls; run the conversions from Shortcuts."
     static let siriTodayCapability = "Today's date in Bikram Sambat"
     static let siriRelativeDayCapability = "Tomorrow's or yesterday's date in Bikram Sambat"
     static let siriConvertToBSCapability = "Convert a Gregorian date to Bikram Sambat"
@@ -107,6 +107,7 @@ nonisolated enum Strings {
             Capability(title: siriRelativeDayCapability, phrase: siriRelativeDayPhrase),
             Capability(title: siriConvertToBSCapability, phrase: siriConvertToBSPhrase),
             Capability(title: siriConvertToGregorianCapability, phrase: siriConvertToGregorianPhrase),
+            Capability(title: siriFestivalCapability, phrase: siriFestivalPhrase),
         ]
     }
 
@@ -114,6 +115,8 @@ nonisolated enum Strings {
     static let siriRelativeDayPhrase = "What is tomorrow's Nepali date with \(appName)"
     static let siriConvertToBSPhrase = "Convert a date to Bikram Sambat with \(appName)"
     static let siriConvertToGregorianPhrase = "Convert a Bikram Sambat date to Gregorian with \(appName)"
+    static let siriFestivalCapability = "When a festival falls next"
+    static let siriFestivalPhrase = "When is Dashain with \(appName)"
     static let updatesSection = "Software Update"
     static let updateAutomaticallyLabel = "Check automatically"
     static let checkForUpdatesLabel = "Check for Updates…"

@@ -79,6 +79,14 @@ final class FestivalsModel {
         followed.contains(item.followKey)
     }
 
+    /// Follows the festival with this English name; false when none is ahead.
+    @discardableResult
+    func follow(named english: String) -> Bool {
+        guard let item = upcoming.first(where: { $0.followKey == english }) else { return false }
+        setFollowed(true, item)
+        return true
+    }
+
     func setFollowed(_ follows: Bool, _ item: FestivalItem) {
         if follows {
             followed.insert(item.followKey)

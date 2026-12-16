@@ -10,7 +10,7 @@ struct SiriDiscoverabilityTests {
         #expect(Strings.siriShortcutsSection == "Siri & Shortcuts")
         #expect(
             Strings.siriShortcutsSummary
-                == "Ask Siri for today's, tomorrow's or yesterday's Nepali date; run the conversions from Shortcuts."
+                == "Ask Siri for today's, tomorrow's or yesterday's Nepali date, or when a festival falls; run the conversions from Shortcuts."
         )
     }
 
@@ -24,6 +24,7 @@ struct SiriDiscoverabilityTests {
             Strings.siriRelativeDayCapability,
             Strings.siriConvertToBSCapability,
             Strings.siriConvertToGregorianCapability,
+            Strings.siriFestivalCapability,
         ])
 
         for capability in capabilities {
@@ -48,6 +49,7 @@ struct SiriDiscoverabilityTests {
             let template = capability.phrase
                 .replacing(Strings.appName, with: "\\(.applicationName)")
                 .replacing("tomorrow", with: "\\(\\.$day)")
+                .replacing("Dashain", with: "\\(\\.$festival)")
             #expect(
                 source.contains("\"" + template + "\""),
                 "Settings lists a phrase the provider does not register: \(capability.phrase)"
@@ -84,6 +86,7 @@ struct SiriDiscoverabilityTests {
             let key = capability.phrase
                 .replacing(Strings.appName, with: "${applicationName}")
                 .replacing("tomorrow", with: "${day}")
+                .replacing("Dashain", with: "${festival}")
             #expect(strings[key] != nil, "catalog is missing \(key)")
         }
     }

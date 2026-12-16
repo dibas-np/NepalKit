@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
+import AppIntents
 import AppKit
+import CoreSpotlight
 import NepalKitCore
 import NepalKitStore
 import WidgetKit
@@ -62,6 +64,8 @@ final class AppModels {
         loginItem.ensureDefaultOn()
         updates.start()
         Task { await reminders.keepScheduled() }
+        FollowFestivalIntent.festivals = festivals
+        Task { try? await CSSearchableIndex.default().indexAppEntities(FestivalEntity.upcoming()) }
         AppDelegate.statusItem = StatusItemController(
             menuBar: menuBar, settings: settings, updates: updates, clock: clock, converter: converter, monthGrid: monthGrid,
             appleCalendar: appleCalendar, calendarWindow: calendarWindow, family: family
