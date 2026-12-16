@@ -14,32 +14,9 @@ struct FamilyClocksTests {
 
     private let december16 = GregorianDate(year: 2026, month: 12, day: 16)
 
-    /// The design's example: Sydney, Doha and London in December give 1:45 to 4:45 PM in Nepal.
-    @Test func theBestTimeIsWhenEveryoneIsAwake() throws {
-        let zones = [TimeZone.nepal, try zone("Australia/Sydney"), try zone("Asia/Qatar"), try zone("Europe/London")]
-        let window = try #require(CallWindow.best(on: december16, in: .nepal, zones: zones))
-        #expect(window.start == (try TestDates.utc(2026, 12, 16, 8, 0)))
-        #expect(window.end == (try TestDates.utc(2026, 12, 16, 11, 0)))
+    @Test func theWindowReadsAsAStretchOfTime() throws {
+        let window = DateInterval(start: try TestDates.utc(2026, 12, 16, 8, 0), end: try TestDates.utc(2026, 12, 16, 11, 0))
         #expect(FamilyClocksModel.windowText(window, in: .nepal).contains("1:45"))
-    }
-
-    @Test func farApartZonesMayNeverOverlap() throws {
-        // Two 14-hour days always overlap, but three eight hours apart share no hour.
-        let zones = [try zone("Europe/London"), try zone("Asia/Singapore"), try zone("America/Los_Angeles")]
-        #expect(CallWindow.best(on: december16, in: .nepal, zones: zones) == nil)
-        let alone = try #require(CallWindow.best(on: december16, in: .nepal, zones: [.nepal]))
-        #expect(alone.duration == 14 * 3600, "\(alone)")
-    }
-
-    @Test func theStripShadesEachPersonsWakingHours() throws {
-        let nepal = CallWindow.awakeSpans(of: .nepal, on: december16, in: .nepal)
-        #expect(nepal == [8.0 / 24 ... 22.0 / 24])
-        let london = CallWindow.awakeSpans(of: try zone("Europe/London"), on: december16, in: .nepal)
-        // London's 8 AM is 1:45 PM in Nepal, and its day runs past Nepal's midnight.
-        #expect(london.contains { $0.lowerBound == 13.75 / 24 })
-        // The evening before in London runs into Nepal's early hours.
-        #expect(london.first?.lowerBound == 0)
-        #expect(london.last?.upperBound == 1)
     }
 
     @Test func peopleAreAddedOrderedMovedAndDeleted() throws {

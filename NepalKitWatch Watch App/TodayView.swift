@@ -13,20 +13,18 @@ struct TodayView: View {
     #endif
 
     var body: some View {
-        NavigationStack {
-            Group {
-                #if NEPALKIT_WATCH_FIXTURES
-                if let fixtureNote {
-                    Text(fixtureNote)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-                #endif
-                TodayScreen(model: model)
+        Group {
+            #if NEPALKIT_WATCH_FIXTURES
+            if let fixtureNote {
+                Text(fixtureNote)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
             }
-            .navigationTitle("NepalKit")
-            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            TodayScreen(model: model)
         }
+        .navigationTitle("NepalKit")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

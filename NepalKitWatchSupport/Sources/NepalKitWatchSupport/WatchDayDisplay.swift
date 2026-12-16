@@ -173,10 +173,3 @@ private func boundary(
         spokenDescription: "\(WatchDayCopy.boundaryFull), \(spokenContext)"
     )
 }
-
-public enum WatchDayCopy {
-    public static let boundaryFull = "Bikram Sambat unavailable"
-    public static let boundaryCompact = "Unavailable"
-    public static let failureFull = "Date calculation failed"
-    public static let failureCompact = "Error"
-}
