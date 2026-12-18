@@ -38,6 +38,10 @@
 
 	<key>NepalKitSyncs</key>
 	<string>$(CODE_SIGNING_ALLOWED)</string>
+	<key>NepalKitAppGroup</key>
+	<string>$(NEPALKIT_MAC_APP_GROUP)</string>
+	<key>NepalKitICloudContainer</key>
+	<string>$(NEPALKIT_ICLOUD_CONTAINER)</string>
 
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>

@@ -8,7 +8,7 @@ import SwiftData
 /// `$(CODE_SIGNING_ALLOWED)`, so a build signed with the iCloud entitlements
 /// syncs and an unsigned one (tests, CI) keeps everything on the device.
 public enum CloudSync {
-    public static let containerIdentifier = "iCloud.com.dibas.NepalKit"
+    public static let containerIdentifier = BuildIdentifier.value("NepalKitICloudContainer", otherwise: "iCloud.com.dibas.NepalKit")
     public static let enabledInfoKey = "NepalKitSyncs"
 
     public static func isEnabled(in bundle: Bundle = .main) -> Bool {

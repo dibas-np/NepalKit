@@ -137,6 +137,7 @@
 		2375679F30D2B635006A9425 /* NepalKitWidgetsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NepalKitWidgetsExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		237567A130D2B635006A9425 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = /System/Library/Frameworks/WidgetKit.framework; sourceTree = "<absolute>"; };
 		237567A330D2B635006A9425 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = /System/Library/Frameworks/SwiftUI.framework; sourceTree = "<absolute>"; };
+		5160C0F10000000000000001 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 		4C1E7A0100000000000000A1 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
 		4D4350000000000000000005 /* nepalkit-mcp */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "nepalkit-mcp"; sourceTree = BUILT_PRODUCTS_DIR; };
 		7A7B7C0106975960098472F /* NepalKitTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NepalKitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -318,12 +319,21 @@
 				CAFEF00D0000000000000010 /* NepalKitWatch Watch AppTests */,
 				CAFEF00D0000000000000038 /* NepalKitWatch Fixtures */,
 				4D4350000000000000000006 /* NepalKitMCPTool */,
+				5160C0F10000000000000002 /* Config */,
 				4C1E7A0100000000000000A1 /* LICENSE */,
 				237567A530D2B635006A9425 /* NepalKitWidgets */,
 				D0C7111E0000000000000001 /* NepalKitDockTile */,
 				237567A030D2B635006A9425 /* Frameworks */,
 				233B3DC8306975960098472F /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		5160C0F10000000000000002 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				5160C0F10000000000000001 /* Signing.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 		233B3DC8306975960098472F /* Products */ = {
@@ -763,6 +773,7 @@
 /* Begin XCBuildConfiguration section */
 		233B3DD0306975980098472F /* Debug configuration for PBXProject "NepalKit" */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5160C0F10000000000000001 /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -797,7 +808,6 @@
 				COPY_PHASE_STRIP = NO;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = CA89X9954L;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -829,6 +839,7 @@
 		};
 		233B3DD1306975980098472F /* Release configuration for PBXProject "NepalKit" */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5160C0F10000000000000001 /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -863,7 +874,6 @@
 				COPY_PHASE_STRIP = NO;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = CA89X9954L;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -896,7 +906,6 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 13;
 				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = CA89X9954L;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -908,7 +917,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.6;
 				MARKETING_VERSION = 2.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.NepalKit;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKit";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -931,7 +940,6 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 13;
 				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = CA89X9954L;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -943,7 +951,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.6;
 				MARKETING_VERSION = 2.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.NepalKit;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKit";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -962,7 +970,6 @@
 				CODE_SIGN_ENTITLEMENTS = NepalKitWidgets/NepalKitWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 13;
-				DEVELOPMENT_TEAM = CA89X9954L;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -981,7 +988,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.6;
 				MARKETING_VERSION = 2.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.NepalKit.NepalKitWidgets;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKit.NepalKitWidgets";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -1002,7 +1009,6 @@
 				CODE_SIGN_ENTITLEMENTS = NepalKitWidgets/NepalKitWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 13;
-				DEVELOPMENT_TEAM = CA89X9954L;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1021,7 +1027,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.6;
 				MARKETING_VERSION = 2.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.NepalKit.NepalKitWidgets;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKit.NepalKitWidgets";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -1042,12 +1048,11 @@
 				CODE_SIGN_STYLE = Automatic;
 				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
 				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = CA89X9954L;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.6;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.mcp;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).mcp";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_VERSION = 6.0;
@@ -1061,12 +1066,11 @@
 				CODE_SIGN_STYLE = Automatic;
 				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
 				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = CA89X9954L;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.6;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.mcp;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).mcp";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_VERSION = 6.0;
@@ -1079,7 +1083,6 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = CA89X9954L;
 				ENABLE_TESTABILITY = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1088,7 +1091,7 @@
 					"@loader_path/../../../MacOS",
 					"@loader_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.NepalKitTests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKitTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -1103,7 +1106,6 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = CA89X9954L;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1111,7 +1113,7 @@
 					"@loader_path/../../../MacOS",
 					"@loader_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.NepalKitTests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKitTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
@@ -1126,12 +1128,11 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = CA89X9954L;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = NepalKit;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.NepalKitWatch;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKitWatch";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 6.0;
@@ -1143,12 +1144,11 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = CA89X9954L;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = NepalKit;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.NepalKitWatch;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKitWatch";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 6.0;
@@ -1164,7 +1164,6 @@
 				CODE_SIGN_ENTITLEMENTS = "NepalKitWatch Watch App/NepalKitWatch Watch App.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = CA89X9954L;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = "NepalKitWatch Watch App/Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1172,7 +1171,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.NepalKitWatch.watchkitapp;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKitWatch.watchkitapp";
 				PRODUCT_MODULE_NAME = NepalKitWatchApp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -1197,7 +1196,6 @@
 				CODE_SIGN_ENTITLEMENTS = "NepalKitWatch Watch App/NepalKitWatch Watch App.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = CA89X9954L;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = "NepalKitWatch Watch App/Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1205,7 +1203,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.NepalKitWatch.watchkitapp;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKitWatch.watchkitapp";
 				PRODUCT_MODULE_NAME = NepalKitWatchApp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -1229,7 +1227,6 @@
 				CODE_SIGN_ENTITLEMENTS = NepalKitComplications/NepalKitComplications.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = CA89X9954L;
 				ENABLE_TESTABILITY = YES;
 				INFOPLIST_FILE = NepalKitComplications/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1239,7 +1236,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.NepalKitWatch.watchkitapp.NepalKitComplications;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKitWatch.watchkitapp.NepalKitComplications";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = watchos;
@@ -1262,7 +1259,6 @@
 				CODE_SIGN_ENTITLEMENTS = NepalKitComplications/NepalKitComplications.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = CA89X9954L;
 				INFOPLIST_FILE = NepalKitComplications/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1271,7 +1267,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.NepalKitWatch.watchkitapp.NepalKitComplications;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKitWatch.watchkitapp.NepalKitComplications";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = watchos;
@@ -1292,7 +1288,6 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = CA89X9954L;
 				ENABLE_TESTABILITY = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1300,7 +1295,7 @@
 					"@executable_path",
 					"@loader_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.NepalKitWatchTests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKitWatchTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG NEPALKIT_WATCH_FIXTURES $(inherited)";
@@ -1318,14 +1313,13 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = CA89X9954L;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path",
 					"@loader_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.NepalKitWatchTests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKitWatchTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -1345,14 +1339,13 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 13;
 				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = CA89X9954L;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright (C) 2026 Dibas Sigdel";
 				INFOPLIST_KEY_NSPrincipalClass = NepalKitDockTilePlugIn;
 				MACOSX_DEPLOYMENT_TARGET = 26.6;
 				MARKETING_VERSION = 2.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.NepalKit.DockTile;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKit.DockTile";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -1372,14 +1365,13 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 13;
 				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = CA89X9954L;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright (C) 2026 Dibas Sigdel";
 				INFOPLIST_KEY_NSPrincipalClass = NepalKitDockTilePlugIn;
 				MACOSX_DEPLOYMENT_TARGET = 26.6;
 				MARKETING_VERSION = 2.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.NepalKit.DockTile;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKit.DockTile";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;

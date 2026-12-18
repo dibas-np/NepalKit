@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Dibas Sigdel
-"""Build settings read from NepalKit.xcodeproj, the one place the floors are set."""
+"""Build settings read from NepalKit.xcodeproj, where the floors are set, and Config/Signing.xcconfig."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parent.parent / "NepalKit.xcodeproj" / "project.pbxproj"
+SIGNING = Path(__file__).resolve().parent.parent / "Config" / "Signing.xcconfig"
 
 WATCHOS_SDKROOT = re.compile(r"^\s*SDKROOT = watchos;")
 WATCHOS_TARGET = re.compile(r"WATCHOS_DEPLOYMENT_TARGET = ([0-9.]+);")
@@ -16,6 +17,8 @@ SPARKLE_REFERENCE = re.compile(
     r'/\* XCRemoteSwiftPackageReference "Sparkle" \*/ = \{'
     r'((?:(?!/\* (?:XCRemoteSwiftPackageReference|End )).)*)',
     re.S)
+XCCONFIG_SETTING = re.compile(r"^\s*(\w+)\s*=\s*(.*?)\s*$")
+REFERENCE = re.compile(r"\$\((\w+)\)")
 
 
 def configuration_blocks(text: str) -> list[tuple[int, list[str]]]:
@@ -79,9 +82,32 @@ def sparkle_pin(text: str) -> str:
     return version.group(1)
 
 
+def expand(value: str, settings: dict[str, str]) -> str:
+    """`value` with every $(NAME) that `settings` defines replaced; other references stay."""
+    for _ in range(10):
+        expanded = REFERENCE.sub(lambda match: settings.get(match.group(1), match.group(0)), value)
+        if expanded == value:
+            break
+        value = expanded
+    return value
+
+
+def signing_settings(path: Path = SIGNING) -> dict[str, str]:
+    """The release's team and identifiers, expanded. The local override is not read."""
+    raw = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        match = XCCONFIG_SETTING.match(line.split("//", 1)[0])
+        if match:
+            raw[match.group(1)] = match.group(2)
+    return {name: expand(value, raw) for name, value in raw.items()}
+
+
 if __name__ == "__main__":
     import sys
 
-    if sys.argv[1:] != ["sparkle-pin"]:
-        raise SystemExit("usage: python3 scripts/xcode_project.py sparkle-pin")
-    print(sparkle_pin(PROJECT.read_text(encoding="utf-8")))
+    if sys.argv[1:] == ["sparkle-pin"]:
+        print(sparkle_pin(PROJECT.read_text(encoding="utf-8")))
+    elif len(sys.argv) == 3 and sys.argv[1] == "signing":
+        print(signing_settings().get(sys.argv[2], ""))
+    else:
+        raise SystemExit("usage: python3 scripts/xcode_project.py sparkle-pin | signing NAME")

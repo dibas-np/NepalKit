@@ -77,15 +77,19 @@ if [[ "$RELEASE_COMMIT" != "$(git rev-parse "origin/$RELEASE_BRANCH")" ]]; then
 fi
 echo "releasing commit $RELEASE_COMMIT ($RELEASE_BRANCH)"
 
-PROJECT_TEAM="$(grep -o 'DEVELOPMENT_TEAM = [A-Z0-9]*;' "$ROOT/$APP.xcodeproj/project.pbxproj" \
-    | sed 's/DEVELOPMENT_TEAM = //; s/;//' | sort -u || true)"
-if [[ -z "$PROJECT_TEAM" || "$PROJECT_TEAM" == *$'\n'* ]]; then
-    echo "the project must state exactly one DEVELOPMENT_TEAM; found: ${PROJECT_TEAM:-none}"
+SIGNING="$ROOT/Config/Signing.xcconfig"
+if [[ -e "$ROOT/Config/Signing.local.xcconfig" ]]; then
+    echo "Config/Signing.local.xcconfig would sign the release with other identifiers; remove it" >&2
+    exit 2
+fi
+PROJECT_TEAM="$(python3 "$ROOT/scripts/xcode_project.py" signing DEVELOPMENT_TEAM)"
+if [[ -z "$PROJECT_TEAM" ]]; then
+    echo "Config/Signing.xcconfig states no DEVELOPMENT_TEAM"
     exit 2
 fi
 TEAM_ID="${TEAM_ID:-$PROJECT_TEAM}"
 if [[ "$TEAM_ID" != "$PROJECT_TEAM" ]]; then
-    echo "TEAM_ID=$TEAM_ID does not match the project's DEVELOPMENT_TEAM=$PROJECT_TEAM."
+    echo "TEAM_ID=$TEAM_ID does not match Config/Signing.xcconfig's DEVELOPMENT_TEAM=$PROJECT_TEAM."
     exit 2
 fi
 
@@ -133,6 +137,7 @@ python3 "$ROOT/scripts/verify-release-product.py" "$APP_PATH" \
     --project "$ROOT/$APP.xcodeproj/project.pbxproj" \
     --entitlements "$ROOT/$APP/$APP.entitlements" \
     --info-plist "$ROOT/$APP/Info.plist" \
+    --signing "$SIGNING" \
     --widget-entitlements "$ROOT/NepalKitWidgets/NepalKitWidgets.entitlements"
 
 ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$NOTARY_ZIP"

@@ -20,6 +20,10 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NepalKitAppGroup</key>
+	<string>$(NEPALKIT_WATCH_APP_GROUP)</string>
+	<key>NepalKitICloudContainer</key>
+	<string>$(NEPALKIT_ICLOUD_CONTAINER)</string>
 	<key>NepalKitSyncs</key>
 	<string>$(CODE_SIGNING_ALLOWED)</string>
 	<key>UIBackgroundModes</key>

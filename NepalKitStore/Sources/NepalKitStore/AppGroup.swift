@@ -7,7 +7,9 @@ import Foundation
 public enum AppGroup {
     /// A Mac group prefixed with the team ID needs no provisioning profile.
     /// The Watch can't use that form, so it has a registered `group.` one.
-    public static var identifier: String {
+    public static let identifier = BuildIdentifier.value("NepalKitAppGroup", otherwise: release)
+
+    private static var release: String {
         #if os(watchOS)
         "group.com.dibas.NepalKit"
         #else

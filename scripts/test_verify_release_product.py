@@ -14,6 +14,9 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
+import xcode_project
+
+ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = Path(__file__).with_name("verify-release-product.py")
 spec = importlib.util.spec_from_file_location("verify_release_product", SCRIPT)
 vrp = importlib.util.module_from_spec(spec)
@@ -52,6 +55,17 @@ WIDGET_ENTITLEMENTS = {
     "com.apple.security.app-sandbox": True,
     "com.apple.security.application-groups": ["CA89X9954L.com.dibas.NepalKit"],
 }
+WIDGET_FILE_ENTITLEMENTS = {
+    "com.apple.security.app-sandbox": True,
+    "com.apple.security.application-groups": ["$(NEPALKIT_MAC_APP_GROUP)"],
+}
+SIGNING = """// The release's identity.
+DEVELOPMENT_TEAM = CA89X9954L
+NEPALKIT_BUNDLE_ID_PREFIX = com.dibas.NepalKit
+NEPALKIT_MAC_APP_GROUP = $(DEVELOPMENT_TEAM).$(NEPALKIT_BUNDLE_ID_PREFIX)
+
+#include? "Signing.local.xcconfig"
+"""
 
 
 def mcp_reply(date="2026-04-14"):
@@ -90,7 +104,7 @@ class VerifyReleaseProductTests(unittest.TestCase):
             widget_path.mkdir(parents=True, exist_ok=True)
         widget_file = self.root / "NepalKitWidgets.entitlements"
         with open(widget_file, "wb") as fh:
-            plistlib.dump(WIDGET_ENTITLEMENTS, fh)
+            plistlib.dump(WIDGET_FILE_ENTITLEMENTS, fh)
         if mcp:
             mcp_helper.parent.mkdir(parents=True, exist_ok=True)
             mcp_helper.touch()
@@ -103,6 +117,8 @@ class VerifyReleaseProductTests(unittest.TestCase):
             plistlib.dump({"CFBundleShortVersionString": sparkle}, fh)
         project = self.root / "project.pbxproj"
         project.write_text(pin or pbxproj())
+        signing = self.root / "Signing.xcconfig"
+        signing.write_text(SIGNING)
         ent = self.root / "NepalKit.entitlements"
         with open(ent, "wb") as fh:
             plistlib.dump(expected or FILE_ENTITLEMENTS, fh)
@@ -145,7 +161,7 @@ class VerifyReleaseProductTests(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             extra = ["--widget-entitlements", str(widget_file)] if widget else []
             code = vrp.main([str(app), "--project", str(project), "--entitlements", str(ent),
-                             "--info-plist", str(source)] + extra, run=stub)
+                             "--info-plist", str(source), "--signing", str(signing)] + extra, run=stub)
         return code, out.getvalue()
 
     def test_exact_match_passes_with_five_ok_lines(self):
@@ -192,25 +208,23 @@ class VerifyReleaseProductTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("com.apple.security.network.client", out)
 
-    def test_the_team_prefix_expands_to_the_projects_team(self):
+    def test_the_team_prefix_and_signing_settings_expand_to_the_release_team(self):
         key = "com.apple.developer.ubiquity-kvstore-identifier"
-        file = {**FILE_ENTITLEMENTS, key: "$(TeamIdentifierPrefix)com.dibas.NepalKit"}
-        signed = {**GOOD_ENTITLEMENTS, key: "CA89X9954L.com.dibas.NepalKit"}
-        project = pbxproj() + "\t\t\t\tDEVELOPMENT_TEAM = CA89X9954L;\n"
-        code, out = self.run_case(signed=signed, expected=file, pin=project)
+        file = {**FILE_ENTITLEMENTS, key: "$(TeamIdentifierPrefix)$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKit"}
+        signed = {**GOOD_ENTITLEMENTS, key: "CA89X9954L.com.dibas.NepalKit.NepalKit"}
+        code, out = self.run_case(signed=signed, expected=file)
         self.assertEqual(code, 0, out)
-        code, out = self.run_case(signed={**signed, key: "OTHERTEAM.com.dibas.NepalKit"}, expected=file, pin=project)
+        code, out = self.run_case(signed={**signed, key: "OTHERTEAM.com.dibas.NepalKit.NepalKit"}, expected=file)
         self.assertEqual(code, 1)
         self.assertIn(key, out)
 
     def test_the_profiles_identifiers_must_name_the_team_and_app(self):
-        project = pbxproj() + "\t\t\t\tDEVELOPMENT_TEAM = CA89X9954L;\n"
         profile = {"com.apple.application-identifier": f"CA89X9954L.{BUNDLE_ID}",
                    "com.apple.developer.team-identifier": "CA89X9954L"}
-        code, out = self.run_case(signed={**GOOD_ENTITLEMENTS, **profile}, pin=project)
+        code, out = self.run_case(signed={**GOOD_ENTITLEMENTS, **profile})
         self.assertEqual(code, 0, out)
         wrong = {**profile, "com.apple.developer.team-identifier": "OTHERTEAM"}
-        code, out = self.run_case(signed={**GOOD_ENTITLEMENTS, **wrong}, pin=project)
+        code, out = self.run_case(signed={**GOOD_ENTITLEMENTS, **wrong})
         self.assertEqual(code, 1)
         self.assertIn("com.apple.developer.team-identifier", out)
 
@@ -347,6 +361,32 @@ class VerifyReleaseProductTests(unittest.TestCase):
     def test_bundle_identifier_token_is_expanded(self):
         code, out = self.run_case(expected=FILE_ENTITLEMENTS)
         self.assertEqual(code, 0, out)
+
+    def test_the_local_signing_override_is_not_read(self):
+        (self.root / "Signing.xcconfig").write_text(SIGNING)
+        (self.root / "Signing.local.xcconfig").write_text("DEVELOPMENT_TEAM = OTHERTEAM\n")
+        settings = xcode_project.signing_settings(self.root / "Signing.xcconfig")
+        self.assertEqual(settings["NEPALKIT_MAC_APP_GROUP"], "CA89X9954L.com.dibas.NepalKit")
+
+    def test_the_checked_in_files_name_the_release_identifiers(self):
+        signing = xcode_project.signing_settings()
+        groups = "com.apple.security.application-groups"
+        containers = "com.apple.developer.icloud-container-identifiers"
+        store = "com.apple.developer.ubiquity-kvstore-identifier"
+        cases = {
+            "NepalKit/NepalKit.entitlements": {groups: ["CA89X9954L.com.dibas.NepalKit"],
+                                               containers: ["iCloud.com.dibas.NepalKit"],
+                                               store: "CA89X9954L.com.dibas.NepalKit.NepalKit"},
+            "NepalKitWidgets/NepalKitWidgets.entitlements": {groups: ["CA89X9954L.com.dibas.NepalKit"]},
+            "NepalKitWatch Watch App/NepalKitWatch Watch App.entitlements": {
+                groups: ["group.com.dibas.NepalKit"], containers: ["iCloud.com.dibas.NepalKit"],
+                store: "CA89X9954L.com.dibas.NepalKit.NepalKit"},
+            "NepalKitComplications/NepalKitComplications.entitlements": {groups: ["group.com.dibas.NepalKit"]},
+        }
+        for path, identifiers in cases.items():
+            with self.subTest(path=path):
+                expanded = vrp.expected_entitlements(ROOT / path, signing, BUNDLE_ID)
+                self.assertEqual({key: expanded.get(key) for key in identifiers}, identifiers)
 
     def test_every_mismatch_is_reported_at_once(self):
         code, out = self.run_case(

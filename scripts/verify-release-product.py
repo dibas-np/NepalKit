@@ -8,12 +8,11 @@ import base64
 import binascii
 import json
 import plistlib
-import re
 import subprocess
 import sys
 from pathlib import Path
 
-from xcode_project import sparkle_pin
+from xcode_project import expand, signing_settings, sparkle_pin
 
 FEED_URL = "https://dibas-np.github.io/NepalKit/appcast.xml"
 SPARKLE_FRAMEWORK_PLIST = "Contents/Frameworks/Sparkle.framework/Resources/Info.plist"
@@ -58,25 +57,27 @@ def signature_details(path, run=subprocess.run):
     return team, runtime
 
 
-def _expand(value, bundle_id, team=""):
+def _expand(value, settings):
     if isinstance(value, str):
-        return (value.replace("$(PRODUCT_BUNDLE_IDENTIFIER)", bundle_id)
-                .replace("$(CFBundleIdentifier)", bundle_id)
-                .replace("$(TeamIdentifierPrefix)", f"{team}." if team else ""))
+        return expand(value, settings)
     if isinstance(value, list):
-        return [_expand(v, bundle_id, team) for v in value]
+        return [_expand(v, settings) for v in value]
     return value
 
 
-def project_team(project_text):
-    match = re.search(r"DEVELOPMENT_TEAM = (\w+);", project_text)
-    return match.group(1) if match else ""
+def expected_entitlements(path, signing, bundle_id=""):
+    """The entitlements file with the release's settings, team prefix and bundle ID filled in."""
+    team = signing.get("DEVELOPMENT_TEAM", "")
+    settings = {**signing, "TeamIdentifierPrefix": f"{team}." if team else "",
+                "PRODUCT_BUNDLE_IDENTIFIER": bundle_id, "CFBundleIdentifier": bundle_id}
+    with open(path, "rb") as fh:  # NOSONAR
+        return {k: _expand(v, settings) for k, v in plistlib.load(fh).items()}
 
 
-def check_entitlements(app, info, entitlements_path, run, team=""):
+def check_entitlements(app, info, entitlements_path, run, signing):
     bundle_id = info.get("CFBundleIdentifier", "")
-    with open(entitlements_path, "rb") as fh:  # NOSONAR
-        expected = {k: _expand(v, bundle_id, team) for k, v in plistlib.load(fh).items()}
+    team = signing.get("DEVELOPMENT_TEAM", "")
+    expected = expected_entitlements(entitlements_path, signing, bundle_id)
     try:
         actual = signed_entitlements(app, run)
     except Exception as exc:  # noqa: BLE001 - reported as a failure, not raised
@@ -224,12 +225,11 @@ def check_mcp_helper(app, run):
     return results
 
 
-def check_widget_extension(app, entitlements_path, run):
+def check_widget_extension(app, entitlements_path, run, signing):
     widget = app / WIDGET_EXTENSION
     if not widget.exists():
         return [("FAIL", f"widget extension {WIDGET_EXTENSION} is missing")]
-    with open(entitlements_path, "rb") as fh:  # NOSONAR
-        expected = plistlib.load(fh)
+    expected = expected_entitlements(entitlements_path, signing)
     try:
         team, _ = signature_details(app, run)
         widget_team, runtime = signature_details(widget, run)
@@ -251,20 +251,21 @@ def check_widget_extension(app, entitlements_path, run):
     return results
 
 
-def verify(app, project, entitlements, source_info, run=subprocess.run, widget_entitlements=None):
+def verify(app, project, entitlements, source_info, signing, run=subprocess.run, widget_entitlements=None):
     app = Path(app)
     with open(app / "Contents/Info.plist", "rb") as fh:  # NOSONAR
         info = plistlib.load(fh)
     with open(source_info, "rb") as fh:  # NOSONAR
         source = plistlib.load(fh)
     project_text = Path(project).read_text()  # NOSONAR
+    signing = signing_settings(Path(signing))
     results = []
-    results += check_entitlements(app, info, entitlements, run, project_team(project_text))
+    results += check_entitlements(app, info, entitlements, run, signing)
     results += check_sparkle_keys(info, source)
     results += check_sparkle_helpers(app, run)
     results += check_mcp_helper(app, run)
     if widget_entitlements:
-        results += check_widget_extension(app, widget_entitlements, run)
+        results += check_widget_extension(app, widget_entitlements, run, signing)
     results += check_sparkle_version(app, project_text)
     return results
 
@@ -275,9 +276,11 @@ def main(argv=None, run=subprocess.run):
     parser.add_argument("--project", required=True)
     parser.add_argument("--entitlements", required=True)
     parser.add_argument("--info-plist", required=True, help="the source Info.plist the app was built from")
+    parser.add_argument("--signing", required=True, help="the checked-in Signing.xcconfig the app was built with")
     parser.add_argument("--widget-entitlements", help="the widget extension's entitlements file, to check it too")
     args = parser.parse_args(argv)
-    results = verify(args.app, args.project, args.entitlements, args.info_plist, run, args.widget_entitlements)
+    results = verify(args.app, args.project, args.entitlements, args.info_plist, args.signing, run,
+                     args.widget_entitlements)
     failed = False
     for status, message in results:
         print(f"  {status:<5} {message}")

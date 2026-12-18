@@ -68,6 +68,10 @@ struct InfoPlistKeysTests {
         #expect(info["NSCalendarsFullAccessUsageDescription"] is String, "EventKit refuses to ask for calendar access without it")
         let schemes = (info["CFBundleURLTypes"] as? [[String: Any]])?.flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] }
         #expect(schemes == [AppLink.scheme], "reminders and widgets open the app through nepalkit:// links")
+        for key in ["NepalKitAppGroup", "NepalKitICloudContainer"] {
+            let value = info[key] as? String ?? ""
+            #expect(!value.isEmpty && !value.contains("$("), "\(key) must name this build's own identifier, or a source build syncs nowhere")
+        }
     }
 
     @Test(.enabled(if: hasBuiltProduct, "no built product to check — run a build first"))

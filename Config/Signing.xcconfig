@@ -1,0 +1,11 @@
+// The Apple team and identifiers every target signs with. To build under your
+// own team, copy Signing.local.xcconfig.example to Signing.local.xcconfig.
+
+DEVELOPMENT_TEAM = CA89X9954L
+NEPALKIT_BUNDLE_ID_PREFIX = com.dibas.NepalKit
+
+NEPALKIT_ICLOUD_CONTAINER = iCloud.$(NEPALKIT_BUNDLE_ID_PREFIX)
+NEPALKIT_MAC_APP_GROUP = $(DEVELOPMENT_TEAM).$(NEPALKIT_BUNDLE_ID_PREFIX)
+NEPALKIT_WATCH_APP_GROUP = group.$(NEPALKIT_BUNDLE_ID_PREFIX)
+
+#include? "Signing.local.xcconfig"

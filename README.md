@@ -24,7 +24,7 @@
 - A standalone Apple Watch app with complications.
 - An MCP server, so Claude and other AI assistants convert dates, count days, and find festivals and tithis with NepalKit's data instead of searching the web.
 
-NepalKit works offline and has no account of its own, analytics, or telemetry. It goes online to check for updates and, through your own iCloud, to sync your events, family clocks and display settings between your Macs. Builds made from source, the Watch app included, don't sync through iCloud.
+NepalKit works offline and has no account of its own, analytics, or telemetry. It goes online to check for updates and, through your own iCloud, to sync your events, family clocks and display settings between your Macs. Builds made from source, the Watch app included, sync only with other builds you sign with your own Apple team, never with the release (see [Development](#development)).
 
 ## Install
 
@@ -95,6 +95,8 @@ The calendar engine is [NepalKitCore](https://github.com/dibas-np/NepalKitCore),
 ## Development
 
 See [CONTRIBUTING.md](.github/CONTRIBUTING.md).
+
+To build under your own Apple team, copy `Config/Signing.local.xcconfig.example` to `Config/Signing.local.xcconfig` and set your team ID and a bundle-ID prefix you own. Every target then signs with your identifiers, and your Mac and Watch builds sync with each other through your iCloud. iCloud needs a paid Apple Developer Program membership. Xcode's automatic signing registers the App IDs and App Groups; if it reports the iCloud container missing, create `iCloud.<your prefix>` under Identifiers in your developer account.
 
 ## License
 

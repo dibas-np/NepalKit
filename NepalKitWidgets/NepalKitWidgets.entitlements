@@ -6,7 +6,7 @@
 	<true/>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>CA89X9954L.com.dibas.NepalKit</string>
+		<string>$(NEPALKIT_MAC_APP_GROUP)</string>
 	</array>
 </dict>
 </plist>

@@ -5,11 +5,12 @@
 import os
 from pathlib import Path
 import plistlib
-import re
 import shutil
 import subprocess
 import tempfile
 import unittest
+
+import xcode_project
 
 ROOT = Path(__file__).resolve().parents[1]
 IDENTIFIER = "com.dibas.NepalKit.NepalKit"
@@ -63,8 +64,7 @@ class CaskIdentityTests(unittest.TestCase):
             for name in ("curl", "hdiutil", "spctl", "xcrun", "codesign", "shasum"):
                 (binaries / name).symlink_to(stub)
             log = tmp / "commands"
-            team = re.findall(r"DEVELOPMENT_TEAM = ([^;]+);",
-                              (ROOT / "NepalKit.xcodeproj/project.pbxproj").read_text())[0]
+            team = xcode_project.signing_settings()["DEVELOPMENT_TEAM"]
             environment = dict(os.environ, PATH=f"{binaries}:{os.environ['PATH']}",
                                NEPAKIT_TAP_DIR=str(cask.parent.parent), STUB_APP=str(app.parent),
                                STUB_TEAM=team, STUB_LOG=str(log), STUB_FAIL=fail_command)
