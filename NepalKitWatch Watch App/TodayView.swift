@@ -30,8 +30,8 @@ struct TodayView: View {
 
 struct TodayScreen: View {
     let model: TodayModel
-    @AppStorage(WatchSettings.digitsKey) private var digits = ""
-    @AppStorage(WatchSettings.monthNamesKey) private var monthNames = ""
+    @AppStorage(WatchSettings.digitsKey, store: WatchSettings.store) private var digits = ""
+    @AppStorage(WatchSettings.monthNamesKey, store: WatchSettings.store) private var monthNames = ""
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 

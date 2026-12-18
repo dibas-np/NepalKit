@@ -3,6 +3,7 @@
 import NepalKitWatchSupport
 import UserNotifications
 import WatchKit
+import WidgetKit
 
 /// Registers the notification groups, starts settings sync, and opens the
 /// Month page from a reminder.
@@ -10,7 +11,10 @@ final class WatchAppDelegate: NSObject, WKApplicationDelegate, UNUserNotificatio
     func applicationDidFinishLaunching() {
         UNUserNotificationCenter.current().delegate = self
         WatchReminderScheduler.registerCategories()
-        WatchSettings.startSync { Task { await WatchReminderScheduler.reschedule() } }
+        WatchSettings.startSync {
+            WidgetCenter.shared.reloadAllTimelines()
+            Task { await WatchReminderScheduler.reschedule() }
+        }
     }
 
     nonisolated func userNotificationCenter(

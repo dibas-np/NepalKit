@@ -228,6 +228,22 @@ struct WatchPagesTests {
         #expect(!WatchSettings.remindsMonthsAndHolidays(in: defaults))
     }
 
+    @Test func settingsMoveToTheAppGroupOnce() throws {
+        let old = try #require(UserDefaults(suiteName: "watch-old-\(UUID().uuidString)"))
+        let group = try #require(UserDefaults(suiteName: "watch-group-\(UUID().uuidString)"))
+        old.set("latin", forKey: SharedSettings.digitScriptKey)
+        old.set("transliterated", forKey: SharedSettings.monthNameStyleKey)
+        old.set([SharedSettings.digitScriptKey: "latin"], forKey: SettingsMirror.lastSyncedKey)
+        group.set("nepali", forKey: SharedSettings.monthNameStyleKey)
+        WatchSettings.moveSettings(from: old, to: group)
+        #expect(WatchSettings.display(in: group) == DisplaySettings(digits: .latin, monthNames: .nepali))
+        #expect(group.dictionary(forKey: SettingsMirror.lastSyncedKey)?[SharedSettings.digitScriptKey] as? String == "latin")
+        old.set("devanagari", forKey: SharedSettings.digitScriptKey)
+        group.removeObject(forKey: SharedSettings.digitScriptKey)
+        WatchSettings.moveSettings(from: old, to: group)
+        #expect(group.object(forKey: SharedSettings.digitScriptKey) == nil)
+    }
+
     @Test func aFollowedFestivalIsRemindedTwoMorningsBefore() throws {
         let sydney = try zone("Australia/Sydney")
         let row = try #require(WatchFestivalRow.upcoming(after: today, count: 1, settings: latin).first)

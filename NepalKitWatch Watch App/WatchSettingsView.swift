@@ -3,12 +3,13 @@
 import NepalKitCore
 import NepalKitWatchSupport
 import SwiftUI
+import WidgetKit
 
 /// Numerals, month names and the evening alerts, for the Watch app.
 struct WatchSettingsView: View {
-    @AppStorage(WatchSettings.digitsKey) private var digits = DisplaySettings.watch.digits.rawValue
-    @AppStorage(WatchSettings.monthNamesKey) private var monthNames = DisplaySettings.watch.monthNames.rawValue
-    @AppStorage(WatchSettings.remindersKey) private var reminders = true
+    @AppStorage(WatchSettings.digitsKey, store: WatchSettings.store) private var digits = DisplaySettings.watch.digits.rawValue
+    @AppStorage(WatchSettings.monthNamesKey, store: WatchSettings.store) private var monthNames = DisplaySettings.watch.monthNames.rawValue
+    @AppStorage(WatchSettings.remindersKey, store: WatchSettings.store) private var reminders = true
 
     var body: some View {
         Form {
@@ -30,6 +31,8 @@ struct WatchSettingsView: View {
         .onChange(of: reminders) {
             Task { await WatchReminderScheduler.reschedule() }
         }
+        .onChange(of: digits) { WidgetCenter.shared.reloadAllTimelines() }
+        .onChange(of: monthNames) { WidgetCenter.shared.reloadAllTimelines() }
     }
 }
 

@@ -8,8 +8,8 @@ import SwiftUI
 struct FamilyPage: View {
     @State private var people: [WatchPerson] = []
 
-    @AppStorage(WatchSettings.digitsKey) private var digits = ""
-    @AppStorage(WatchSettings.monthNamesKey) private var monthNames = ""
+    @AppStorage(WatchSettings.digitsKey, store: WatchSettings.store) private var digits = ""
+    @AppStorage(WatchSettings.monthNamesKey, store: WatchSettings.store) private var monthNames = ""
 
     private var settings: DisplaySettings { WatchSettings.display(digits: digits, monthNames: monthNames) }
 

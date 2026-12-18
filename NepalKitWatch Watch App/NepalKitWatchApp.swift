@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
+import NepalKitWatchSupport
 import SwiftUI
 import WatchKit
 
@@ -7,6 +8,10 @@ import WatchKit
 struct NepalKitWatchApp: App {
     @WKApplicationDelegateAdaptor(WatchAppDelegate.self) private var delegate
     @Environment(\.scenePhase) private var scenePhase
+
+    init() {
+        WatchSettings.moveSettings(from: .standard, to: WatchSettings.store)
+    }
 
     var body: some Scene {
         WindowGroup {

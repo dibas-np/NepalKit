@@ -8,8 +8,8 @@ import SwiftUI
 struct MonthPage: View {
     @State private var months: [WatchMonth] = []
     @State private var shown: Int?
-    @AppStorage(WatchSettings.digitsKey) private var digits = ""
-    @AppStorage(WatchSettings.monthNamesKey) private var monthNames = ""
+    @AppStorage(WatchSettings.digitsKey, store: WatchSettings.store) private var digits = ""
+    @AppStorage(WatchSettings.monthNamesKey, store: WatchSettings.store) private var monthNames = ""
 
     var body: some View {
         ScrollView {

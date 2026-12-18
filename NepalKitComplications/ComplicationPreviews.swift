@@ -83,7 +83,7 @@ import WidgetKit
 #Preview("Nepal Time", as: .accessoryCircular) {
     NepalTimeComplication()
 } timeline: {
-    NepalTimeEntry(date: .now)
+    NepalTimeEntry(date: .now, settings: .watch)
 }
 
 #Preview("Next festival", as: .accessoryRectangular) {

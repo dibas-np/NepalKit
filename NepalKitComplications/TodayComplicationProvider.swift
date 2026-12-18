@@ -19,7 +19,8 @@ struct TodayComplicationProvider: TimelineProvider {
             TodayTimelineBuilder(
                 dataset: dataset,
                 resolveDay: { try ResolvedDay($0, in: dataset) },
-                nextMidnight: { TimeZone.nepal.nextMidnight(after: $0) }
+                nextMidnight: { TimeZone.nepal.nextMidnight(after: $0) },
+                settings: WatchSettings.current
             )
         }
     }
@@ -56,7 +57,7 @@ struct TodayComplicationProvider: TimelineProvider {
             return previewEntry
         }
         let instant = now()
-        return TodayComplicationEntry(date: instant, state: .day(watchDayDisplay(now: instant, settings: .watch, in: dataset)))
+        return TodayComplicationEntry(date: instant, state: .day(watchDayDisplay(now: instant, settings: WatchSettings.current, in: dataset)))
     }
 
     func timeline() -> BuiltTimeline {

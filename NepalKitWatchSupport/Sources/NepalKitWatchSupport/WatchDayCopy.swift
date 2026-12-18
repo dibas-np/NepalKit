@@ -46,7 +46,7 @@ public enum WatchDayCopy {
     public static let nepaliNames = "नेपाली"
     public static let englishNames = "English"
     public static let eveningRemindersLabel = "New month and holiday alerts"
-    public static let settingsFootnote = "These apply to the app; complications keep Nepali numerals."
+    public static let settingsFootnote = "Complications on your watch face follow these too."
     public static let remindMe = "Remind me"
     public static let reminderSet = "Reminder set"
     public static let reminderTooClose = "It's too close to remind you."

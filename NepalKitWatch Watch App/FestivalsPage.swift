@@ -7,8 +7,8 @@ import SwiftUI
 /// The days to the next festival, then the ones after it.
 struct FestivalsPage: View {
     @State private var rows: [WatchFestivalRow] = []
-    @AppStorage(WatchSettings.digitsKey) private var digits = ""
-    @AppStorage(WatchSettings.monthNamesKey) private var monthNames = ""
+    @AppStorage(WatchSettings.digitsKey, store: WatchSettings.store) private var digits = ""
+    @AppStorage(WatchSettings.monthNamesKey, store: WatchSettings.store) private var monthNames = ""
 
     private var settings: DisplaySettings { WatchSettings.display(digits: digits, monthNames: monthNames) }
 

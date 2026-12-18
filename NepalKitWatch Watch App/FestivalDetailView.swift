@@ -12,7 +12,7 @@ struct FestivalDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading) {
-                Text(WatchDayCopy.relative(row.daysAway, digits: WatchSettings.display(in: .standard).digits).uppercased())
+                Text(WatchDayCopy.relative(row.daysAway, digits: WatchSettings.current.digits).uppercased())
                     .font(.caption2)
                     .foregroundStyle(.red)
                 Text(row.name)

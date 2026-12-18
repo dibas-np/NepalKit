@@ -87,7 +87,7 @@ public struct SettingsMirror {
     }
 
     /// The values as last sent or received, to tell local changes from remote ones.
-    static let lastSyncedKey = "settingsMirrorLastSynced"
+    public static let lastSyncedKey = "settingsMirrorLastSynced"
 
     private var lastSynced: [String: Any] {
         local.dictionary(forKey: Self.lastSyncedKey) ?? [:]

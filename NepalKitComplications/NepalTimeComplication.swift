@@ -12,7 +12,7 @@ struct NepalTimeComplication: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: NepalTimeProvider()) { entry in
-            NepalTimeView(date: entry.date)
+            NepalTimeView(date: entry.date, settings: entry.settings)
                 .containerBackground(.clear, for: .widget)
         }
         .configurationDisplayName("Nepal Time")
@@ -23,6 +23,7 @@ struct NepalTimeComplication: Widget {
 
 struct NepalTimeEntry: TimelineEntry {
     let date: Date
+    var settings = WatchSettings.current
 }
 
 /// Three hours of minutes, then a fresh timeline.
@@ -36,18 +37,21 @@ struct NepalTimeProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<NepalTimeEntry>) -> Void) {
-        completion(Timeline(entries: WatchNepalTime.minuteDates(from: .now).map(NepalTimeEntry.init), policy: .atEnd))
+        let settings = WatchSettings.current
+        let entries = WatchNepalTime.minuteDates(from: .now).map { NepalTimeEntry(date: $0, settings: settings) }
+        completion(Timeline(entries: entries, policy: .atEnd))
     }
 }
 
 private struct NepalTimeView: View {
     let date: Date
+    let settings: DisplaySettings
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
         Group {
             if family == .accessoryInline {
-                Text("\(WatchDayCopy.nepalTimeShort) \(WatchNepalTime.text(at: date, settings: .watch))")
+                Text("\(WatchDayCopy.nepalTimeShort) \(WatchNepalTime.text(at: date, settings: settings))")
             } else {
                 ZStack {
                     AccessoryWidgetBackground()
@@ -55,7 +59,7 @@ private struct NepalTimeView: View {
                         Text(WatchDayCopy.nepalTimeShort)
                             .font(.caption2)
                             .widgetAccentable()
-                        Text(WatchNepalTime.text(at: date, settings: .watch))
+                        Text(WatchNepalTime.text(at: date, settings: settings))
                             .font(.headline)
                             .minimumScaleFactor(0.6)
                     }

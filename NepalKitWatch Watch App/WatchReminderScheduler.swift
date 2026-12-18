@@ -31,8 +31,8 @@ enum WatchReminderScheduler {
     static func reschedule(now: Date = .now) async {
         let center = UNUserNotificationCenter.current()
         guard await center.notificationSettings().authorizationStatus == .authorized else { return }
-        let plan = WatchSettings.remindsMonthsAndHolidays(in: .standard)
-            ? WatchReminder.plan(now: now, settings: WatchSettings.display(in: .standard)) : []
+        let plan = WatchSettings.remindsMonthsAndHolidays(in: WatchSettings.store)
+            ? WatchReminder.plan(now: now, settings: WatchSettings.current) : []
         let fingerprint = WatchReminder.fingerprint(of: plan)
         let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(WatchReminder.idPrefix) }
         if Set(pending) == Set(plan.map(\.id)), UserDefaults.standard.string(forKey: planKey) == fingerprint { return }
