@@ -4,7 +4,6 @@ import NepalKitCore
 import NepalKitStore
 import SwiftUI
 
-/// The festival's date as a card under Siri's answer.
 struct FestivalSnippet: View {
     let name: String
     let countdown: UpcomingObservance

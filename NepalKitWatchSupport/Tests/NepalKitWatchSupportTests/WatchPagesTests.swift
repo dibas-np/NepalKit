@@ -6,7 +6,6 @@ import NepalKitStore
 import Testing
 @testable import NepalKitWatchSupport
 
-/// The Watch app's Month, Convert, Festivals and Family pages, from 1 Poush 2083 (16 December 2026).
 @MainActor
 struct WatchPagesTests {
     private let today = GregorianDate(year: 2026, month: 12, day: 16)
@@ -28,7 +27,6 @@ struct WatchPagesTests {
         #expect(month.title == "पुस २०८३")
         #expect(month.spokenTitle == "Poush 2083")
         #expect(month.weekdays == ["आ", "सो", "मं", "बु", "बि", "शु", "श"])
-        // 1 Poush is a Wednesday: three blanks, then thirty days.
         #expect(month.cells.prefix(3).allSatisfy { $0 == nil })
         let days = month.cells.compactMap(\.self)
         #expect(days.count == 30)
@@ -168,7 +166,6 @@ struct WatchPagesTests {
         #expect(reminders.allSatisfy { $0.id.hasPrefix(WatchReminder.idPrefix) })
         #expect(Set(reminders.map(\.id)).count == reminders.count)
 
-        // Magh begins on 15 January 2027: the reminder is at 6 PM on the 14th in Sydney.
         let magh = try #require(reminders.first { $0.id == "watch-month-2083-10" })
         #expect(magh.title == "Magh starts tomorrow")
         #expect(magh.body == "1 Magh 2083 · 15 January 2027")
@@ -176,14 +173,12 @@ struct WatchPagesTests {
         calendar.timeZone = sydney
         #expect(calendar.dateComponents([.month, .day, .hour], from: magh.fireDate) == DateComponents(month: 1, day: 14, hour: 18))
 
-        // Udhauli, 9 Poush, is the first public holiday ahead.
         let holiday = try #require(reminders.first { $0.title == WatchDayCopy.holidayTomorrow })
         #expect(holiday.body.contains("Udhauli"))
         #expect(WatchReminder.Category.festivals.identifier == "nepalkit.festivals")
     }
 
     @Test func theGlanceRingsTheMonthAndCountsToTheNextFestival() throws {
-        // 06:00 UTC on 16 December is 1 Poush in Nepal; Udhauli is in 8 days.
         let glance = try #require(WatchGlance.at(try utc(6), settings: latin))
         #expect((glance.day, glance.monthLength) == (1, 30))
         #expect(glance.monthProgress == 1.0 / 30)
@@ -193,7 +188,6 @@ struct WatchPagesTests {
         #expect(glance.relevance == WatchGlance.lowRelevance)
         #expect(try WatchGlance.at(try utc(6), settings: .watch)?.dayText == "१")
 
-        // 15 December is the last of Mangsir: the eve of a new month rises in the Smart Stack.
         let eve = try #require(WatchGlance.at(try utc(6, day: 15), settings: latin))
         #expect(eve.day == eve.monthLength)
         #expect(eve.relevance == WatchGlance.highRelevance)
@@ -226,8 +220,19 @@ struct WatchPagesTests {
         #expect(WatchSettings.remindsMonthsAndHolidays(in: defaults))
         defaults.set("latin", forKey: SharedSettings.digitScriptKey)
         defaults.set("transliterated", forKey: SharedSettings.monthNameStyleKey)
-        defaults.set(false, forKey: SharedSettings.remindsHolidaysKey)
+        defaults.set(false, forKey: WatchSettings.remindersKey)
         #expect(WatchSettings.display(in: defaults) == latin)
+        #expect(!WatchSettings.remindsMonthsAndHolidays(in: defaults))
+    }
+
+    @Test func theReminderSwitchIsTheWatchsOwnAndKeepsItsOldValue() throws {
+        let defaults = try #require(UserDefaults(suiteName: "watch-switch-\(UUID().uuidString)"))
+        defaults.set(false, forKey: SharedSettings.remindsHolidaysKey)
+        WatchSettings.adoptReminderSwitch(in: defaults)
+        #expect(!WatchSettings.remindsMonthsAndHolidays(in: defaults))
+
+        defaults.set(true, forKey: SharedSettings.remindsHolidaysKey)
+        WatchSettings.adoptReminderSwitch(in: defaults)
         #expect(!WatchSettings.remindsMonthsAndHolidays(in: defaults))
     }
 
@@ -258,7 +263,6 @@ struct WatchPagesTests {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = sydney
         #expect(calendar.dateComponents([.month, .day, .hour], from: reminder.fireDate) == DateComponents(month: 12, day: 22, hour: 9))
-        // Too late for two days ahead: the day before instead; too late for that: none.
         let late = try #require(WatchReminder.festival(row, now: try utc(0, day: 22), localTimeZone: sydney))
         #expect(calendar.component(.day, from: late.fireDate) == 23)
         #expect(WatchReminder.festival(row, now: try utc(0, day: 24), localTimeZone: sydney) == nil)

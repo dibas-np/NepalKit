@@ -5,9 +5,8 @@ import NepalKitCore
 import os
 import SwiftUI
 
-/// The menu bar item: the label, the popover on click, and the menu on
-/// right-click. SwiftUI's MenuBarExtra has no right-click menu, so this
-/// uses an AppKit status item and hosts the SwiftUI views in it.
+/// SwiftUI's MenuBarExtra has no right-click menu, so this uses an AppKit
+/// status item and hosts the SwiftUI views in it.
 @MainActor
 final class StatusItemController: NSObject {
     private let menuBar: MenuBarModel
@@ -82,7 +81,6 @@ final class StatusItemController: NSObject {
         })
     }
 
-    /// Redraws the label whenever anything it reads changes.
     private func updateLabel() {
         withObservationTracking {
             guard let button = statusItem?.button else { return }

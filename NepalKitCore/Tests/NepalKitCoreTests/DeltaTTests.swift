@@ -4,10 +4,7 @@ import Foundation
 import Testing
 @testable import NepalKitCore
 
-/// TT − UT across the twentieth century, against the Espenak–Meeus values
-/// at each polynomial's epoch, so the tithis of old birthdays stay right.
 struct DeltaTTests {
-    /// The Julian Day (UT) of 1 January of `year`, near enough for ΔT.
     private func julianDay(_ year: Double) -> Double { 2_451_545 + (year - 2000) * 365.25 }
 
     @Test func eachEraMeetsItsEpochValue() {

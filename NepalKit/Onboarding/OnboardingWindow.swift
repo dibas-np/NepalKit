@@ -3,7 +3,6 @@
 import NepalKitCore
 import SwiftUI
 
-/// The first-run window: a few choices and NepalKit is set up.
 struct OnboardingWindow: View {
     static let id = "onboarding"
 

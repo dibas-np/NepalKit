@@ -2,8 +2,6 @@
 // Copyright (C) 2026 Dibas Sigdel
 import SwiftUI
 
-/// The card that says what day it is, in red-tinted Liquid Glass. Its text stays
-/// fully white: anything fainter falls below 4.5:1 on the red.
 struct DateCard: View {
     let caption: String
     let title: String

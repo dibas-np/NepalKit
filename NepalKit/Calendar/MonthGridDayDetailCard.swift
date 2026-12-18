@@ -79,7 +79,6 @@ struct MonthGridDayDetailCard: View {
     }
 }
 
-/// One of the day's events: its calendar's colour, title and time.
 private struct DayCardEvent: View {
     let event: MonthGridEvent
 

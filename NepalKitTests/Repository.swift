@@ -19,7 +19,6 @@ enum Repository {
         root.appending(path: relativePath)
     }
 
-    /// Every Swift file under `NepalKit/`, keyed by its path relative to that folder.
     nonisolated static func appSources() throws -> [String: String] {
         let directory = file("NepalKit").standardizedFileURL
         guard let enumerator = FileManager.default.enumerator(at: directory, includingPropertiesForKeys: nil) else {

@@ -4,8 +4,6 @@ import NepalKitCore
 import NepalKitStore
 import SwiftUI
 
-/// A new personal event: its Bikram Sambat date, how it repeats (by date or by
-/// tithi), its alert, and its next three dates.
 struct NewEventSheet: View {
     @State var draft: EventDraft
     let today: BikramSambatDate
@@ -17,8 +15,6 @@ struct NewEventSheet: View {
     var body: some View {
         Form {
             Section(Strings.quickAddSection) {
-                // The example belongs inside the field as a hint; a form would show a
-                // title as the row's label, where it reads like something typed.
                 TextField(Strings.quickAddSection, text: $quickText, prompt: Text(Strings.quickAddPrompt))
                     .labelsHidden()
                     .onSubmit {

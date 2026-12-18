@@ -29,7 +29,6 @@ nonisolated struct SettingsStore {
     static let remindsDailyBriefKey = "remindsDailyBrief"
     static let dailyBriefMinuteKey = "dailyBriefMinute"
     static let onboardingCompletedKey = "onboardingCompleted"
-    /// The defaults SwiftUI's `@AppStorage` reads, the same App Group defaults.
     static var sharedDefaults: UserDefaults { AppGroup.defaults }
 
     private static let movedToSharedKey = "settingsMovedToAppGroup"
@@ -43,13 +42,19 @@ nonisolated struct SettingsStore {
 
     private let defaults: UserDefaults
 
-    /// Settings live in the App Group's defaults, where the widgets can read them.
-    init(defaults: UserDefaults = AppGroup.defaults) {
+    /// A scratch suite a test sets for the code it runs; nil in the app.
+    @TaskLocal static var scratchSuite: String?
+
+    /// What a store opens when it isn't given defaults: the App Group's, or
+    /// the scratch suite while a test has set one.
+    static var standardDefaults: UserDefaults {
+        scratchSuite.flatMap(UserDefaults.init(suiteName:)) ?? AppGroup.defaults
+    }
+
+    init(defaults: UserDefaults = SettingsStore.standardDefaults) {
         self.defaults = defaults
     }
 
-    /// Copies settings saved before they moved to the App Group, once. A
-    /// setting already in the shared defaults is kept.
     static func moveSettings(from old: UserDefaults, to shared: UserDefaults) {
         guard !shared.bool(forKey: movedToSharedKey) else { return }
         for key in sharedKeys where shared.object(forKey: key) == nil {
@@ -111,31 +116,26 @@ nonisolated struct SettingsStore {
         defaults.set(start.rawValue, forKey: Self.newDayStartKey)
     }
 
-    /// Whether the calendar window shows festivals; on until turned off.
     var calendarShowsFestivals: Bool {
         get { defaults.object(forKey: Self.calendarShowsFestivalsKey) as? Bool ?? true }
         nonmutating set { defaults.set(newValue, forKey: Self.calendarShowsFestivalsKey) }
     }
 
-    /// Whether the calendar window shows public holidays; on until turned off.
     var calendarShowsHolidays: Bool {
         get { defaults.object(forKey: Self.calendarShowsHolidaysKey) as? Bool ?? true }
         nonmutating set { defaults.set(newValue, forKey: Self.calendarShowsHolidaysKey) }
     }
 
-    /// The Apple calendars the person turned off in the calendar window.
     var hiddenCalendarIDs: Set<String> {
         get { Set(defaults.stringArray(forKey: Self.hiddenCalendarIDsKey) ?? []) }
         nonmutating set { defaults.set(newValue.sorted(), forKey: Self.hiddenCalendarIDsKey) }
     }
 
-    /// The festivals the person follows, by English name.
     var followedFestivals: Set<String> {
         get { Set(defaults.stringArray(forKey: Self.followedFestivalsKey) ?? []) }
         nonmutating set { defaults.set(newValue.sorted(), forKey: Self.followedFestivalsKey) }
     }
 
-    /// Reminders of public holidays, festivals and birthdays: each on until turned off.
     var remindsHolidays: Bool {
         get { defaults.object(forKey: Self.remindsHolidaysKey) as? Bool ?? true }
         nonmutating set { defaults.set(newValue, forKey: Self.remindsHolidaysKey) }
@@ -151,22 +151,25 @@ nonisolated struct SettingsStore {
         nonmutating set { defaults.set(newValue, forKey: Self.remindsBirthdaysKey) }
     }
 
-    /// A reminder at the start of the day's best time to call family: off until turned on.
     var remindsCallWindow: Bool {
         get { defaults.bool(forKey: Self.remindsCallWindowKey) }
         nonmutating set { defaults.set(newValue, forKey: Self.remindsCallWindowKey) }
     }
 
-    /// A morning notification with the day's brief: off until turned on.
     var remindsDailyBrief: Bool {
         get { defaults.bool(forKey: Self.remindsDailyBriefKey) }
         nonmutating set { defaults.set(newValue, forKey: Self.remindsDailyBriefKey) }
     }
 
-    /// When the brief comes, in minutes after midnight: 7 AM until changed.
     var dailyBriefMinute: Int {
         get { defaults.object(forKey: Self.dailyBriefMinuteKey) as? Int ?? 7 * 60 }
         nonmutating set { defaults.set(newValue, forKey: Self.dailyBriefMinuteKey) }
+    }
+
+    /// Whether anything has been saved yet, as it has for someone updating
+    /// from an earlier NepalKit.
+    var hasSavedSettings: Bool {
+        Self.sharedKeys.contains { $0 != Self.onboardingCompletedKey && defaults.object(forKey: $0) != nil }
     }
 
     var onboardingCompleted: Bool {

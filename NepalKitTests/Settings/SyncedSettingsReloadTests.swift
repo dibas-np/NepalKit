@@ -6,7 +6,6 @@ import NepalKitStore
 import Testing
 @testable import NepalKit
 
-/// What another device saved, arriving through the settings mirror, reaches the models.
 @MainActor
 struct SyncedSettingsReloadTests {
     private let scratch = ScratchDefaults()

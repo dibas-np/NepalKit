@@ -16,7 +16,6 @@ public struct WatchPerson: Hashable, Sendable {
         self.timeZone = timeZone
     }
 
-    /// The store on this Watch, opened once.
     @MainActor private static let container = try? LocalStore.container()
 
     /// The family saved on this Watch, in order.

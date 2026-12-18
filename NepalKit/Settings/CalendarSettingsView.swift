@@ -2,7 +2,6 @@
 // Copyright (C) 2026 Dibas Sigdel
 import SwiftUI
 
-/// What the calendar shows, and what NepalKit reminds you of.
 struct CalendarSettingsView: View {
     @Bindable var calendarWindow: CalendarWindowModel
     var reminders: RemindersModel?

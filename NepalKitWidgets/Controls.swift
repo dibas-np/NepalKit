@@ -7,7 +7,6 @@ import NepalKitStore
 import SwiftUI
 import WidgetKit
 
-/// Copies today's Bikram Sambat date, in the app's date style.
 struct CopyTodayIntent: AppIntent {
     static let title: LocalizedStringResource = "Copy Today's Nepali Date"
     static let isDiscoverable = false
@@ -41,8 +40,7 @@ struct NepalTimeControl: ControlWidget {
         StaticControlConfiguration(kind: "NepalKitNepalTime") {
             ControlWidgetButton(action: OpenURLIntent(AppLink.calendar(ControlCopy.today).url)) {
                 Label(ControlCopy.nepalTime, systemImage: "clock")
-                Text(Date.now, style: .time)
-                    .environment(\.timeZone, .nepal)
+                Text(.currentDate, format: Date.FormatStyle(date: .omitted, time: .shortened, timeZone: .nepal))
             }
         }
         .displayName("Nepal Time")
@@ -62,7 +60,6 @@ struct QuickConvertControl: ControlWidget {
     }
 }
 
-/// The controls' text.
 enum ControlCopy {
     static let tapToCopy = "Tap to copy"
     static let nepalTime = "Nepal Time"

@@ -5,7 +5,6 @@ import CoreSpotlight
 import NepalKitCore
 import NepalKitStore
 
-/// A festival, by its English name, for Siri, Shortcuts and Spotlight.
 struct FestivalEntity: AppEntity, IndexedEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Festival"
     static let defaultQuery = FestivalEntityQuery()
@@ -17,7 +16,6 @@ struct FestivalEntity: AppEntity, IndexedEntity {
         DisplayRepresentation(title: "\(id)", subtitle: "\(nepali)")
     }
 
-    /// Every festival from `today` to the end of the data, once each, soonest first.
     static func upcoming(from today: GregorianDate?) -> [FestivalEntity] {
         guard let today else { return [] }
         var seen: Set<String> = []

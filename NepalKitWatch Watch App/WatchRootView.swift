@@ -3,8 +3,6 @@
 import NepalKitWatchSupport
 import SwiftUI
 
-/// The Watch app's five pages, swiped sideways: Today, Month, Convert,
-/// Festivals and Family.
 struct WatchRootView: View {
     @Bindable private var navigation = WatchNavigation.shared
     #if NEPALKIT_WATCH_FIXTURES
@@ -38,8 +36,6 @@ struct WatchRootView: View {
 }
 
 #Preview("Watch app") { WatchRootView() }
-// Scrolling pages preview without their NavigationStack: the watchOS 27 preview
-// crashes on any scrolling view with a navigation title.
 #Preview("Month") { MonthPage() }
 #Preview("Convert") { NavigationStack { ConvertPage() } }
 #Preview("Festivals") { FestivalsPage() }

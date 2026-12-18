@@ -61,7 +61,6 @@ func absoluteDayIndex(_ date: BikramSambatDate, in dataset: CalendarDataset) -> 
 
 func bikramSambatDate(at index: Int, in dataset: CalendarDataset) -> BikramSambatDate? {
     guard index >= 0, index < dataset.convertibleDays else { return nil }
-    // The first year that ends after `index`.
     var low = 0, high = dataset.yearEnds.count - 1
     while low < high {
         let middle = (low + high) / 2

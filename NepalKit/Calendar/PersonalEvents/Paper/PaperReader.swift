@@ -6,10 +6,8 @@ import Foundation
 import NepalKitCore
 import Vision
 
-/// Reads the lines of text in a picture: Vision in the app, a fake in tests.
 protocol PaperReader: Sendable {
     func lines(in image: CGImage) async throws -> [String]
-    /// Gets ready ahead of the first picture, when that is slow.
     func prepare() async
 }
 

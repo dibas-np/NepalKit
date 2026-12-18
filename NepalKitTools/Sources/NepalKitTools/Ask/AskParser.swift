@@ -23,19 +23,15 @@ public enum AskParser {
         return reading.value
     }
 
-    /// A festival's name as the question writes it, without filler or endings.
     private static func festivalName(_ words: [String]) -> String {
         words.filter { !AskVocabulary.filler.contains($0) && !AskVocabulary.suffixes.contains($0) }
             .map(droppingGenitive).joined(separator: " ")
     }
 
-    /// Other names for festivals, read the same way, so "Nepal Sambat New Year"
-    /// is not taken for "new year".
     private static let aliases = Dictionary(
         AskVocabulary.festivalAliases.map { (festivalName(words($0.key)), $0.value) }, uniquingKeysWith: { first, _ in first }
     )
 
-    /// A reading, and the words it used.
     struct Reading<Value> {
         let value: Value
         let used: Set<Int>
@@ -73,7 +69,6 @@ public enum AskParser {
                 AskVocabulary.bikramSambatMarks, AskVocabulary.gregorianMarks].contains { $0.contains(word) }
     }
 
-    /// "दशैंको" as "दशैं", for a festival's name.
     private static func droppingGenitive(_ word: String) -> String {
         for ending in ["को", "का", "की"] where word.hasSuffix(ending) && word.count > ending.count + 1 {
             return String(word.dropLast(ending.count))

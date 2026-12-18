@@ -13,7 +13,6 @@ struct MonthGridView: View {
     let clock: ClockModel
     var appleCalendar: AppleCalendarModel?
     var isActive = true
-    /// The person's own events, marked beside Apple Calendar's.
     var personalEvents: PersonalEventsModel?
 
     @State private var selected: MonthGridDay?
@@ -57,7 +56,6 @@ struct MonthGridView: View {
             }
         }
         .onChange(of: model.shown) { selected = nil }
-        // Read when the month or a calendar changes, and only while the Month tab shows.
         .onChange(of: model.shown) { readEvents() }
         .onChange(of: isActive, initial: true) { readEvents() }
         .onChange(of: appleCalendar?.revision) { readEvents() }
@@ -179,7 +177,6 @@ private struct MonthGridHeader: View {
     }
 }
 
-/// What red means, and that the month pages with a scroll.
 private struct MonthGridLegend: View {
     var body: some View {
         HStack(spacing: 12) {
@@ -292,8 +289,6 @@ private struct MonthGridCell: View {
     private static let markSize: CGFloat = 4
     private static let mostMarks = 3
 
-    /// A dot for a festival, then one for each event in its calendar's colour, as
-    /// Calendar marks a small month.
     private var marks: [AnyShapeStyle] {
         if day.isToday { return Array(repeating: AnyShapeStyle(.white), count: min(Self.mostMarks, markCount)) }
         let festival = day.showsFestivalMark ? [AnyShapeStyle(.tint)] : []
@@ -337,7 +332,6 @@ private struct MonthGridCell: View {
         .background {
             if day.isInShownMonth, !day.isToday { shape.fill(Color(nsColor: .quaternarySystemFill)) }
         }
-        // Today is the one crimson day, as on the date card.
         .glassEffect(day.isToday ? .regular.tint(.todayFill) : .identity, in: shape)
         .overlay {
             if isSelected {

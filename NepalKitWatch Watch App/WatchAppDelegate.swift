@@ -5,8 +5,6 @@ import UserNotifications
 import WatchKit
 import WidgetKit
 
-/// Registers the notification groups, starts settings sync, and opens the
-/// Month page from a reminder.
 final class WatchAppDelegate: NSObject, WKApplicationDelegate, UNUserNotificationCenterDelegate {
     func applicationDidFinishLaunching() {
         UNUserNotificationCenter.current().delegate = self

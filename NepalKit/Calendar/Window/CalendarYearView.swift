@@ -3,7 +3,6 @@
 import NepalKitCore
 import SwiftUI
 
-/// The twelve months of a Bikram Sambat year. Choosing one opens it.
 struct CalendarYearView: View {
     let model: CalendarWindowModel
     let settings: DisplaySettings

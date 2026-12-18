@@ -2,7 +2,6 @@
 // Copyright (C) 2026 Dibas Sigdel
 import SwiftUI
 
-/// What goes online, where data lives, and how to keep it all on this Mac.
 struct PrivacySettingsView: View {
     let openUpdates: () -> Void
     @Environment(\.openURL) private var openURL

@@ -14,7 +14,6 @@ extension MenuBarModel {
         return updateAvailable ? Strings.menuBarUpdateMarker + text : text
     }
 
-    /// What the label would say in `style`, for the style picker.
     func title(for style: MenuBarLabelStyle, settings: DisplaySettings, in dataset: CalendarDataset = AppData.dataset) -> String {
         var sample = format
         sample.style = style
@@ -22,7 +21,6 @@ extension MenuBarModel {
             ?? Strings.menuBarBeyondRange
     }
 
-    /// Today's moon phase glyph, when the label shows it.
     func moonPhase(newDayStart: NewDayStart = .midnight, in dataset: CalendarDataset = AppData.dataset) -> Symbols? {
         todayTithi(newDayStart: newDayStart, in: dataset).map(MoonPhaseGlyph.symbol(for:))
     }
@@ -47,9 +45,8 @@ extension MenuBarModel {
         )
     }
 
-    /// Puts today's full Bikram Sambat date on the pasteboard.
     func copyToday(settings: DisplaySettings, in dataset: CalendarDataset = AppData.dataset, to pasteboard: NSPasteboard = .general) {
-        guard let today = BikramSambatDate.today(now: .now, timeZone: timeZone, in: dataset) else { return }
+        guard let today = BikramSambatDate.today(now: now, timeZone: timeZone, in: dataset) else { return }
         pasteboard.clearContents()
         pasteboard.setString(today.formatted(settings), forType: .string)
     }
@@ -59,7 +56,6 @@ extension MenuBarModel {
         set { saveFormat { $0.style = newValue } }
     }
 
-    /// What sits beside the date: nothing, the NepalKit icon or the moon phase.
     var besideDate: MenuBarBesideDate {
         get { showsMoonPhase ? .moonPhase : showsCalendarIcon ? .appIcon : .none }
         set {
@@ -70,8 +66,6 @@ extension MenuBarModel {
         }
     }
 
-    /// The moon phase and the NepalKit icon share the label's one image, so
-    /// turning on either turns off the other.
     var showsMoonPhase: Bool {
         get { format.showsMoonPhase }
         set {

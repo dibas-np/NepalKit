@@ -4,7 +4,6 @@ import NepalKitCore
 import NepalKitWatchSupport
 import SwiftUI
 
-/// The first launch: today's date, what the app is for, and Continue.
 struct WelcomeView: View {
     let onContinue: () -> Void
 

@@ -6,10 +6,9 @@ import Testing
 @testable import NepalKit
 
 @MainActor
+@Suite(.scratchSettings)
 struct DateMathIntentTests {
-    /// Wednesday, 1 Poush 2083.
     private func december16() throws -> Date { try TestDates.utc(2026, 12, 16, 6, 0) }
-    /// Friday, 1 Magh 2083.
     private func january15() throws -> Date { try TestDates.utc(2027, 1, 15, 6, 0) }
 
     @Test func daysBetweenCountsAndNamesBothDays() throws {

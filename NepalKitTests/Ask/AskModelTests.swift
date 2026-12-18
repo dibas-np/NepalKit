@@ -10,7 +10,6 @@ import Testing
 @MainActor
 struct AskModelTests {
     private let latin = DisplaySettings(digits: .latin, monthNames: .transliterated)
-    /// Wednesday, 1 Poush 2083, mid-morning in Kathmandu.
     private func model() throws -> AskModel {
         let now = try TestDates.utc(2026, 12, 16, 6, 0)
         return AskModel(timeZone: { .nepal }, now: { now })
@@ -32,7 +31,6 @@ struct AskModelTests {
 
     @Test func aFestivalThatHasPassedSaysWhenItWas() throws {
         let ask = try model()
-        // This year's Dashain has passed, and the festival data ends with 2083.
         #expect(ask.rows(for: "दशैं कहिले", settings: latin).isEmpty)
         #expect(ask.note(for: "दशैं कहिले", settings: latin) == """
             Dashain holiday has passed for this year; the last day was 6 Kartik 2083. \
@@ -55,7 +53,6 @@ struct AskModelTests {
         #expect(!ask.failed("1 Magh", settings: latin))
         ask.submit("   ")
         #expect(!ask.failed("   ", settings: latin))
-        // Another name for a festival still ahead.
         #expect(ask.rows(for: "festival of colours", settings: latin).first?.detail.contains("Holi") == true)
     }
 

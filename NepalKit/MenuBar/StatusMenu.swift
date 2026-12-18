@@ -4,7 +4,6 @@ import AppKit
 import NepalKitCore
 import SwiftUI
 
-/// The menu bar item's right-click menu.
 struct StatusMenu: View {
     @Bindable var menuBar: MenuBarModel
     let settings: DisplaySettingsModel

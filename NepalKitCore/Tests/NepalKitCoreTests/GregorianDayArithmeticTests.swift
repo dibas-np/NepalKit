@@ -4,8 +4,6 @@ import Foundation
 @testable import NepalKitCore
 import Testing
 
-/// Days are counted with plain arithmetic from 1583; earlier dates follow
-/// Foundation's calendar, which is Julian before 15 October 1582.
 struct GregorianDayArithmeticTests {
     @Test func daysCountFromTheStartOf1970() throws {
         #expect(GregorianDate(year: 1970, month: 1, day: 1).dayNumber == 0)
@@ -28,14 +26,37 @@ struct GregorianDayArithmeticTests {
     }
 
     @Test func datesBefore1583FollowFoundationsCalendar() {
-        // Thursday 4 October 1582 was followed by Friday 15 October.
         let lastJulian = GregorianDate(year: 1582, month: 10, day: 4)
         #expect(lastJulian.dayNumber == nil)
         #expect(lastJulian.weekday == 5)
         #expect(lastJulian.advanced(byDays: 1) == GregorianDate(year: 1582, month: 10, day: 15))
         #expect(GregorianDate(year: 1583, month: 1, day: 1).advanced(byDays: -1) == GregorianDate(year: 1582, month: 12, day: 31))
         #expect(lastJulian.noonUTC != nil)
-        // 1500 was a Julian leap year.
         #expect(GregorianDate.daysInMonth(year: 1500, month: 2) == 29)
+    }
+
+    @Test func extremeDatesAndCountsAreNilNotATrap() {
+        let huge = GregorianDate(year: 99_999_999_999_999_999, month: 1, day: 1)
+        #expect(huge.dayNumber == nil && huge.weekday == nil && huge.advanced(byDays: 1) == nil)
+        #expect(GregorianDate(dayNumber: .max) == nil && GregorianDate(dayNumber: .min) == nil)
+        let day = GregorianDate(year: 2026, month: 12, day: 18)
+        for days in [Int.max, Int.min, Int.max - 20_000, Int.min + 20_000, 1_000_000_000, -10_000_000] {
+            #expect(day.advanced(byDays: days) == nil)
+        }
+        #expect(GregorianDate(year: 1500, month: 1, day: 1).advanced(byDays: .max) == nil)
+    }
+
+    @Test func datesAfter9999FollowFoundationsCalendar() {
+        let last = GregorianDate(year: 9999, month: 12, day: 31)
+        #expect(last.advanced(byDays: 1) == GregorianDate(year: 10000, month: 1, day: 1))
+        #expect(GregorianDate(year: 10000, month: 1, day: 1).weekday == 7)
+        #expect(GregorianDate(year: 10000, month: 1, day: 1).advanced(byDays: -1) == last)
+    }
+
+    @Test(arguments: [10_000, 1 << 31, 1 << 32, 1_000_000_000_000, 1_000_000_000_000_000, 1_000_000_000_000_000_000, .max, .min, 0, -1])
+    func anyYearIsAnsweredOrNilWithoutATrap(_ year: Int) {
+        let date = GregorianDate(year: year, month: 1, day: 1)
+        _ = (date.weekday, date.noonUTC, GregorianDate.daysInMonth(year: year, month: 2))
+        for days in [1, -1, Int.max, Int.min] { _ = date.advanced(byDays: days) }
     }
 }

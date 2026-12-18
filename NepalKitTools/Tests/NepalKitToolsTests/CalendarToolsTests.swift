@@ -5,7 +5,6 @@ import NepalKitCore
 import Testing
 @testable import NepalKitTools
 
-/// From 16 December 2026, which is 1 Poush 2083.
 struct CalendarToolsTests {
     private let tools = CalendarTools(today: GregorianDate(year: 2026, month: 12, day: 16))
     private let poush1 = DayInput(.bikramSambat, year: 2083, month: 9, day: 1)
@@ -31,6 +30,10 @@ struct CalendarToolsTests {
             try tools.day(DayInput(.bikramSambat, year: 2090, month: 1, day: 1))
         }
         #expect(throws: ToolFailure.self) { try tools.adding(10_000, to: poush1) }
+        for days in [Int.max, Int.min, Int.max - 20_000] {
+            #expect(throws: ToolFailure.self) { try tools.adding(days, to: poush1) }
+        }
+        #expect(throws: ToolFailure.self) { try tools.day(DayInput(.gregorian, year: 99_999_999_999_999_999, month: 1, day: 1)) }
     }
 
     @Test func datesAddAndSubtract() throws {
@@ -44,7 +47,6 @@ struct CalendarToolsTests {
         #expect(try tools.festival(named: "Maghe").bikramSambatText == "1 Magh 2083")
         #expect(try tools.festival(named: "माघसङ्क्रान्ति").daysFromToday == 30)
         #expect(throws: ToolFailure.self) { try tools.festival(named: "  ") }
-        // This year's Dashain has passed, and the data ends with 2083.
         #expect(throws: ToolFailure.self) { try tools.festival(named: "Vijaya Dashami") }
         let dashami = try #require(tools.lastFestival(named: "Vijaya Dashami"))
         #expect(dashami.observance.english.hasPrefix("Vijaya Dashami"))
@@ -73,8 +75,6 @@ struct CalendarToolsTests {
         #expect(monthly.count == 3)
         let away = monthly.compactMap(\.daysFromToday)
         #expect(away == away.sorted() && away.count == 3)
-        // A Purnima that begins and ends between two sunrises falls on the day it
-        // passes, so that day's sunrise tithi is its neighbour.
         for day in monthly {
             #expect((14 ... 16).contains(try tools.tithi(on: day.bikramSambat).tithiNumber))
         }

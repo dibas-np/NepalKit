@@ -5,6 +5,7 @@ import Testing
 import NepalKitCore
 @testable import NepalKit
 
+@Suite(.scratchSettings)
 struct TodayIntentTests {
     private var dataset: CalendarDataset { AppData.dataset }
 

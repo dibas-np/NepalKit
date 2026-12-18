@@ -9,10 +9,10 @@ struct DateArgument: Equatable {
     let month: Int
     let day: Int
 
-    init(_ raw: String?) throws(ToolError) {
+    init(_ raw: String?, name: String = "date") throws(ToolError) {
         let text = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !text.isEmpty else {
-            throw ToolError(message: "Missing 'date'. Pass it as YYYY-MM-DD.")
+            throw ToolError(message: "Missing '\(name)'. Pass it as YYYY-MM-DD.")
         }
         let used = text.filter(Self.separators.contains)
         let parts = text.split(omittingEmptySubsequences: false, whereSeparator: Self.separators.contains)

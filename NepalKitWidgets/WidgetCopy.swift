@@ -11,9 +11,8 @@ enum WidgetCopy {
     static let comingUp = "Coming up"
     static let kathmandu = "Kathmandu"
     static let beyondRange = "Calendar data ends in 2084 BS."
+    static let noNextDate = "Its next date isn't known yet."
     static let chooseFestival = "Choose a festival"
-    static let festivalParameter = "Festival"
-    static let configurationTitle = "Choose a Festival"
     static let publicHoliday = "Public holiday"
     static func daysUntil(_ days: Int) -> String { days == 1 ? "day until" : "days until" }
     static func inDays(_ days: Int, digits: DigitScript) -> String {

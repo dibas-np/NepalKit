@@ -4,13 +4,10 @@ import NepalKitCore
 import NepalKitTools
 import SwiftUI
 
-/// The popover's converter: type a date in either calendar and read it in both,
-/// with how far it is from today and what falls on it.
 struct PopoverConverter: View {
     let model: ConverterModel
     let settings: DisplaySettings
     var appleCalendar: AppleCalendarModel?
-    /// Tools for today in the zone the person follows.
     let tools: () -> CalendarTools?
 
     @State private var text = ""
@@ -75,7 +72,6 @@ struct PopoverConverter: View {
     }
 }
 
-/// The input date over its conversion, with the swap between them.
 private struct ConvertedCard: View {
     let model: ConverterModel
     let pair: (bikramSambat: BikramSambatDate, gregorian: GregorianDate)
@@ -106,7 +102,7 @@ private struct ConvertedCard: View {
 
             HStack(spacing: 10) {
                 VStack { Divider() }
-                Button(Strings.swapDirectionLabel, systemImage: "arrow.up.arrow.down", action: swap)
+                Button(Strings.swapDirectionLabel, systemImage: Symbols.swapDirection.rawValue, action: swap)
                     .labelStyle(.iconOnly)
                     .buttonStyle(.glass)
                     .buttonBorderShape(.circle)
@@ -146,7 +142,6 @@ private struct ConvertedCard: View {
     }
 }
 
-/// How far from today, what falls on the day, and its week.
 private struct ConvertedChips: View {
     let model: ConverterModel
     let facts: DayFacts?

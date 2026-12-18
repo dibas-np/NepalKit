@@ -38,7 +38,6 @@ struct FamilyClocksTests {
         let container = try LocalStore.container(inMemory: true)
         let model = FamilyClocksModel(container: container)
         model.add(name: "Kathmandu", city: "Kathmandu", timeZone: .nepal)
-        // Another Mac's setup added the same city, and someone else; iCloud brings both in.
         let other = ModelContext(container)
         other.insert(FamilyMember(name: "Kathmandu", city: "Kathmandu", timeZone: .nepal))
         other.insert(FamilyMember(name: "Dai", city: "Sydney", timeZone: try zone("Australia/Sydney")))
@@ -71,7 +70,6 @@ struct FamilyClocksTests {
         #expect(FamilyClocksModel.offset(of: .nepal, from: .nepal, at: instant) == "+0:00")
 
         let day = GregorianDate(year: 2026, month: 12, day: 18)
-        // 12:00 UTC is 17:45 in Kathmandu.
         let fraction = try #require(FamilyClocksModel.dayFraction(instant, on: day, in: .nepal))
         #expect(abs(fraction - (17.75 / 24)) < 0.0001)
         #expect(FamilyClocksModel.dayFraction(instant.addingTimeInterval(86_400), on: day, in: .nepal) == 1)

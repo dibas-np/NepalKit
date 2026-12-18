@@ -12,7 +12,6 @@ struct DateMathTests {
     private let mangsir29 = BikramSambatDate(year: 2083, month: 8, day: 29)
     private let newYear2084 = BikramSambatDate(year: 2084, month: 1, day: 1)
 
-    /// The design's example: Mangsir 29, 2083 to Baisakh 1, 2084 is 120 days.
     @Test func daysBetweenTwoDates() {
         #expect(DateMath.days(from: mangsir29, to: newYear2084) == 120)
         #expect(DateMath.days(from: newYear2084, to: mangsir29) == -120)

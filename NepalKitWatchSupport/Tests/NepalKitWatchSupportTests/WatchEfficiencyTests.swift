@@ -6,13 +6,10 @@ import SwiftUI
 import Testing
 @testable import NepalKitWatchSupport
 
-/// What lets the Watch do less: Always On redrawing at midnight, and a set
-/// reminder plan left alone.
 struct WatchEfficiencyTests {
     private let latin = DisplaySettings(digits: .latin, monthNames: .transliterated)
 
     @Test func alwaysOnRedrawsNowThenAtEachNepalMidnight() throws {
-        // 06:00 UTC on 16 December 2026 is 11:45 in Nepal.
         let now = try #require(Calendar(identifier: .gregorian).date(from: DateComponents(
             timeZone: .gmt, year: 2026, month: 12, day: 16, hour: 6
         )))

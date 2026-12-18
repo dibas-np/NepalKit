@@ -6,13 +6,11 @@ import NepalKitStore
 import Testing
 @testable import NepalKit
 
-/// Events and observances on the calendar, clicked as Calendar's events are.
 @MainActor
 struct CalendarItemTests {
     private let latin = DisplaySettings(digits: .latin, monthNames: .transliterated)
     private static let kartik4 = BikramSambatDate(year: 2083, month: 7, day: 4)
 
-    /// Kartik 2083, with "First" and a nationwide holiday on the 4th.
     private func model(
         appleEvents: [AppleCalendarEvent] = [], details: [String: AppleEventDetails] = [:]
     ) throws -> (CalendarWindowModel, PersonalEventsModel) {
@@ -112,7 +110,6 @@ struct CalendarItemTests {
         model.delete(birthday)
         #expect(events.events(on: sixth.bikramSambat).isEmpty && model.eventToConfirmDeleting == nil && model.selectedItem == nil)
 
-        // Nothing happens with no own event selected.
         model.select(.publicHoliday, on: try model.grid.shownDay(4))
         model.deleteSelectedEvent()
         #expect(model.eventToConfirmDeleting == nil)

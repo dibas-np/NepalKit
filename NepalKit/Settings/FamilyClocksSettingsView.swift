@@ -5,15 +5,12 @@ import NepalKitStore
 import SwiftData
 import SwiftUI
 
-/// The people family clocks keep time for, their waking hours on one day's
-/// axis, and the best time today to call everyone.
 struct FamilyClocksSettingsView: View {
     let family: FamilyClocksModel
     let reference: TimeZone
     @State private var isAdding = false
     @State private var selected: FamilyMember?
 
-    /// A colour per person, as Calendar gives each calendar one; you are blue.
     static let palette: [Color] = [.green, .orange, .purple, .pink, .teal, .yellow, .mint, .cyan]
 
     static func color(at index: Int) -> Color { palette[index % palette.count] }
@@ -68,7 +65,6 @@ struct FamilyClocksSettingsView: View {
     }
 }
 
-/// A person's initial in their colour.
 private struct Avatar: View {
     let initials: String
     let color: Color
@@ -83,7 +79,6 @@ private struct Avatar: View {
     }
 }
 
-/// A person in the list: who, where, and their time against yours.
 private struct PersonRow: View {
     let member: FamilyMember
     let color: Color
@@ -115,8 +110,6 @@ private struct PersonRow: View {
     }
 }
 
-/// One day on a line for everyone: when each is awake, the hours that suit all,
-/// and now.
 private struct FamilyDay: View {
     let family: FamilyClocksModel
     let reference: TimeZone
@@ -212,7 +205,6 @@ private struct NameCell: View {
     }
 }
 
-/// One person's waking stretches across the day.
 private struct AwakeBar: View {
     let spans: [ClosedRange<Double>]
     let color: Color
@@ -232,7 +224,6 @@ private struct AwakeBar: View {
     }
 }
 
-/// The hours that suit everyone, outlined, and a red line at now.
 private struct DayMarks: View {
     let window: ClosedRange<Double>?
     let now: Double?
@@ -291,11 +282,16 @@ private struct AddPersonSheet: View {
 
 #if DEBUG
 #Preview("Family Clocks") {
-    let family = FamilyClocksModel(container: try! LocalStore.container(inMemory: true)) // swiftlint:disable:this force_try
-    for (name, zone) in [("Dai", "Australia/Sydney"), ("Bhai", "Asia/Qatar"), ("Didi", "Europe/London")] {
-        if let zone = TimeZone(identifier: zone) { family.add(name: name, city: FamilyClocksModel.city(of: zone), timeZone: zone) }
+    if let container = try? LocalStore.container(inMemory: true) {
+        let family = {
+            let family = FamilyClocksModel(container: container)
+            for (name, zone) in [("Dai", "Australia/Sydney"), ("Bhai", "Asia/Qatar"), ("Didi", "Europe/London")] {
+                if let zone = TimeZone(identifier: zone) { family.add(name: name, city: FamilyClocksModel.city(of: zone), timeZone: zone) }
+            }
+            return family
+        }()
+        FamilyClocksSettingsView(family: family, reference: .nepal)
+            .frame(width: 560, height: 520)
     }
-    return FamilyClocksSettingsView(family: family, reference: .nepal)
-        .frame(width: 560, height: 520)
 }
 #endif

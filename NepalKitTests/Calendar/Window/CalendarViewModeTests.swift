@@ -9,7 +9,6 @@ import Testing
 struct CalendarViewModeTests {
     private let latin = DisplaySettings(digits: .latin, monthNames: .transliterated)
 
-    /// Kartik 2083, opened on Kartik 1 (Sunday 18 October 2026).
     private func model() throws -> CalendarWindowModel {
         CalendarWindowModel(grid: try MonthGridModel.kartik2083())
     }

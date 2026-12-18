@@ -7,7 +7,6 @@ import Observation
 import os
 import SwiftData
 
-/// The person's saved events and where they fall on the days the calendar shows.
 @MainActor
 @Observable
 final class PersonalEventsModel {
@@ -36,25 +35,23 @@ final class PersonalEventsModel {
     func add(_ draft: EventDraft) -> PersonalEvent {
         let event = draft.makeEvent()
         context.insert(event)
-        try? context.save()
+        context.saveOrLog()
         reload()
         return event
     }
 
-    /// Shows or stops showing `event`'s dates in the NepalKit calendar.
     func setShowsInAppleCalendar(_ shows: Bool, for event: PersonalEvent) {
         event.showsInAppleCalendar = shows
-        try? context.save()
+        context.saveOrLog()
         reload()
     }
 
     func delete(_ event: PersonalEvent) {
         context.delete(event)
-        try? context.save()
+        context.saveOrLog()
         reload()
     }
 
-    /// Works out the events' dates from `first` through `last`.
     func load(from first: BikramSambatDate, through last: BikramSambatDate) {
         loaded = first ... last
         place()
@@ -64,13 +61,10 @@ final class PersonalEventsModel {
         eventsByDay[day] ?? []
     }
 
-    /// Where the events fall from `first` through `last`, without changing the
-    /// days this model has loaded for the calendar window.
     func byDay(from first: BikramSambatDate, through last: BikramSambatDate) -> [BikramSambatDate: [PersonalEvent]] {
         let range = first ... last
         var byDay: [BikramSambatDate: [PersonalEvent]] = [:]
         for event in events {
-            // A monthly date can fall twice in the six weeks a month grid shows.
             for date in event.nextDates(from: first, count: 3, in: dataset) where range.contains(date) {
                 byDay[date, default: []].append(event)
             }

@@ -4,12 +4,7 @@ import Foundation
 import NepalKitCore
 import NepalKitTools
 
-/// The popover's converter: a date typed in either calendar, and what NepalKit
-/// knows about that day.
 extension ConverterModel {
-    /// Reads `text` as one day in either calendar ("Magh 1 2083", "15 Jan 2027",
-    /// "tomorrow", "१ माघ") and shows it. False when it names no single day
-    /// NepalKit can convert, which leaves the last answer in place.
     @discardableResult
     func take(_ text: String, tools: CalendarTools) -> Bool {
         let input: DayInput
@@ -27,14 +22,11 @@ extension ConverterModel {
         return true
     }
 
-    /// The facts for the shown day: weekday, how far from today, festivals.
     func facts(tools: CalendarTools) -> DayFacts? {
         guard let pair else { return nil }
         return try? tools.day(DayInput(pair.bikramSambat))
     }
 
-    /// The input date in plain English, which `take` reads back: what the
-    /// field shows after a swap.
     var typedInput: String? {
         guard let pair else { return nil }
         let english = DisplaySettings(digits: .latin, monthNames: .transliterated)
@@ -44,7 +36,6 @@ extension ConverterModel {
         }
     }
 
-    /// The ISO week of the Gregorian day, as calendars number weeks.
     var isoWeek: Int? {
         guard let pair, let noon = pair.gregorian.noonUTC else { return nil }
         var calendar = Calendar(identifier: .iso8601)

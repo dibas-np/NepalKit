@@ -4,7 +4,6 @@ import AppIntents
 import NepalKitCore
 import NepalKitTools
 
-/// "What is today's tithi?": the lunar day at Kathmandu sunrise.
 struct TithiIntent: AppIntent {
     static let title: LocalizedStringResource = "What tithi is it"
 

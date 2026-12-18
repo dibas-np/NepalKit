@@ -4,9 +4,6 @@ import Foundation
 
 /// Low-precision solar and lunar positions after Meeus, *Astronomical
 /// Algorithms* (2nd ed.), chapters 15, 22, 25 and 47.
-///
-/// The Sun is good to about 0.01° and the Moon to about 10″, which puts a
-/// tithi boundary within a few minutes of an ephemeris.
 enum Astronomy {
     static let kathmandu = (latitude: 27.7172, longitude: 85.3240)
 
@@ -18,7 +15,6 @@ enum Astronomy {
         Date(timeIntervalSince1970: (julianDay - 2_440_587.5) * 86400)
     }
 
-    /// Julian centuries of Terrestrial Time since J2000.0.
     static func centuries(julianDayUT jd: Double) -> Double {
         (jd + deltaT(julianDayUT: jd) / 86400 - 2_451_545) / 36525
     }
@@ -49,7 +45,6 @@ enum Astronomy {
         }
     }
 
-    /// The Sun's apparent tropical longitude in degrees.
     static func sunLongitude(_ t: Double) -> Double {
         let meanLongitude = 280.46646 + 36000.76983 * t + 0.0003032 * t * t
         let anomaly = radians(357.52911 + 35999.05029 * t - 0.0001537 * t * t)
@@ -60,8 +55,6 @@ enum Astronomy {
         return normalized(meanLongitude + center - 0.00569 - 0.00478 * sin(node))
     }
 
-    /// The Moon's tropical longitude in degrees, without nutation. Nutation
-    /// moves the Sun and the Moon alike, so the elongation is unaffected.
     static func moonLongitude(_ t: Double) -> Double {
         let meanLongitude = 218.3164477 + 481_267.88123421 * t - 0.0015786 * t * t
             + pow(t, 3) / 538_841 - pow(t, 4) / 65_194_000
@@ -88,7 +81,6 @@ enum Astronomy {
         return normalized(meanLongitude + sum / 1_000_000)
     }
 
-    /// Moon minus Sun, 0 to 360 degrees: 0 is new moon and 180 full moon.
     static func elongation(julianDayUT jd: Double) -> Double {
         let t = centuries(julianDayUT: jd)
         return normalized(moonLongitude(t) - sunLongitude(t))
@@ -109,18 +101,14 @@ enum Astronomy {
         return normalized(moonLongitude(t) - ayanamsa(t))
     }
 
-    /// The last instant at or before `jd` when the elongation was `target`
-    /// degrees.
     static func previousElongation(_ target: Double, before jd: Double) -> Double {
         crossing(target, near: jd - normalized(elongation(julianDayUT: jd) - target) / meanDailyElongation)
     }
 
-    /// The first instant after `jd` when the elongation is `target` degrees.
     static func nextElongation(_ target: Double, after jd: Double) -> Double {
         crossing(target, near: jd + normalized(target - elongation(julianDayUT: jd)) / meanDailyElongation)
     }
 
-    /// Newton steps from an estimate within a few days of the crossing.
     private static func crossing(_ target: Double, near estimate: Double) -> Double {
         var day = estimate
         for _ in 0 ..< 8 {
@@ -131,8 +119,6 @@ enum Astronomy {
 
     private static let meanDailyElongation = 360 / 29.530588
 
-    /// Sunrise and sunset at Kathmandu on the civil day that contains `noonUT`,
-    /// for the Sun's upper limb with standard refraction.
     static func sunriseAndSunset(nearJulianDay noonUT: Double) -> (rise: Double, set: Double)? {
         guard let rise = solarEvent(nearJulianDay: noonUT, rising: true),
               let set = solarEvent(nearJulianDay: noonUT, rising: false)
@@ -167,7 +153,6 @@ enum Astronomy {
         return value < 0 ? value + 360 : value
     }
 
-    /// An angle in −180 through 180 degrees.
     private static func wrapped(_ angle: Double) -> Double {
         let value = normalized(angle)
         return value > 180 ? value - 360 : value

@@ -4,7 +4,6 @@ import NepalKitWatchSupport
 import SwiftUI
 import WidgetKit
 
-/// Today's Bikram Sambat day inside a ring that fills as the month goes by.
 struct MonthRingComplication: Widget {
     /// Renaming this removes placed complications from users' faces.
     nonisolated static let kind = "NepalKitMonthRing"

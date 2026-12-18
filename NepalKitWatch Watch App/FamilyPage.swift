@@ -4,7 +4,6 @@ import NepalKitCore
 import NepalKitWatchSupport
 import SwiftUI
 
-/// Kathmandu and each family clock, and the best time to call them all.
 struct FamilyPage: View {
     @State private var people: [WatchPerson] = []
 
@@ -30,7 +29,6 @@ struct FamilyPage: View {
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
                 }
-                // The last row of the last page, as Settings sits at the end of a list.
                 NavigationLink {
                     WatchSettingsView()
                 } label: {

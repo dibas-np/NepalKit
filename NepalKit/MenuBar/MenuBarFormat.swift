@@ -6,7 +6,6 @@ import NepalKitCore
 nonisolated struct MenuBarFormat: Sendable, Hashable {
     var style: MenuBarLabelStyle
     var showsMoonPhase: Bool
-    /// The NepalKit icon, as a one-colour glyph, before the label.
     var showsCalendarIcon: Bool
     var showsWeekday: Bool
     var showsYear: Bool
@@ -36,7 +35,6 @@ nonisolated struct MenuBarFormat: Sendable, Hashable {
 
     static let standard = MenuBarFormat()
 
-    /// Whether the label shows the time, by its style or the time setting.
     var showsClock: Bool { style == .date ? showsTime : style.includesTime }
 }
 

@@ -4,15 +4,11 @@ import AppKit
 import NepalKitCore
 import os
 
-/// Keeps today's date on NepalKit's Dock icon while the app isn't running, for
-/// people who keep NepalKit in the Dock. The Dock loads this bundle from the
-/// app's PlugIns folder, named by NSDockTilePlugIn in the app's Info.plist.
 /// It follows Nepal Time: the Dock can't read the app's settings.
 @objc(NepalKitDockTilePlugIn)
 final class DockTilePlugIn: NSObject, NSDockTilePlugIn {
     private static let log = Logger(subsystem: "com.dibas.NepalKit.NepalKit.DockTile", category: "DockTile")
 
-    /// The app around this plug-in (NepalKit.app/Contents/PlugIns/…), whose asset catalog has the artwork.
     private let app = Bundle(url: Bundle(for: DockTilePlugIn.self).bundleURL
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent())
     private var dockTile: NSDockTile?
@@ -35,7 +31,6 @@ final class DockTilePlugIn: NSObject, NSDockTilePlugIn {
         ]
     }
 
-    /// Draws today, then again after each Nepal midnight.
     private func keepDated() async {
         while !Task.isCancelled {
             draw()

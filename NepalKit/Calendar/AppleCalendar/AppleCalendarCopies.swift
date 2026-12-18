@@ -6,9 +6,6 @@ import NepalKitStore
 import Observation
 import os
 
-/// Keeps the NepalKit calendar in Apple Calendar in step with the events marked
-/// "Show in Apple Calendar": when they change, and after each midnight as the
-/// two years ahead move on.
 @MainActor
 final class AppleCalendarCopies {
     private let appleCalendar: AppleCalendarModel
@@ -30,7 +27,6 @@ final class AppleCalendarCopies {
         self.now = now
     }
 
-    /// One pass: the copies the marked events want, against those saved.
     @discardableResult
     func sync() async -> Int {
         let zone = settings.timeZone
@@ -42,7 +38,6 @@ final class AppleCalendarCopies {
         }
     }
 
-    /// Syncs, then again after each change or Nepal midnight, until cancelled.
     func keepSynced(settle: Duration = settleInterval) async {
         while !Task.isCancelled {
             let changed = AsyncStream<Void> { continuation in
@@ -65,7 +60,6 @@ final class AppleCalendarCopies {
                 group.cancelAll()
                 return first
             }
-            // A burst of edits, such as a picture's dates, settles into one pass.
             if didChange { try? await Task.sleep(for: settle) }
         }
     }

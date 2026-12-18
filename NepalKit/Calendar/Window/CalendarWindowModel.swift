@@ -8,19 +8,15 @@ import os
 struct CalendarChip: Hashable {
     let title: String
     let kind: ObservanceKind
-    /// What it stands for, to select and show; nil for a month's first day.
     var item: CalendarItem?
 }
 
-/// The calendar window's state. It pages its own month, separately from the popover's.
 @MainActor
 @Observable
 final class CalendarWindowModel {
     let grid: MonthGridModel
     private(set) var selected: MonthGridDay?
-    /// The event or observance clicked, as Calendar selects an event.
     private(set) var selectedItem: CalendarItem?
-    /// An own event that repeats, waiting for the person to confirm deleting every date.
     var eventToConfirmDeleting: PersonalEvent?
     var showsFestivals: Bool {
         didSet { store?.calendarShowsFestivals = showsFestivals }
@@ -31,20 +27,15 @@ final class CalendarWindowModel {
     var showsInspector = true
     var viewMode: CalendarViewMode = .month
     var showsNewEventSheet = false
-    /// The person's own saved dates.
     let personalEvents: PersonalEventsModel?
     var searchText = ""
-    /// The person's Apple Calendar events, when NepalKit may read them.
     let appleCalendar: AppleCalendarModel?
-    /// Answers the search as a question: "next Purnima", "in 10 days".
     let ask: AskModel?
-    /// Reads dates off a picture of an invitation or a patro page.
     let paper: PaperImportModel?
     private let store: SettingsStore?
 
     static let chipLimit = 3
 
-    /// With a store, the Festivals and Public holidays filters are remembered.
     init(
         grid: MonthGridModel, store: SettingsStore? = nil, appleCalendar: AppleCalendarModel? = nil,
         personalEvents: PersonalEventsModel? = nil, ask: AskModel? = nil, paper: PaperImportModel? = nil
@@ -68,7 +59,6 @@ final class CalendarWindowModel {
 
     var holidayCount: Int { shownDays.filter(\.isNationwideHoliday).count }
 
-    /// Reads the Apple Calendar events for every day the grid shows.
     func loadEvents() {
         let days = grid.weeks.joined().compactMap { $0 }
         guard let first = days.first, let last = days.last else { return }
@@ -76,16 +66,13 @@ final class CalendarWindowModel {
         personalEvents?.load(from: first.bikramSambat, through: last.bikramSambat)
     }
 
-    /// The day the day view shows: the selected one, or today.
     var shownDay: MonthGridDay? { selected ?? Self.todayCell(in: grid) }
 
-    /// The week the week view shows: the grid's row with the shown day in it.
     var shownWeek: [MonthGridDay] {
         let rows = grid.weeks.map { $0.compactMap { $0 } }
         return rows.first { $0.contains { $0.bikramSambat == shownDay?.bikramSambat } } ?? rows.first ?? []
     }
 
-    /// Moves the shown day by `days`, paging the month when it leaves it.
     func move(byDays days: Int) {
         guard let target = shownDay?.gregorian.advanced(byDays: days),
               let date = BikramSambatDate(target, in: grid.dataset)
@@ -94,7 +81,6 @@ final class CalendarWindowModel {
         selected = grid.weeks.joined().compactMap { $0 }.first { $0.isInShownMonth && $0.bikramSambat == date }
     }
 
-    /// One step back (-1) or forward (+1): a day, a week, a month or a year.
     func step(_ direction: Int) {
         switch viewMode {
         case .day: move(byDays: direction)
@@ -114,8 +100,6 @@ final class CalendarWindowModel {
         }
     }
 
-    /// What the sidebar's search finds.
-    /// An answer to the search as a question comes first.
     func searchResults(settings: DisplaySettings) -> [CalendarSearchResult] {
         Performance.measure("Search") { findResults(settings: settings) }
     }
@@ -129,35 +113,28 @@ final class CalendarWindowModel {
         return answers + found.filter { !answers.contains($0) }
     }
 
-    /// Shows and selects `date`.
     func go(to date: BikramSambatDate) {
         grid.show(MonthGridMonth(year: date.year, month: date.month))
         selected = grid.weeks.joined().compactMap { $0 }.first { $0.isInShownMonth && $0.bikramSambat == date } ?? selected
     }
 
-    /// A draft for the new event sheet, on the selected day.
     func newEventDraft() -> EventDraft {
         EventDraft(date: shownDay?.bikramSambat ?? grid.today ?? BikramSambatDate(year: grid.shown.year, month: grid.shown.month, day: 1))
     }
 
-    /// Saves each event read off a picture.
     func addEvents(_ drafts: [EventDraft], settings: DisplaySettings) async {
         for draft in drafts { await addEvent(draft, settings: settings) }
     }
 
-    /// Saves a new event. One marked for Apple Calendar reaches the NepalKit
-    /// calendar through AppleCalendarCopies, which keeps its dates there.
     func addEvent(_ draft: EventDraft, settings: DisplaySettings) async {
         personalEvents?.add(draft)
     }
 
-    /// Shows `date` in the month view, as a reminder's link asks.
     func open(_ date: BikramSambatDate) {
         viewMode = .month
         go(to: date)
     }
 
-    /// Zooms from the year into one of its months.
     func open(_ month: MonthGridMonth) {
         grid.show(month)
         viewMode = .month
@@ -202,18 +179,15 @@ final class CalendarWindowModel {
         selectedItem = nil
     }
 
-    /// Selects `item` and the day it was clicked on.
     func select(_ item: CalendarItem, on day: MonthGridDay) {
         selected = day
         selectedItem = item
     }
 
-    /// Whether `item` is the person's own, which they may delete.
     func canDelete(_ item: CalendarItem) -> Bool {
         if case .personal = item { personalEvents != nil } else { false }
     }
 
-    /// Delete, as Calendar does it: at once, or after asking when the event repeats.
     func deleteSelectedEvent() {
         guard case let .personal(event)? = selectedItem, personalEvents != nil else { return }
         if event.repeats == .never { delete(event) } else { eventToConfirmDeleting = event }
@@ -234,19 +208,16 @@ final class CalendarWindowModel {
         selected?.bikramSambat == day.bikramSambat
     }
 
-    /// Whether the day's number takes the holiday colour.
     func marksAsHoliday(_ day: MonthGridDay) -> Bool {
         day.isWeeklyHoliday || (showsHolidays && day.isNationwideHoliday)
     }
 
-    /// The chips a cell shows, at most `chipLimit`, and how many more there are.
     func chips(for day: MonthGridDay, settings: DisplaySettings) -> (shown: [CalendarChip], more: Int) {
         Performance.signposter.emitEvent("Day chips")
         let chips = observanceChips(for: day, settings: settings) + eventChips(for: day) { _ in true }
         return (Array(chips.prefix(Self.chipLimit)), max(0, chips.count - Self.chipLimit))
     }
 
-    /// What the day and week views show above the hours: observances and all-day events.
     func allDayChips(for day: MonthGridDay, settings: DisplaySettings) -> [CalendarChip] {
         observanceChips(for: day, settings: settings) + eventChips(for: day, where: \.isAllDay)
     }
@@ -277,14 +248,12 @@ final class CalendarWindowModel {
         return chips
     }
 
-    /// The Gregorian day under a cell's number, with its month where one starts.
     func gregorianLabel(for day: MonthGridDay, settings: DisplaySettings) -> String {
         let number = settings.digits.format(day.gregorian.day)
         guard day.gregorian.day == 1 || day.bikramSambat.day == 1 else { return number }
         return "\(GregorianDate.monthName(day.gregorian.month).prefix(3)) \(number)"
     }
 
-    /// Today's date in Nepal Time, and its weekday, Gregorian date and time.
     static func todayInNepal(now: Date, settings: DisplaySettings, dataset: CalendarDataset = AppData.dataset)
         -> (date: String, detail: String)? {
         guard let today = BikramSambatDate.today(now: now, timeZone: .nepal, in: dataset),
@@ -296,8 +265,6 @@ final class CalendarWindowModel {
         return (today.formatted(settings), parts.compactMap { $0 }.joined(separator: " \(Strings.weekdaySeparator) "))
     }
 
-    /// Moves today forward at midnight or on a late first open. A selection
-    /// that was on today follows it, into the next month if that month was showing.
     func refreshToday(now: Date) {
         let followsToday = selected?.isToday ?? true
         let wasShowingToday = grid.isShowingTodayMonth

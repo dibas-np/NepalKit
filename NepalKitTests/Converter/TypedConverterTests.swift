@@ -6,7 +6,6 @@ import NepalKitTools
 import Testing
 @testable import NepalKit
 
-/// The popover's converter reads a date typed in either calendar.
 @MainActor
 struct TypedConverterTests {
     private let today = GregorianDate(year: 2026, month: 12, day: 18)

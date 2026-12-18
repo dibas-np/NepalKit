@@ -3,7 +3,6 @@
 import NepalKitCore
 import SwiftUI
 
-/// The Date Converter window: a conversion to copy or add to Calendar, and date math.
 struct ConverterWindow: View {
     static let id = "converter"
 

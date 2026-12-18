@@ -4,9 +4,8 @@ import Foundation
 import Testing
 @testable import NepalKitMCP
 
-/// The date-math, festival and tithi tools, through the server, on 16 December 2026 (1 Poush 2083).
 struct CalendarToolCallTests {
-    private let server = MCPServer(dataset: .v2) { Date(timeIntervalSince1970: 1_797_400_000) } // 2026-12-16 Nepal
+    private let server = MCPServer(dataset: .v2) { Date(timeIntervalSince1970: 1_797_400_000) }
 
     private func call(_ name: String, _ arguments: String) throws -> (text: String, isError: Bool) {
         let line = #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"\#(name)","arguments":\#(arguments)}}"#
@@ -30,6 +29,20 @@ struct CalendarToolCallTests {
         #expect(try call("add_days", #"{"date":"2083-09-01"}"#).isError)
         #expect(try call("days_between", #"{"from":"2083-09-01","to":"2083-09-31"}"#).text.contains("30 days"))
         #expect(try call("add_days", #"{"date":"2083-09-01","days":1,"calendar":"lunar"}"#).isError)
+    }
+
+    @Test func aMissingDateIsNamed() throws {
+        for (arguments, name) in [(#"{"to":"2083-09-01"}"#, "from"), (#"{"from":"2083-09-01"}"#, "to")] {
+            let reply = try call("days_between", arguments)
+            #expect(reply.isError)
+            #expect(try object(reply.text)["error"] as? String == "Missing '\(name)'. Pass it as YYYY-MM-DD.")
+        }
+    }
+
+    @Test func hugeNumbersAreErrorsNotATrap() throws {
+        #expect(try call("add_days", #"{"date":"2083-09-01","days":"9223372036854775807"}"#).isError)
+        #expect(try call("add_days", #"{"date":"2083-09-01","days":"-9223372036854775808"}"#).isError)
+        #expect(try call("ad_to_bs", #"{"date":"99999999999999999-01-01"}"#).isError)
     }
 
     @Test func festivalsAndTithis() throws {

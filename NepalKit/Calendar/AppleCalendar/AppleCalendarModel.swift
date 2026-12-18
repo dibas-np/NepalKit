@@ -6,8 +6,6 @@ import NepalKitCore
 import NepalKitStore
 import Observation
 
-/// The person's Apple Calendar events for the days the calendar window shows,
-/// and which of their calendars to show.
 @MainActor
 @Observable
 final class AppleCalendarModel {
@@ -15,18 +13,15 @@ final class AppleCalendarModel {
     private(set) var calendars: [AppleCalendarInfo] = []
     private(set) var hiddenCalendarIDs: Set<String>
     private(set) var eventsByDay: [GregorianDate: [AppleCalendarEvent]] = [:]
-    /// Moves when Apple Calendar's events, the access to them or the calendars
-    /// shown change, but not when another range of days is loaded, so what
-    /// follows the calendar itself (the reminders) isn't redone on every page.
     private(set) var revision = 0
 
-    /// An event shows on at most this many days.
     static let longestSpan = 62
     static let privacySettingsURL = URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Calendars")!
 
     private let source: any AppleCalendarSource
     private let store: SettingsStore?
     private let notifications: NotificationCenter
+    private let macZone: TimeZone
     @ObservationIgnored private var loaded: LoadedDays?
 
     private struct LoadedDays {
@@ -35,8 +30,12 @@ final class AppleCalendarModel {
         let timeZone: TimeZone
     }
 
-    init(source: any AppleCalendarSource, store: SettingsStore? = nil, notifications: NotificationCenter = .default) {
+    init(
+        source: any AppleCalendarSource, store: SettingsStore? = nil, notifications: NotificationCenter = .default,
+        macZone: TimeZone = .current
+    ) {
         self.source = source
+        self.macZone = macZone
         self.store = store
         self.notifications = notifications
         access = source.access
@@ -58,8 +57,6 @@ final class AppleCalendarModel {
         case failed
     }
 
-    /// Brings the NepalKit calendar's copies in line with `wanted`, asking for
-    /// access the first time something is wanted. Returns how many it changed.
     @discardableResult
     func syncCopies(_ wanted: [CalendarCopy], marked: [PersonalEvent], today: GregorianDate, timeZone: TimeZone) async -> Int {
         if access == .notDetermined, !wanted.isEmpty {
@@ -77,13 +74,10 @@ final class AppleCalendarModel {
         return changed
     }
 
-    /// Repeat, alerts, people and link for `event`, read when its popover opens.
     func details(of event: AppleCalendarEvent) -> AppleEventDetails? {
         source.details(of: event)
     }
 
-    /// Adds `event` to Apple Calendar, asking for access the first time, and
-    /// says how it went, aloud too for VoiceOver.
     func add(
         _ event: CalendarEvent,
         announce: (String) -> Void = { AccessibilityNotification.Announcement($0).post() }
@@ -127,7 +121,6 @@ final class AppleCalendarModel {
         reload()
     }
 
-    /// Reads the events from `first` through `last`, days in `timeZone`.
     func load(from first: GregorianDate, through last: GregorianDate, timeZone: TimeZone) {
         loaded = LoadedDays(first: first, last: last, timeZone: timeZone)
         reload()
@@ -137,7 +130,6 @@ final class AppleCalendarModel {
         eventsByDay[day] ?? []
     }
 
-    /// Reloads whenever Apple Calendar changes, until the task is cancelled.
     func watchChanges() async {
         for await _ in notifications.notifications(named: source.changeNotification).map({ _ in () }) {
             access = source.access
@@ -161,7 +153,6 @@ final class AppleCalendarModel {
         eventsByDay = events(from: loaded.first, through: loaded.last, timeZone: loaded.timeZone)
     }
 
-    /// The shown calendars' events on each of `count` days from `first`, read now.
     func events(from first: GregorianDate, days count: Int, timeZone: TimeZone) -> [GregorianDate: [AppleCalendarEvent]] {
         guard canRead, count > 0, let last = first.advanced(byDays: count - 1) else { return [:] }
         return events(from: first, through: last, timeZone: timeZone)
@@ -174,15 +165,17 @@ final class AppleCalendarModel {
         let shownIDs = Set(source.calendars().map(\.id)).subtracting(hiddenCalendarIDs)
         var byDay: [GregorianDate: [AppleCalendarEvent]] = [:]
         for event in source.events(from: start, to: end, calendarIDs: shownIDs) {
-            for day in Self.days(of: event, in: timeZone) where day >= first && day <= last {
+            for day in Self.days(of: event, in: timeZone, macZone: macZone) where day >= first && day <= last {
                 byDay[day, default: []].append(event)
             }
         }
         return byDay.mapValues { $0.sorted { ($0.isAllDay ? 0 : 1, $0.start) < ($1.isAllDay ? 0 : 1, $1.start) } }
     }
 
-    /// The days an event covers, in `timeZone`. Its end is exclusive.
-    static func days(of event: AppleCalendarEvent, in timeZone: TimeZone) -> [GregorianDate] {
+    static func days(of event: AppleCalendarEvent, in timeZone: TimeZone, macZone: TimeZone = .current) -> [GregorianDate] {
+        // EventKit keeps an all-day event as midnight to midnight on the Mac's
+        // clock, so its days are read there, whatever zone the grid shows.
+        let timeZone = event.isAllDay ? macZone : timeZone
         guard let first = GregorianDate.today(now: event.start, timeZone: timeZone) else { return [] }
         let lastInstant = max(event.start, event.end.addingTimeInterval(-1))
         guard let last = GregorianDate.today(now: lastInstant, timeZone: timeZone) else { return [first] }
@@ -193,7 +186,6 @@ final class AppleCalendarModel {
         return days
     }
 
-    /// "All day", or the event's start and end times in `timeZone`.
     static func timeText(for event: AppleCalendarEvent, in timeZone: TimeZone) -> String {
         guard !event.isAllDay else { return Strings.allDay }
         let style = Date.FormatStyle(date: .omitted, time: .shortened, timeZone: timeZone)

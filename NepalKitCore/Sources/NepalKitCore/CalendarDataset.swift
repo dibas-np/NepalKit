@@ -33,10 +33,7 @@ public struct CalendarDataset: Sendable {
     /// rows do not convert, and Gregorian→BS stops at the first one. Later
     /// rows' start offsets still include their sums.
     let validYears: Set<Int>
-    /// Where each supported year ends, as a day index, in year order, so a day
-    /// index finds its year by binary search rather than a walk from 1975.
     let yearEnds: [Int]
-    /// Day indices below this convert: those before the first year that doesn't.
     let convertibleDays: Int
 
     /// Builds a dataset. Traps unless every year in `supportedRange` has a

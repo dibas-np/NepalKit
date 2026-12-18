@@ -5,7 +5,6 @@ import NepalKitCore
 import NepalKitStore
 import SwiftUI
 
-/// What a chip in the calendar stands for, to select and show in full.
 enum CalendarItem: Hashable {
     case festival(Festival)
     case publicHoliday
@@ -13,7 +12,6 @@ enum CalendarItem: Hashable {
     case apple(AppleCalendarEvent)
 }
 
-/// A calendar item in full: its title, its day and what else NepalKit knows.
 struct CalendarItemDetail: Equatable {
     struct Fact: Hashable {
         let label: String
@@ -25,17 +23,14 @@ struct CalendarItemDetail: Equatable {
     let date: String
     let facts: [Fact]
     var notes: String?
-    /// Time, repeat and alerts, under the date.
     var schedule: [String] = []
     var location: String?
-    /// The video call, which the popover offers to join.
     var call: URL?
     var people: [EventAttendee] = []
     var calendar: String?
 }
 
 extension CalendarWindowModel {
-    /// The switch that shows an own event in the NepalKit calendar; nil for other items.
     func appleCalendarSwitch(for item: CalendarItem) -> Binding<Bool>? {
         guard case let .personal(event) = item, let personalEvents else { return nil }
         return Binding(
@@ -44,7 +39,6 @@ extension CalendarWindowModel {
         )
     }
 
-    /// `item` in full, as it falls on `day`.
     func detail(for item: CalendarItem, on day: MonthGridDay, settings: DisplaySettings) -> CalendarItemDetail {
         let dayDetail = grid.detail(for: day, settings: settings)
         let date = "\(dayDetail.bikramSambat) · \(dayDetail.gregorian)"
@@ -72,7 +66,6 @@ extension CalendarWindowModel {
             facts.append(Fact(label: Strings.appleWatchLabel, value: event.showsOnWatch ? Strings.shownValue : Strings.hiddenValue))
             return CalendarItemDetail(title: event.title, kind: .personalEvent, date: date, facts: facts)
         case let .apple(event):
-            // Laid out as Calendar's own popover: when, where, the call, who, which calendar, notes.
             let more = appleCalendar?.details(of: event)
             let location = event.location.flatMap { $0.isEmpty ? nil : $0 }
             var schedule = [AppleCalendarModel.timeText(for: event, in: grid.timeZone)]

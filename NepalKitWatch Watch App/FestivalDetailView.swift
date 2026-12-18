@@ -4,7 +4,6 @@ import NepalKitCore
 import NepalKitWatchSupport
 import SwiftUI
 
-/// One festival: when it falls in both calendars, and Remind me.
 struct FestivalDetailView: View {
     let row: WatchFestivalRow
     @State private var status: String?

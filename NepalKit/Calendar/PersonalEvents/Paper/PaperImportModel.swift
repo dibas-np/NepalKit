@@ -6,27 +6,21 @@ import NepalKitCore
 import NepalKitTools
 import Observation
 
-/// A date found on paper, to add as an event once the person confirms it.
 struct PaperCandidate: Identifiable, Equatable {
     let id = UUID()
     var title: String
     let date: BikramSambatDate
-    /// The line it was read from.
     var line = ""
     var isIncluded = true
 }
 
-/// Paper to calendar: reads an invitation or a patro page, finds its dates
-/// with NepalKit's own parser, and adds the ones the person keeps.
 @MainActor
 @Observable
 final class PaperImportModel {
     var candidates: [PaperCandidate] = []
     var addsToAppleCalendar = false
     private(set) var isReading = false
-    /// The read in progress has taken longer than `slowAfter`.
     private(set) var isSlow = false
-    /// The last picture had no date NepalKit could read.
     private(set) var foundNothing = false
     var isShowing = false
 
@@ -46,14 +40,12 @@ final class PaperImportModel {
         self.slowAfter = slowAfter
     }
 
-    /// Readies the reader once, when the first picture is dragged over the window.
     func prepare() async {
         guard !isPrepared else { return }
         isPrepared = true
         await reader.prepare()
     }
 
-    /// Reads `picture` and shows what it found.
     func read(_ picture: PaperPicture?) async {
         isShowing = true
         isReading = true
@@ -81,7 +73,6 @@ final class PaperImportModel {
         }
     }
 
-    /// The drafts for the dates the person kept.
     func chosenDrafts() -> [EventDraft] {
         candidates.filter(\.isIncluded).map { candidate in
             var draft = EventDraft(date: candidate.date, title: candidate.title)

@@ -3,7 +3,6 @@
 import NepalKitCore
 import SwiftUI
 
-/// The greeting card itself, drawn flat so it renders as an image.
 struct GreetingCardView: View {
     let card: GreetingCard
     let settings: DisplaySettings
@@ -34,7 +33,6 @@ struct GreetingCardView: View {
     }
 }
 
-/// The festival detail's greeting card section: the card, who it's from, its style, and Share.
 struct GreetingCardSection: View {
     let item: FestivalItem
     let settings: DisplaySettings

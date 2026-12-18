@@ -3,20 +3,13 @@
 import AppKit
 import SwiftUI
 
-/// NepalKit uses the system's colours, so they follow Dark Mode, Increase Contrast
-/// and the accent colour the user picks.
 extension ShapeStyle where Self == Color {
-    /// Today's marker and its date, as text or a line.
     static var today: Color { .readableRed }
 
-    /// Saturdays and public holidays.
     static var holiday: Color { .readableRed }
 
-    /// The red behind white text: the date card and today's marker.
     static var todayFill: Color { .againstWhite(.red) }
 
-    /// The system red as text, adjusted only as far as 4.5:1 needs: darkened for
-    /// white in Light Mode, lightened for dark glass in Dark Mode.
     private static var readableRed: Color {
         let light = NSColor(Color.againstWhite(.red))
         let dark = NSColor(Color.againstDarkGlass(.red))
@@ -25,9 +18,6 @@ extension ShapeStyle where Self == Color {
         })
     }
 
-    /// A system colour, darkened only as far as it needs to contrast 4.5:1 with
-    /// white (aiming at 4.8:1), the same in either appearance: for a fill behind
-    /// white text, or text on white. White on the system red is about 3.4:1.
     static func againstWhite(_ color: Color) -> Color {
         var light = EnvironmentValues()
         light.colorScheme = .light
@@ -41,8 +31,6 @@ extension ShapeStyle where Self == Color {
         ))
     }
 
-    /// A system colour as Dark Mode draws it, lightened only as far as it needs to
-    /// contrast 4.5:1 with dark glass (#363636, aiming at 4.8:1).
     static func againstDarkGlass(_ color: Color) -> Color {
         var dark = EnvironmentValues()
         dark.colorScheme = .dark
@@ -58,7 +46,6 @@ extension ShapeStyle where Self == Color {
 }
 
 extension Color.Resolved {
-    /// Relative luminance, as WCAG measures contrast.
     var luminance: Float {
         0.2126 * linearRed + 0.7152 * linearGreen + 0.0722 * linearBlue
     }

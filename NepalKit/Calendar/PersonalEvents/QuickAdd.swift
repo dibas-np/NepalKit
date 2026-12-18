@@ -4,8 +4,6 @@ import Foundation
 import NepalKitCore
 import NepalKitStore
 
-/// Reads a line such as "Hajurba's birthday Kartik 4" or "Dentist 21 October"
-/// into a draft: the date in either calendar, and the rest as its title.
 enum QuickAdd {
     static func parse(_ text: String, today: BikramSambatDate, dataset: CalendarDataset = AppData.dataset) -> EventDraft? {
         let latin = CalendarSearch.latinDigits(text)
@@ -14,29 +12,26 @@ enum QuickAdd {
             ?? detectedDate(in: latin, dataset: dataset)
         guard let date else { return nil }
         let title = titleWords(latin).joined(separator: " ")
-        let isBirthday = title.localizedStandardContains("birthday") || title.contains("जन्मदिन")
+        let isBirthday = title.localizedStandardContains("birthday") || title.localizedStandardContains("जन्मदिन")
         return EventDraft(date: date, title: title, repeats: isBirthday ? .yearlyOnTithi : .never)
     }
 
     private static let relativeDays = ["today": 0, "tomorrow": 1, "yesterday": -1]
 
-    /// "today", "tomorrow" or "yesterday", counted from `today`.
     private static func relativeDate(in text: String, today: BikramSambatDate, dataset: CalendarDataset) -> BikramSambatDate? {
         let offset = text.split(whereSeparator: \.isWhitespace).lazy
             .compactMap { relativeDays[$0.lowercased().trimmingCharacters(in: .punctuationCharacters)] }.first
         return offset.flatMap { DateMath.adding($0, to: today, in: dataset) }
     }
 
-    /// A written-out Gregorian date Foundation recognises, such as "next Friday".
     private static func detectedDate(in text: String, dataset: CalendarDataset) -> BikramSambatDate? {
         guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue),
               let match = detector.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
               let found = match.date
         else { return nil }
-        return BikramSambatDate.today(now: found, timeZone: .nepal, in: dataset)
+        return BikramSambatDate.today(now: found, timeZone: match.timeZone ?? .current, in: dataset)
     }
 
-    /// The words that aren't part of the date.
     private static func titleWords(_ text: String) -> [String] {
         let months = Set((BikramSambatDate.monthNames(style: .transliterated) + BikramSambatDate.monthNames(style: .nepali)
             + GregorianDate.monthNames).map { $0.lowercased() })

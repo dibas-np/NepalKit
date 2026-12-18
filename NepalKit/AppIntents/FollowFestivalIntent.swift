@@ -2,8 +2,6 @@
 // Copyright (C) 2026 Dibas Sigdel
 import AppIntents
 
-/// "Remind me about Maghe Sankranti": follows a festival, so NepalKit reminds
-/// you two days before it.
 struct FollowFestivalIntent: AppIntent {
     static let title: LocalizedStringResource = "Remind me about a festival"
 
@@ -16,7 +14,6 @@ struct FollowFestivalIntent: AppIntent {
     @Parameter(title: "Festival")
     var festival: FestivalEntity
 
-    /// The app's festivals, set at launch.
     @MainActor static var festivals: FestivalsModel?
 
     static var parameterSummary: some ParameterSummary { Summary("Remind me about \(\.$festival)") }

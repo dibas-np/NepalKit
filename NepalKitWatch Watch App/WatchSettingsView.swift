@@ -5,7 +5,6 @@ import NepalKitWatchSupport
 import SwiftUI
 import WidgetKit
 
-/// Numerals, month names and the evening alerts, for the Watch app.
 struct WatchSettingsView: View {
     @AppStorage(WatchSettings.digitsKey, store: WatchSettings.store) private var digits = DisplaySettings.watch.digits.rawValue
     @AppStorage(WatchSettings.monthNamesKey, store: WatchSettings.store) private var monthNames = DisplaySettings.watch.monthNames.rawValue

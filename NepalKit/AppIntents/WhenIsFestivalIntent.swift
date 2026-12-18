@@ -5,7 +5,6 @@ import NepalKitCore
 import NepalKitStore
 import SwiftUI
 
-/// "When is Maghe Sankranti?": the next date of a festival, in both calendars.
 struct WhenIsFestivalIntent: AppIntent {
     static let title: LocalizedStringResource = "When is a festival"
 

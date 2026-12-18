@@ -31,7 +31,6 @@ public enum PaperDates {
         return found
     }
 
-    /// The line's own words with the date and its trimmings taken out, in the line's spelling.
     private static func remainder(of line: String, without reading: AskParser.Reading<AskDate>) -> String {
         let words = AskParser.words(line)
         let dateWords = Set(reading.used.map { words[$0] })
@@ -43,7 +42,6 @@ public enum PaperDates {
         .trimmingCharacters(in: .punctuationCharacters.union(.whitespaces))
     }
 
-    /// Words around a printed date: "साल", "गते", weekdays, filler.
     private static let noise: Set<String> = {
         var words = AskVocabulary.filler.union(AskVocabulary.suffixes).union(["साल", "गते", "मिति", "बार", "date", "dated"])
         for style in MonthNameStyle.allCases {

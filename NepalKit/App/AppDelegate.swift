@@ -6,8 +6,6 @@ import NepalKitStore
 import os
 import UserNotifications
 
-/// Puts the menu bar item in place once AppKit has finished launching, and
-/// opens what a reminder links to.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     static var statusItem: StatusItemController?
@@ -45,9 +43,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         [.banner, .sound]
     }
 
-    /// A click on NepalKit in the Dock or in Applications, with no window open,
-    /// opens the calendar on today. The link goes to this copy of the app, not
-    /// whichever copy Launch Services would pick.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
         guard !hasVisibleWindows, let today = BikramSambatDate.today() else { return true }
         let link = AppLink.calendar(today).url
@@ -55,7 +50,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         return false
     }
 
-    /// NepalKit lives in the menu bar, so closing its last window, or the popover, doesn't quit it.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
     }

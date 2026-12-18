@@ -91,7 +91,6 @@ public struct WatchReminder: Hashable, Sendable {
         return calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day, hour: morningHour))
     }
 
-    /// 6 PM on the day before `day`, where the wearer is.
     private static func evening(before day: GregorianDate, in zone: TimeZone) -> Date? {
         guard let eve = day.advanced(byDays: -1) else { return nil }
         var calendar = Calendar(identifier: .gregorian)

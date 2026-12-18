@@ -5,12 +5,9 @@ import NepalKitCore
 import NepalKitStore
 import Observation
 
-/// The first-run choices: how dates look, whose time to keep, whether to show
-/// Apple Calendar events, and whether to send reminders.
 @MainActor
 @Observable
 final class OnboardingModel {
-    /// Cities many Nepali families keep time with, by time zone, named as people say them.
     static let suggestedCities = ["Australia/Sydney", "Asia/Qatar", "Europe/London", "Asia/Tokyo", "Asia/Dubai", "America/New_York"]
     private static let cityNames = ["Asia/Qatar": "Doha"]
 
@@ -19,6 +16,7 @@ final class OnboardingModel {
     }
 
     var digits: DigitScript
+    private let initialDigits: DigitScript
     private(set) var chosenCities: Set<String> = []
     var remindsMe = true
 
@@ -38,14 +36,22 @@ final class OnboardingModel {
         self.appleCalendar = appleCalendar
         self.reminders = reminders
         digits = settings.digits
+        initialDigits = settings.digits
     }
 
-    /// Whether this Mac hasn't been through the first-run choices yet.
-    static func isNeeded(store: SettingsStore) -> Bool { !store.onboardingCompleted }
+    /// Whether to welcome someone. Saved settings mean they've used NepalKit
+    /// before, so the welcome is marked done instead.
+    static func isNeeded(store: SettingsStore) -> Bool {
+        guard !store.onboardingCompleted else { return false }
+        guard !store.hasSavedSettings else {
+            store.onboardingCompleted = true
+            return false
+        }
+        return true
+    }
 
     var calendarAccess: CalendarAccess { appleCalendar?.access ?? .denied }
 
-    /// "मंसिर २९" or "Mangsir 29", as each choice would show today.
     func sample(_ digits: DigitScript, today: BikramSambatDate) -> String {
         today.formatted(Self.settings(for: digits), includesYear: false)
     }
@@ -60,9 +66,8 @@ final class OnboardingModel {
         await appleCalendar?.requestAccess()
     }
 
-    /// Saves the choices and remembers that they've been made.
     func finish() async {
-        settings.save(Self.settings(for: digits))
+        if digits != initialDigits { settings.save(Self.settings(for: digits)) }
         let known = Set(family?.members.map(\.timeZoneIdentifier) ?? [])
         for identifier in Self.suggestedCities where chosenCities.contains(identifier) && !known.contains(identifier) {
             guard let zone = TimeZone(identifier: identifier) else { continue }
@@ -79,7 +84,6 @@ final class OnboardingModel {
         }
     }
 
-    /// Devanagari digits go with Nepali month names, Latin with transliterated ones.
     static func settings(for digits: DigitScript) -> DisplaySettings {
         DisplaySettings(digits: digits, monthNames: digits == .devanagari ? .nepali : .transliterated)
     }

@@ -151,7 +151,6 @@ final class MenuBarModel {
         }
     }
 
-    /// Refreshes at sunrise in Kathmandu too, where the tithi can change.
     private func scheduleSunriseFire() {
         sunriseTimer?.invalidate()
         guard let sunrise = NewDayStart.nextSunrise(after: now) else { return }

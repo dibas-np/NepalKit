@@ -9,15 +9,12 @@ import NepalKitCore
 final class DisplaySettingsModel {
     private(set) var settings: DisplaySettings
     private(set) var timeReference: TimeReference
-    /// When today's tithi takes over; the date still changes at midnight.
     var newDayStart: NewDayStart {
         didSet { store.save(newDayStart) }
     }
 
     private let store: SettingsStore
     @ObservationIgnored private var timeReferenceObservers: [@MainActor (TimeReference) -> Void] = []
-    /// Called after any setting is saved here or arrives from another device,
-    /// so the widgets can redraw.
     @ObservationIgnored var onSave: (@MainActor () -> Void)?
 
     init(store: SettingsStore? = nil) {
@@ -30,7 +27,6 @@ final class DisplaySettingsModel {
 
     var timeZone: TimeZone { timeReference.timeZone }
 
-    /// Takes the digits and month names saved elsewhere, such as by another Mac.
     func reload() {
         let saved = store.settings
         guard saved != settings else { return }

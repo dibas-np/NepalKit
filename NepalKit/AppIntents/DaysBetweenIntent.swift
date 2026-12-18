@@ -4,7 +4,6 @@ import AppIntents
 import NepalKitCore
 import NepalKitTools
 
-/// How many days lie between two dates.
 struct DaysBetweenIntent: AppIntent {
     static let title: LocalizedStringResource = "Count days between dates"
 

@@ -3,7 +3,6 @@
 import NepalKitCore
 import SwiftUI
 
-/// Numerals, month names, the time zone NepalKit follows, startup and Siri.
 struct GeneralSettingsView: View {
     @Bindable var settings: DisplaySettingsModel
     @Bindable var loginItem: LoginItemModel
@@ -14,8 +13,6 @@ struct GeneralSettingsView: View {
     var body: some View {
         Form {
             Section(Strings.numbersAndNamesSection) {
-                // A radio group shows its label inline, so the title and its line
-                // under it sit in a LabeledContent with the choices beside them.
                 LabeledContent {
                     Picker(Strings.digitScriptLabel, selection: $settings.digits) {
                         Text(verbatim: "0–9").tag(DigitScript.latin).accessibilityLabel(Strings.digitsLatinSpoken)
@@ -84,7 +81,6 @@ struct GeneralSettingsView: View {
         }
     }
 
-    /// This month, so the month-name choices show a name the person will see today.
     private var shownMonth: Int {
         BikramSambatDate.today(timeZone: settings.timeZone)?.month ?? 1
     }

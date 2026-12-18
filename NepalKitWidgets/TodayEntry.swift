@@ -5,7 +5,6 @@ import NepalKitCore
 import NepalKitStore
 import WidgetKit
 
-/// What the Today widget shows at one moment.
 struct TodayEntry: TimelineEntry {
     let date: Date
     let today: BikramSambatDate?
@@ -30,7 +29,6 @@ struct TodayEntry: TimelineEntry {
     var link: URL? { today.map { AppLink.calendar($0).url } }
 }
 
-/// A new entry at each midnight, when the date changes.
 struct TodayProvider: TimelineProvider {
     func placeholder(in context: Context) -> TodayEntry { TodayEntry(date: .now) }
 
@@ -40,7 +38,9 @@ struct TodayProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<TodayEntry>) -> Void) {
         let entry = TodayEntry(date: .now)
-        let next = entry.timeZone.nextMidnight(after: entry.date) ?? entry.date.addingTimeInterval(3600)
-        completion(Timeline(entries: [entry], policy: .after(next)))
+        guard let midnight = entry.timeZone.nextMidnight(after: entry.date) else {
+            return completion(Timeline(entries: [entry], policy: .after(entry.date.addingTimeInterval(3600))))
+        }
+        completion(Timeline(entries: [entry, TodayEntry(date: midnight)], policy: .after(midnight)))
     }
 }

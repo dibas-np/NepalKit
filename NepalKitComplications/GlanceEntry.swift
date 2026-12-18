@@ -7,7 +7,6 @@ struct GlanceEntry: TimelineEntry {
     let date: Date
     let glance: WatchGlance?
 
-    /// Raised on the last day of a month and the eve of a festival, for the Smart Stack.
     var relevance: TimelineEntryRelevance? {
         glance.map { TimelineEntryRelevance(score: $0.relevance) }
     }

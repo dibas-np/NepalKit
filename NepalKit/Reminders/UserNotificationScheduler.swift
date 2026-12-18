@@ -3,7 +3,6 @@
 import Foundation
 import UserNotifications
 
-/// Reminders through the system's notifications.
 final class UserNotificationScheduler: ReminderScheduling {
     static let openMonthAction = "nepalkit.open-month"
     private let center = UNUserNotificationCenter.current()

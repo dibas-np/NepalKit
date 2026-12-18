@@ -4,9 +4,6 @@ import Foundation
 import NepalKitCore
 import NepalKitStore
 
-/// The morning brief: the day and its tithi, then what it holds, most
-/// important first: a holiday or festival, the person's own events, their
-/// Apple Calendar events, and the next festival. Fixed rules; no model.
 struct DailyBrief: Equatable {
     static let lineLimit = 4
     static let appleEventLimit = 3

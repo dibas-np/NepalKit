@@ -56,7 +56,6 @@ struct SettingsView: View {
         }
     }
 
-    /// The sidebar's selection, kept in the history so back and forward work.
     private var selection: Binding<SettingsTab?> {
         Binding(get: { history.current }, set: { if let page = $0 { history.visit(page) } })
     }
@@ -94,8 +93,6 @@ struct SettingsView: View {
     }
 }
 
-/// The pages, in groups with space between, each with its coloured tile, and a
-/// search that narrows them, as System Settings shows them.
 private struct SettingsSidebar: View {
     @Binding var selection: SettingsTab?
     @Binding var search: String
@@ -116,7 +113,6 @@ private struct SettingsSidebar: View {
         .focused($focused)
         .onAppear { focused = true }
         .searchable(text: $search, placement: .sidebar, prompt: Strings.searchSettingsPrompt)
-        // The first page a search finds opens, so typing then Return lands on it.
         .onChange(of: search) {
             if let first = groups.first?.tabs.first, !search.isEmpty, !groups.contains(where: { $0.tabs.contains { $0 == selection } }) {
                 selection = first
@@ -125,7 +121,6 @@ private struct SettingsSidebar: View {
     }
 }
 
-/// A page's glyph, white on its colour, in a rounded square.
 private struct SettingsTile: View {
     let tab: SettingsTab
 

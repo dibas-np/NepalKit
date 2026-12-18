@@ -91,7 +91,6 @@ final class MonthGridModel {
         shown = shown.next
     }
 
-    /// Shows `month`, held to the supported range.
     func show(_ month: MonthGridMonth) {
         shown = min(max(month, first), last)
     }

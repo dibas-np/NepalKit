@@ -22,6 +22,7 @@ enum Symbols: String, CaseIterable {
     case sunrise = "sunrise"
     case copy = "doc.on.doc"
     case share = "square.and.arrow.up"
+    case swapDirection = "arrow.up.arrow.down"
     case festivals = "sparkles"
     case add = "plus"
     case remove = "minus"

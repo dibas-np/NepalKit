@@ -2,7 +2,6 @@
 // Copyright (C) 2026 Dibas Sigdel
 import SwiftUI
 
-/// What to ask Siri, each also an action in Shortcuts.
 struct SiriSettingsView: View {
     @Environment(\.openURL) private var openURL
 

@@ -6,7 +6,6 @@ import SwiftUI
 import Testing
 @testable import NepalKit
 
-/// Apple Calendar without EventKit: what a test says is there.
 final class FakeCalendarSource: AppleCalendarSource {
     var access: CalendarAccess
     var grantsAccess = true
@@ -83,7 +82,6 @@ struct AppleCalendarModelTests {
 
     @Test func eventsLandOnTheirDaysInTheGridsTimeZone() throws {
         let source = FakeCalendarSource()
-        // 20:00 UTC on the 16th is 01:45 on the 17th in Nepal.
         source.storedEvents = [event("Call", from: try instant(16, 20), to: try instant(16, 21))]
         let model = AppleCalendarModel(source: source)
 
@@ -99,13 +97,23 @@ struct AppleCalendarModelTests {
             event("Lunch", from: try instant(11, 12), to: try instant(11, 13)),
             event("Trip", from: try instant(10, 0), to: try instant(13, 0), allDay: true),
         ]
-        let model = AppleCalendarModel(source: source)
+        let model = AppleCalendarModel(source: source, macZone: .gmt)
         model.load(from: december.first, through: december.last, timeZone: .gmt)
 
         #expect((10...12).map { model.events(on: GregorianDate(year: 2026, month: 12, day: $0)).map(\.title) } == [
             ["Trip"], ["Trip", "Lunch"], ["Trip"],
         ])
         #expect(model.events(on: GregorianDate(year: 2026, month: 12, day: 13)).isEmpty)
+    }
+
+    @Test func anAllDayEventKeepsTheMacsDaysWhenTheGridShowsNepal() throws {
+        let newYork = try #require(TimeZone(identifier: "America/New_York"))
+        let start = try #require(CalendarTimeLayout.midnight(GregorianDate(year: 2026, month: 12, day: 10), in: newYork))
+        let trip = event("Trip", from: start, to: start.addingTimeInterval(2 * 86_400), allDay: true)
+
+        #expect(AppleCalendarModel.days(of: trip, in: .nepal, macZone: newYork) == [
+            GregorianDate(year: 2026, month: 12, day: 10), GregorianDate(year: 2026, month: 12, day: 11),
+        ])
     }
 
     @Test func aZeroLengthEventKeepsItsDayAndALongOneIsCapped() throws {
@@ -167,11 +175,11 @@ struct AppleCalendarModelTests {
         model.load(from: december.first, through: december.last, timeZone: .gmt)
         let watcher = Task { await model.watchChanges() }
         defer { watcher.cancel() }
-        try await Task.sleep(for: .milliseconds(50))
 
         source.storedEvents = [event("New", from: try instant(8, 9), to: try instant(8, 10))]
-        center.post(name: FakeCalendarSource.changed, object: nil)
-        for _ in 0..<50 where model.eventsByDay.isEmpty {
+        // Posted until the watcher has subscribed and read it, however long that takes.
+        for _ in 0..<200 where model.eventsByDay.isEmpty {
+            center.post(name: FakeCalendarSource.changed, object: nil)
             try await Task.sleep(for: .milliseconds(10))
         }
 

@@ -42,7 +42,6 @@ struct TodayOverviewTests {
     }
 
     @Test func aFestivalThatIsNotAHolidaySaysFestivalAndNationalDaysAreLeftOut() throws {
-        // Bhanu Jayanti (Ashar 29) is a festival; National Paddy Day (Ashar 15) is a national day only.
         let items = try #require(TodayOverview(BikramSambatDate(year: 2083, month: 3, day: 10), settings: latin)).comingUp(settings: latin)
         #expect(!items.map(\.title).contains("National Paddy Day"))
         let bhanu = try #require(items.first { $0.title == "Bhanu Jayanti" })
@@ -63,7 +62,6 @@ struct TodayOverviewTests {
     }
 
     @Test func atNightTheCardCountsDownToTheNextDate() throws {
-        // 15:56 UTC is 21:41 in Nepal on Mangsir 29.
         let night = TodayOverview.nightCountdown(
             now: try TestDates.utc(2026, 12, 15, 15, 56), timeZone: .nepal, today: mangsir29, settings: latin
         )
@@ -97,7 +95,6 @@ struct TodayOverviewTests {
     }
 
     @Test func beforeSixInTheEveningThereIsNoCountdown() throws {
-        // 12:00 UTC is 17:45 in Nepal.
         #expect(TodayOverview.nightCountdown(
             now: try TestDates.utc(2026, 12, 15, 12, 0), timeZone: .nepal, today: mangsir29, settings: latin
         ) == nil)

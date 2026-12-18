@@ -12,7 +12,6 @@ struct CalendarWindowModelTests {
 
     private static let kartik = { (day: Int) in BikramSambatDate(year: 2083, month: 7, day: day) }
 
-    /// Kartik 2083 with three festivals on two days and one nationwide holiday.
     private func model() throws -> CalendarWindowModel {
         let festivals = FestivalCalendar(years: [2083], entries: [
             Self.kartik(4): [Festival(nepali: "क", english: "First")],
@@ -143,7 +142,6 @@ struct CalendarWindowModelTests {
 
     @Test func atTheMonthsEndTodayAndItsSelectionMoveIntoTheNextMonth() throws {
         let model = try model()
-        // Mangsir 1 begins at 18:15 UTC on 16 November.
         model.refreshToday(now: try TestDates.utc(2026, 11, 16, 18, 30))
         #expect(model.grid.shown == MonthGridMonth(year: 2083, month: 8))
         #expect(model.selected?.bikramSambat == BikramSambatDate(year: 2083, month: 8, day: 1))
@@ -175,7 +173,6 @@ struct CalendarWindowModelTests {
     }
 
     @Test func todayInNepalReadsInNepalTime() throws {
-        // 18:30 UTC is 00:15 the next day in Nepal.
         let today = try #require(CalendarWindowModel.todayInNepal(now: try TestDates.utc(2026, 10, 18, 18, 30), settings: latin))
         #expect(today.date == "2 Kartik 2083")
         #expect(today.detail == "Monday · 19 October 2026 · 00:15 Nepal Time")

@@ -32,7 +32,6 @@ struct CalendarSearchTests {
 
     @Test func numbersAloneOfferBothCalendarsWhenBothExist() {
         #expect(dates("2083-07-04") == [dashami])
-        // BS 2026 is inside the range too, so this reads both ways.
         #expect(dates("2026/10/21").contains(dashami))
         #expect(dates("2026/10/21").count == 2)
         let both = dates("2000-01-01")

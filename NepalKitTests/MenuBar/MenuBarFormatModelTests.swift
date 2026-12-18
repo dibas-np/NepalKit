@@ -241,7 +241,7 @@ struct MenuBarFormatModelTests {
         let model = try fixedModel()
         model.copyToday(settings: DisplaySettings(digits: .devanagari, monthNames: .nepali), to: pasteboard)
         let copied = try #require(pasteboard.string(forType: .string))
-        let today = try #require(BikramSambatDate.today(now: .now, timeZone: .nepal))
+        let today = try #require(BikramSambatDate.today(now: try TestDates.utc(2026, 9, 27, 12, 0), timeZone: .nepal))
         #expect(copied == today.formatted(DisplaySettings(digits: .devanagari, monthNames: .nepali)))
     }
 }

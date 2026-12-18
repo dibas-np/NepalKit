@@ -44,6 +44,7 @@ nonisolated extension Strings {
     static let yourEventsSection = "Your events"
     static let deleteEventLabel = "Delete"
     static let holidayTomorrowTitle = "Tomorrow is a public holiday"
+    static func monthBeginsTitle(_ month: String) -> String { "\(month) begins tomorrow" }
     static func festivalSoonTitle(_ name: String, days: Int) -> String { "\(name) in \(days) days" }
     static let openMonthAction = "Open Month"
     static let remindersSection = "Reminders"
@@ -55,7 +56,7 @@ nonisolated extension Strings {
     static let remindDailyBriefLabel = "Morning brief"
     static let paperTitle = "Dates from the Picture"
     static let paperReading = "Reading the picture…"
-    static let paperReadingSlowly = "When macOS hasn't read Devanagari for a while, the first picture can take up to a minute. After that, pictures read in a moment."
+    static let paperReadingSlowly = "When macOS hasn't read Devanagari for a while, the first picture can take up to a minute. After that, each picture takes a moment."
     static let paperFoundNothing = "NepalKit found no dates in this picture. Try a clearer photo of the invitation or patro page."
     static let paperPickLabel = "Add from Picture"
     static let paperPickHelp = "Find the dates on an invitation or a patro page. You can also drop or paste a picture on the calendar."
@@ -107,7 +108,8 @@ nonisolated extension Strings {
         }
     }
     static func deleteRepeatingTitle(_ title: String) -> String { "Delete “\(title)”?" }
-    static let deleteRepeatingMessage = "It repeats, so every date of it will be deleted."
+    static let deleteRepeatingMessage = "It repeats, so deleting it removes all of its dates."
     static let callWindowTitle = "A good time to call home"
     static func callWindowBody(until: String) -> String { "Everyone is awake until \(until)." }
+    static func callWindowRange(from start: String, to end: String) -> String { "\(start) to \(end)" }
 }

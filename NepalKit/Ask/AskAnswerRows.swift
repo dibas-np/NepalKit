@@ -3,8 +3,6 @@
 import NepalKitCore
 import NepalKitTools
 
-/// An answer as rows to show: each a title, a line of detail and the day it
-/// opens in the calendar.
 enum AskAnswerRows {
     static func rows(_ answer: AskAnswer, settings: DisplaySettings) -> [CalendarSearchResult] {
         switch answer {

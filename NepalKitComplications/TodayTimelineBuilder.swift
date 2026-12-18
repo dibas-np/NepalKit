@@ -18,7 +18,6 @@ struct TodayTimelineBuilder: Sendable {
     let dataset: CalendarDataset
     var resolveDay: @Sendable (GregorianDate) throws -> ResolvedDay
     var nextMidnight: @Sendable (Date) -> Date?
-    /// The numerals and month names the Watch app saved.
     var settings: DisplaySettings = .watch
 
     func build(now: Date) -> BuiltTimeline {

@@ -30,16 +30,14 @@ struct RemindersTests {
     private let latin = DisplaySettings(digits: .latin, monthNames: .transliterated)
     private let scratch = ScratchDefaults()
 
-    /// 16 December 2026, 6 AM in Nepal: 1 Poush 2083.
     private func now() throws -> Date { try TestDates.utc(2026, 12, 16, 0, 15) }
 
     @Test func holidaysAreRemindedTheEveningBefore() throws {
-        let plan = ReminderPlanner(remindsFestivals: false, remindsBirthdays: false)
+        let plan = ReminderPlanner(remindsFestivals: false, remindsBirthdays: false, clockZone: .nepal)
             .plan(events: [], now: try now(), timeZone: .nepal, settings: latin)
         let christmas = try #require(plan.first { $0.id == "holiday-2083-9-10" })
         #expect(christmas.title == "Tomorrow is a public holiday")
         #expect(christmas.category == .month)
-        // 18:00 on 24 December in Nepal is 12:15 UTC.
         #expect(christmas.fireDate == (try TestDates.utc(2026, 12, 24, 12, 15)))
         #expect(christmas.link == AppLink.calendar(BikramSambatDate(year: 2083, month: 9, day: 10)).url)
         #expect(plan.allSatisfy { $0.category == .month })
@@ -48,14 +46,13 @@ struct RemindersTests {
     }
 
     @Test func onlyFollowedFestivalsAreRemindedTwoDaysBefore() throws {
-        var planner = ReminderPlanner(remindsHolidays: false, remindsBirthdays: false)
+        var planner = ReminderPlanner(remindsHolidays: false, remindsBirthdays: false, clockZone: .nepal)
         #expect(planner.plan(events: [], now: try now(), timeZone: .nepal, settings: latin).isEmpty)
         planner.followedFestivals = ["Maghe Sankranti"]
         let plan = planner.plan(events: [], now: try now(), timeZone: .nepal, settings: latin)
         let maghe = try #require(plan.first)
         #expect(maghe.title == "Maghe Sankranti in 2 days")
         #expect(maghe.category == .festivals)
-        // 9 AM on 13 January in Nepal.
         #expect(maghe.fireDate == (try TestDates.utc(2027, 1, 13, 3, 15)))
     }
 
@@ -75,9 +72,30 @@ struct RemindersTests {
         #expect(plan.allSatisfy { $0.category == .birthdays })
     }
 
+    @Test func eachNewMonthIsRemindedTheEveningBefore() throws {
+        let plan = ReminderPlanner(remindsFestivals: false, remindsBirthdays: false, clockZone: .nepal)
+            .plan(events: [], now: try now(), timeZone: .nepal, settings: latin)
+        let falgun = try #require(plan.first { $0.id == "month-2083-11" })
+        let first = try #require(GregorianDate(BikramSambatDate(year: 2083, month: 11, day: 1)))
+        let eve = try #require(first.advanced(byDays: -1).flatMap { CalendarTimeLayout.midnight($0, in: .nepal) })
+        #expect(falgun.title == "\(BikramSambatDate.monthName(11, style: .transliterated)) begins tomorrow")
+        #expect(falgun.category == .month)
+        #expect(falgun.fireDate == eve.addingTimeInterval(18 * 3600))
+        #expect(!ReminderPlanner(remindsHolidays: false, remindsFestivals: false, remindsBirthdays: false)
+            .plan(events: [], now: try now(), timeZone: .nepal, settings: latin).contains { $0.id.hasPrefix("month-") })
+    }
+
+    @Test func remindersComeByTheMacsClockForANepalDay() throws {
+        let london = try #require(TimeZone(identifier: "Europe/London"))
+        let plan = ReminderPlanner(remindsFestivals: false, remindsBirthdays: false, clockZone: london)
+            .plan(events: [], now: try now(), timeZone: .nepal, settings: latin)
+        let christmas = try #require(plan.first { $0.id == "holiday-2083-9-10" })
+        #expect(christmas.fireDate == (try TestDates.utc(2026, 12, 24, 18, 0)))
+    }
+
     @Test func pastMomentsAndTheRangesEndAreLeftOut() throws {
         let late = try TestDates.utc(2026, 12, 24, 13, 0)
-        let plan = ReminderPlanner(remindsFestivals: false, remindsBirthdays: false).plan(events: [], now: late, timeZone: .nepal, settings: latin)
+        let plan = ReminderPlanner(remindsFestivals: false, remindsBirthdays: false, clockZone: .nepal).plan(events: [], now: late, timeZone: .nepal, settings: latin)
         #expect(!plan.contains { $0.id == "holiday-2083-9-10" })
         #expect(ReminderPlanner().plan(events: [], now: try TestDates.utc(2100, 1, 1, 0, 0), timeZone: .nepal, settings: latin).isEmpty)
     }
@@ -103,6 +121,21 @@ struct RemindersTests {
         #expect(scheduler.asked == 1)
         #expect(!store.remindsHolidays && !store.remindsFestivals && !store.remindsBirthdays)
         #expect(!RemindersModel(scheduler: scheduler, settings: settings, store: store).remindsHolidays)
+    }
+
+    @Test func aSwitchTurnedOnElsewhereDoesNotAskHere() async throws {
+        let scheduler = FakeReminderScheduler()
+        let defaults = try scratch.make()
+        let store = SettingsStore(defaults: defaults)
+        store.remindsHolidays = false
+        let model = RemindersModel(scheduler: scheduler, settings: DisplaySettingsModel(store: store), store: store)
+
+        SettingsStore(defaults: defaults).remindsHolidays = true
+        model.reload()
+        await model.pending?.value
+
+        #expect(model.remindsHolidays)
+        #expect(scheduler.asked == 0)
     }
 
     @Test func refusedNotificationsScheduleNothing() async throws {
@@ -131,7 +164,6 @@ struct RemindersTests {
         let upcoming = festivals.upcoming.prefix(3).map(\.self)
         let maghe = try #require(festivals.upcoming.first { $0.festival.english == "Maghe Sankranti" })
 
-        // A burst of changes is planned once, after it settles.
         festivals.setFollowed(true, maghe)
         for festival in upcoming {
             try await Task.sleep(for: .milliseconds(10))
@@ -160,7 +192,6 @@ struct RemindersTests {
         for _ in 0 ..< 100 where scheduler.replaced.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
         let before = scheduler.replaced.count
 
-        // The calendar window loads each month it shows; the reminders don't follow that.
         for month in 1 ... 12 {
             appleCalendar.load(
                 from: GregorianDate(year: 2027, month: month, day: 1), through: GregorianDate(year: 2027, month: month, day: 28),
@@ -170,7 +201,6 @@ struct RemindersTests {
         }
         #expect(scheduler.replaced.count == before)
 
-        // A change in Apple Calendar itself does replan them.
         center.post(name: FakeCalendarSource.changed, object: nil)
         for _ in 0 ..< 100 where scheduler.replaced.count == before { try await Task.sleep(for: .milliseconds(10)) }
         #expect(scheduler.replaced.count > before)

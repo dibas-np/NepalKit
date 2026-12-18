@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Dibas Sigdel
 import CoreData
 import Foundation
+import os
 import SwiftData
 
 /// The SwiftData store of personal events and family members, in the App
@@ -40,9 +41,20 @@ public enum LocalStore {
         func open(_ database: ModelConfiguration.CloudKitDatabase) throws -> ModelContainer {
             try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, url: url, cloudKitDatabase: database))
         }
-        guard syncs, let synced = try? open(CloudSync.database(syncs: true)) else { return try open(.none) }
-        return synced
+        guard syncs else { return try open(.none) }
+        do {
+            return try open(CloudSync.database(syncs: true))
+        } catch {
+            let failure = error as NSError
+            log.error("""
+            iCloud couldn't take the store, keeping it on this device: \(failure.domain, privacy: .public) \(failure.code, privacy: .public), \
+            \(error, privacy: .private)
+            """)
+            return try open(.none)
+        }
     }
+
+    private static let log = Logger(subsystem: "com.dibas.NepalKit.NepalKit", category: "Sync")
 
     /// Each change iCloud brings into a store, so a model can fetch again.
     public static func remoteChanges() -> NotificationCenter.Notifications {

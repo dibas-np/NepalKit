@@ -4,8 +4,6 @@ import AppIntents
 import NepalKitCore
 import NepalKitTools
 
-/// When a tithi next falls: every lunar month, or once a year in a lunar
-/// month, for a tithi birthday or a shraddha.
 struct NextTithiIntent: AppIntent {
     static let title: LocalizedStringResource = "When is a tithi next"
 

@@ -3,7 +3,6 @@
 import NepalKitCore
 import SwiftUI
 
-/// This version, its update checks, and the calendar data it carries.
 struct UpdatesSettingsView: View {
     @Bindable var updates: UpdateCheckModel
     let metadata: AppMetadata

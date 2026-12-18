@@ -4,8 +4,6 @@ import Foundation
 import NepalKitCore
 import Observation
 
-/// The festivals window: upcoming festivals and holidays, filtered and
-/// searched, and the ones the person follows.
 @MainActor
 @Observable
 final class FestivalsModel {
@@ -35,7 +33,6 @@ final class FestivalsModel {
         selectionID = upcoming.first?.id
     }
 
-    /// Takes the followed festivals saved elsewhere, such as by another Mac.
     func reload() {
         if let saved = store?.followedFestivals, saved != followed { followed = saved }
     }
@@ -44,7 +41,6 @@ final class FestivalsModel {
         today = BikramSambatDate.today(now: now, timeZone: timeZone, in: dataset)
     }
 
-    /// Every festival and holiday from today to the end of the data, in order.
     var upcoming: [FestivalItem] {
         let days = Set(festivals.allEntries.map(\.day)).union(holidays.allEntries.map(\.day))
         return days.filter { day in today.map { day >= $0 } ?? true }.sorted().flatMap { day -> [FestivalItem] in
@@ -56,7 +52,6 @@ final class FestivalsModel {
         }
     }
 
-    /// The list after the filter and the search.
     var shown: [FestivalItem] {
         upcoming.filter { item in
             switch filter {
@@ -84,7 +79,6 @@ final class FestivalsModel {
         followed.contains(item.followKey)
     }
 
-    /// Follows the festival with this English name; false when none is ahead.
     @discardableResult
     func follow(named english: String) -> Bool {
         guard let item = upcoming.first(where: { $0.followKey == english }) else { return false }

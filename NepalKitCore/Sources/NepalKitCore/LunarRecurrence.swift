@@ -53,14 +53,11 @@ public enum LunarRecurrence: Hashable, Sendable, Codable {
         from date: BikramSambatDate, count: Int, in dataset: CalendarDataset = .bundled
     ) -> [BikramSambatDate] {
         guard count > 0, let first = GregorianDate(date, in: dataset), let noon = first.noonUTC else { return [] }
-        // Start two days early so a tithi already in force on `date` is found.
         var searchFrom = Astronomy.julianDay(noon) - 2
         var found: [BikramSambatDate] = []
-        // A yearly date needs up to 13 lunar months per occurrence.
         for _ in 0 ..< (count + 1) * 14 {
             guard let occurrence = TithiTimeline.shared.next(tithi, after: searchFrom), let day = occurrence.day else { break }
             searchFrom = occurrence.ends
-            // Compared before converting: most tithis looked at are another month's.
             guard day >= first, matches(occurrence.month) else { continue }
             guard let falls = BikramSambatDate(day, in: dataset) else { break }
             found.append(falls)

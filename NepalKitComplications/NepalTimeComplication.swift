@@ -5,7 +5,6 @@ import NepalKitWatchSupport
 import SwiftUI
 import WidgetKit
 
-/// The time in Nepal, for anyone wearing the Watch elsewhere.
 struct NepalTimeComplication: Widget {
     /// Renaming this removes placed complications from users' faces.
     nonisolated static let kind = "NepalKitNepalTime"
@@ -26,7 +25,6 @@ struct NepalTimeEntry: TimelineEntry {
     var settings = WatchSettings.current
 }
 
-/// Three hours of minutes, then a fresh timeline.
 struct NepalTimeProvider: TimelineProvider {
     func placeholder(in context: Context) -> NepalTimeEntry {
         NepalTimeEntry(date: .now)
@@ -51,7 +49,6 @@ private struct NepalTimeView: View {
     var body: some View {
         Group {
             if family == .accessoryInline {
-                // The design's inline: Nepal's date and time together.
                 Text(WatchNepalTime.dateAndTime(at: date, settings: settings))
             } else {
                 ZStack {

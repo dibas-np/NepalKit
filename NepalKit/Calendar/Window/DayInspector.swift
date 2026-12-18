@@ -113,7 +113,6 @@ struct DayInspector: View {
                         }
                         .accessibilityHint(Strings.addToCalendarHelp)
                     }
-                    // The card is drawn only when it is shared, not on every redraw.
                     ShareLink(item: DaySharePicture(detail: detail, tithi: dayFacts?.tithi), preview: SharePreview(detail.bikramSambat)) {
                         Label(Strings.shareDayLabel, systemImage: Symbols.share.rawValue)
                     }

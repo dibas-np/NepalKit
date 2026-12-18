@@ -5,18 +5,14 @@ import NepalKitStore
 import SwiftData
 import SwiftUI
 
-/// An event on a day of the popover's month: Apple Calendar's or the person's own.
 struct MonthGridEvent: Hashable, Identifiable {
     let id: String
     let title: String
-    /// "11:00 AM – 11:45 AM", or nil all day.
     let time: String?
     let color: Color
 }
 
 extension MonthGridModel {
-    /// The events on each day the grid shows: Apple Calendar's shown calendars,
-    /// then the person's own. Read now, leaving the calendar window's days alone.
     func events(apple: AppleCalendarModel?, personal: PersonalEventsModel?) -> [GregorianDate: [MonthGridEvent]] {
         let days = weeks.joined().compactMap(\.self)
         guard let first = days.first, let last = days.last else { return [:] }

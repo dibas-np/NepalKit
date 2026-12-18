@@ -2,7 +2,6 @@
 // Copyright (C) 2026 Dibas Sigdel
 import Observation
 
-/// Which page the Watch app shows, so a notification can open the Month page.
 @MainActor
 @Observable
 final class WatchNavigation {

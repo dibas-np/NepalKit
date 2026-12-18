@@ -4,7 +4,6 @@ import AppIntents
 import NepalKitCore
 import NepalKitTools
 
-/// The date some days after, or before, another.
 struct AddDaysIntent: AppIntent {
     static let title: LocalizedStringResource = "Add days to a date"
 

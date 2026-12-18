@@ -23,7 +23,6 @@ struct PanchangTests {
         var testDescription: String { name }
     }
 
-    /// Festivals the 2083 Panchanga puts on the day whose sunrise falls in their tithi.
     static let sunriseObservances = [
         Observance("Mata Tirtha Aunsi", 1, 4, lunar: 1, .krishna, 15),
         Observance("Akshaya Tritiya", 1, 7, lunar: 1, .shukla, 3),
@@ -51,9 +50,6 @@ struct PanchangTests {
         Observance("Basanta Panchami", 10, 28, lunar: 10, .shukla, 5),
     ]
 
-    /// Festivals kept in the evening, at night or at midday, on the day their
-    /// tithi begins: the sunrise tithi is the one before it and ends before
-    /// the next sunrise.
     static let laterObservances = [
         Observance("Rishi Panchami", 5, 30, lunar: 5, .shukla, 5),
         Observance("Maha Ashtami", 7, 1, lunar: 6, .shukla, 8),
@@ -82,7 +78,6 @@ struct PanchangTests {
     }
 
     @Test(arguments: [
-        // The new moon of the total solar eclipse of 8 April 2024.
         (BikramSambatDate(year: 2080, month: 12, day: 26), "2024-04-08T18:21:00Z"),
         (BikramSambatDate(year: 2083, month: 1, day: 4), "2026-04-17T11:52:00Z"),
         (BikramSambatDate(year: 2083, month: 1, day: 18), "2026-05-01T17:23:00Z"),
@@ -102,7 +97,6 @@ struct PanchangTests {
         (BikramSambatDate(year: 2083, month: 3, day: 20), LunarMonth(month: 3)),
     ])
     func twentyEightyThreeRepeatsJestha(date: BikramSambatDate, month: LunarMonth) throws {
-        // Krishna, adhik Shukla, adhik Krishna, Shukla, and the next Krishna.
         let day = try #require(DayPanchang(date))
         #expect(day.lunarMonth == month)
     }
@@ -134,7 +128,6 @@ struct PanchangTests {
             let civil = try #require(BikramSambatDate(date))
             let day = try #require(DayPanchang(civil))
             let step = (day.tithi.number - previous.tithi.number + 30) % 30
-            // A tithi can span two sunrises (0) or end between them (2).
             #expect((0 ... 2).contains(step), "\(day.date)")
             #expect(day.sunrise < day.sunset)
             #expect(day.tithiEnds > day.sunrise)

@@ -30,8 +30,6 @@ public struct CalendarTools: Sendable {
         self.init(today: today)
     }
 
-    // MARK: Days
-
     /// The day `input` names, in both calendars.
     public func day(_ input: DayInput) throws(ToolFailure) -> DayFacts {
         try facts(input.resolve(in: dataset))
@@ -56,8 +54,6 @@ public struct CalendarTools: Sendable {
         guard let from = first.daysFromToday, let to = last.daysFromToday else { throw ToolFailure(DayInput.outside(dataset)) }
         return to - from
     }
-
-    // MARK: Festivals
 
     /// The next time a festival or holiday matching `name` falls, from today:
     /// English or Nepali, whole or part of the name.
@@ -98,10 +94,6 @@ public struct CalendarTools: Sendable {
         return days.flatMap { holidays.observances(on: $0, festivals: festivals).map(\.english) }.filter { seen.insert($0).inserted }
     }
 
-    /// Whether every word of the query is in `name`, punctuation aside: "holi
-    /// tarai" finds "Holi (Tarai)". A Latin word must be a whole word of the
-    /// name, or the start of one from five letters, so "Holi" isn't "holiday";
-    /// Devanagari may be part of a word, as names like कागतिहार run together.
     static func name(_ name: String, matches query: String) -> Bool {
         let nameWords = AskParser.words(name), queryWords = AskParser.words(query)
         return !queryWords.isEmpty && queryWords.allSatisfy { word in
@@ -117,8 +109,6 @@ public struct CalendarTools: Sendable {
         UpcomingObservances.next(max(1, min(count, 30)), after: today, dataset: dataset, festivals: festivals, holidays: holidays)
             .compactMap { DayFacts($0.date, today: today, dataset: dataset, festivals: festivals, holidays: holidays) }
     }
-
-    // MARK: Tithi
 
     /// The sunrise tithi, lunar month and nakshatra of `input` at Kathmandu.
     public func tithi(on input: DayInput) throws(ToolFailure) -> TithiFacts {
@@ -144,8 +134,6 @@ public struct CalendarTools: Sendable {
         guard !dates.isEmpty else { throw ToolFailure(DayInput.outside(dataset)) }
         return try dates.map { date throws(ToolFailure) in try facts(date) }
     }
-
-    // MARK: Family
 
     /// The longest stretch of today, in `reference`, when everyone in `zones`
     /// is awake (8 AM to 10 PM where each lives).

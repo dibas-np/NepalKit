@@ -9,7 +9,6 @@ import Testing
 struct FestivalsModelTests {
     private let scratch = ScratchDefaults()
 
-    /// Opened on 16 December 2026, 1 Poush 2083.
     private func model(store: SettingsStore? = nil) throws -> FestivalsModel {
         FestivalsModel(now: try TestDates.utc(2026, 12, 16, 6, 0), store: store)
     }

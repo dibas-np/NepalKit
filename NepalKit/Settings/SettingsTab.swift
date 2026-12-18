@@ -42,7 +42,6 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 
     static let landingTab: SettingsTab = .general
 
-    /// Words a search for this page should find, beyond its title.
     var keywords: [String] {
         switch self {
         case .general: ["numerals", "digits", "Devanagari", "month names", "time zone", "Nepal Time", "login", "startup"]
@@ -56,7 +55,6 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Pages the sidebar keeps together, with space between groups, as System Settings does.
     struct Group: Identifiable {
         let tabs: [SettingsTab]
         var id: SettingsTab? { tabs.first }
@@ -69,7 +67,6 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         Group(tabs: [.updates, .privacy, .about]),
     ]
 
-    /// The sidebar's groups, keeping only pages whose title or keywords match `search`.
     static func groups(matching search: String) -> [Group] {
         let query = search.trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else { return groups }

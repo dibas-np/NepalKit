@@ -22,8 +22,6 @@ struct CalendarMonthView: View {
                         .accessibilityLabel(spokenHeaders[column])
                 }
             }
-            // One container renders every chip's glass together, rather than a
-            // glass pass per chip.
             GlassEffectContainer(spacing: 0) {
                 Grid(horizontalSpacing: 1, verticalSpacing: 1) {
                     ForEach(model.grid.weeks.enumerated(), id: \.offset) { _, week in
@@ -52,15 +50,12 @@ private struct CalendarDayCell: View {
 
     var body: some View {
         let isSelected = model.isSelected(day)
-        // The day is a button under its chips, which are clicked on their own,
-        // as Calendar's events are; a click anywhere else selects the day.
         Button { model.select(day) } label: {
             Color.clear.contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(model.grid.spokenLabel(for: day, settings: settings))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        // An overlay never sizes the row, so every week gets an equal share and extra chips clip.
         .overlay(alignment: .topLeading) {
             CalendarDayCellContent(model: model, day: day, settings: settings)
         }
@@ -128,7 +123,6 @@ private struct CalendarDayNumber: View {
 
 private struct CalendarChipView: View {
     let chip: CalendarChip
-    /// Selected, as Calendar shows a selected event: filled with its colour.
     let isSelected: Bool
 
     var body: some View {

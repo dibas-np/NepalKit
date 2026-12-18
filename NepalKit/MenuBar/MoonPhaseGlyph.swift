@@ -2,7 +2,6 @@
 // Copyright (C) 2026 Dibas Sigdel
 import NepalKitCore
 
-/// The SF Symbols moon phase for a tithi: new moon at Aunsi, full at Purnima.
 nonisolated enum MoonPhaseGlyph {
     static func symbol(for tithi: Tithi) -> Symbols {
         switch tithi.number {

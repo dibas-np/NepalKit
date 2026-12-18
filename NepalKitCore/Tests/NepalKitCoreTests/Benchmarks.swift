@@ -4,8 +4,6 @@ import Foundation
 @testable import NepalKitCore
 import Testing
 
-/// Timings of the calculations the apps lean on, printed for comparing builds.
-/// Run with scripts/benchmark.sh (an optimized build); skipped otherwise.
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["NEPALKIT_BENCHMARK"] != nil))
 struct Benchmarks {
     private func report(_ name: String, repeats: Int = 1, _ work: () throws -> Void) rethrows {

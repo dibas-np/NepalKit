@@ -3,13 +3,10 @@
 import NepalKitCore
 import SwiftUI
 
-/// The day and week views: a column per day with its events placed by time,
-/// all-day events above, and a line at the current time.
 struct CalendarTimeGrid: View {
     @Bindable var model: CalendarWindowModel
     let days: [MonthGridDay]
     let settings: DisplaySettings
-    /// Opens on the working day, from 8 AM.
     @State private var position = ScrollPosition(id: 8, anchor: .top)
 
     var body: some View {
@@ -64,7 +61,6 @@ private struct CalendarTimeGridHeader: View {
             .buttonStyle(.plain)
             .accessibilityLabel(model.grid.spokenLabel(for: day, settings: settings))
             .accessibilityAddTraits(isSelected ? .isSelected : [])
-            // Beside the day's button, not in it, so each is clicked on its own.
             ForEach(model.allDayChips(for: day, settings: settings), id: \.self) { chip in
                 if let item = chip.item {
                     CalendarItemView(model: model, day: day, item: item, settings: settings) { isSelected in

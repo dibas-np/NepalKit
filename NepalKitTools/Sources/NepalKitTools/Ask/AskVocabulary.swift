@@ -2,8 +2,6 @@
 // Copyright (C) 2026 Dibas Sigdel
 import NepalKitCore
 
-/// The words Ask NepalKit knows: NepalKitCore's own names in both scripts,
-/// plus the other spellings people type, all lowercased.
 enum AskVocabulary {
     static let bikramSambatMonths: [String: Int] = table(
         core: { BikramSambatDate.monthName($0, style: $1) }, count: 12,
@@ -35,7 +33,6 @@ enum AskVocabulary {
         return names
     }()
 
-    /// Day of the paksha (1–15); Aunsi is the 15th of Krishna paksha.
     static let tithis: [String: Int] = table(
         core: { Tithi(number: $0)?.name(style: $1) }, count: 15,
         others: [
@@ -79,7 +76,6 @@ enum AskVocabulary {
     ]
     static let bikramSambatMarks: Set<String> = ["bs", "vs", "बिसं", "विसं", "बि", "वि"]
     static let gregorianMarks: Set<String> = ["ad", "ई", "ईसं", "इस्वी", "ईस्वी"]
-    /// Question words dropped before a festival's name is looked up.
     static let filler: Set<String> = [
         "when", "is", "the", "next", "this", "year", "date", "of", "what", "which", "day", "falls", "fall", "does", "in",
         "on", "for", "at", "a", "an", "it", "will", "be",
@@ -87,8 +83,6 @@ enum AskVocabulary {
         "kahile", "कहिले", "हो", "छ", "पर्छ", "पर्ने", "को", "मिति", "आउने", "अर्को", "arko",
     ]
 
-    /// Other names people use for a festival, to the name NepalKit's data
-    /// gives it.
     static let festivalAliases: [String: String] = [
         "festival of lights": "Laxmi Puja", "deepawali": "Laxmi Puja", "dipawali": "Laxmi Puja", "diwali": "Laxmi Puja",
         "deepavali": "Laxmi Puja", "दीपावली": "Laxmi Puja",
@@ -102,7 +96,6 @@ enum AskVocabulary {
         "rakhi": "Raksha Bandhan", "xmas": "Christmas", "mothers day": "Mother's Day", "fathers day": "Father's Day",
     ]
 
-    /// Nepali endings dropped when the word alone is known, as in "आजको" or "दिनपछि".
     static let suffixes = ["को", "का", "की", "मा", "पछि", "सम्म"]
 
     private static func table(core: (Int, MonthNameStyle) -> String?, count: Int, others: [Int: [String]]) -> [String: Int] {

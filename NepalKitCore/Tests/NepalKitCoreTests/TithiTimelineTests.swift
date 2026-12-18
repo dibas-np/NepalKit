@@ -3,11 +3,9 @@
 @testable import NepalKitCore
 import Testing
 
-/// Tithi dates are looked up in a timeline worked out once per lunation.
 struct TithiTimelineTests {
     @Test func eachLunationIsWorkedOutOnceForEveryTithi() throws {
         let timeline = TithiTimeline()
-        // 1 Poush 2083 (16 December 2026, noon UT), and three months after it.
         let start = 2461391.0
         for number in 1 ... 30 {
             let tithi = try #require(Tithi(number: number))
@@ -17,7 +15,6 @@ struct TithiTimelineTests {
                 after = entry.ends
             }
         }
-        // Ninety dates come from five lunations or so, each solved once.
         #expect(timeline.lunationCount <= 6)
     }
 

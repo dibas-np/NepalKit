@@ -3,9 +3,6 @@
 import Testing
 @testable import NepalKitWatchApp
 
-/// The test host is the Watch app itself, with the welcome skipped by the
-/// scheme's `-watchWelcomeSeen YES`: showing each page lays it out for real,
-/// so a page that can't lay out crashes the run.
 @MainActor
 struct WatchPagerTests {
     @Test func everyPageLaysOut() async throws {

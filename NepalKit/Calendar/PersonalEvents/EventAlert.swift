@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
 
-/// When a personal event's reminder comes, at 9 AM Nepal Time.
 enum EventAlert: Int, CaseIterable, Identifiable {
     case none = -1
     case onTheDay = 0
@@ -11,7 +10,6 @@ enum EventAlert: Int, CaseIterable, Identifiable {
 
     var id: Self { self }
 
-    /// Days before the date, or nil for no alert.
     var daysBefore: Int? { self == .none ? nil : rawValue }
 
     init(daysBefore: Int?) {

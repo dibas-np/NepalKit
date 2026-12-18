@@ -3,7 +3,6 @@
 import SwiftUI
 
 extension View {
-    /// Liquid Glass tinted with what a chip marks, readable in either appearance.
     func observanceGlass(_ kind: ObservanceKind, opacity: Double, in shape: some Shape) -> some View {
         modifier(ObservanceGlass(kind: kind, opacity: opacity, shape: shape))
     }

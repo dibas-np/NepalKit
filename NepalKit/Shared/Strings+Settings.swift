@@ -50,7 +50,7 @@ extension Strings {
     static let holidayRemindersDetail = "The evening before, and at each new month"
     static let festivalRemindersDetail = "Two mornings before"
     static let birthdayRemindersDetail = "At the alert you chose for each"
-    static let notificationsFootnote = "Banners and sounds are set in System Settings."
+    static let notificationsFootnote = "Set banners and sounds in System Settings."
     static let notificationSettingsLabel = "Notification Settings…"
     // Family Clocks
     static let todaySection = "Today"
@@ -58,8 +58,8 @@ extension Strings {
     static let meInitials = "Me"
     static func bestTimeToCallShort(_ window: String) -> String { "Best time to call: \(window)" }
     static let nepalTimeCaption = "Nepal Time"
-    static let familyBarsFootnote = "Bars show 8 AM to 10 PM where each person lives. The outlined hours suit everyone."
-    static let peopleFootnote = "Add family and friends abroad to see their time in the popover, widgets and on Apple Watch."
+    static let familyBarsFootnote = "Bars show 8 AM to 10 PM where each person lives. The outlined hours are when everyone is awake."
+    static let peopleFootnote = "Add family and friends abroad to see their time in the popover and widgets."
     static let removePersonLabel = "Remove Person"
     static let moveUpLabel = "Move Up"
     static let moveDownLabel = "Move Down"
@@ -84,7 +84,7 @@ extension Strings {
     static let goesOnlineForValue = "Update checks and iCloud"
     static let dataLivesLabel = "Your data lives"
     static let dataLivesValue = "On this Mac and in your iCloud"
-    static let privacyFootnote = "Events, family clocks and display settings sync through your own iCloud to your other Macs and Apple Watch."
+    static let privacyFootnote = "Events, family clocks and display settings sync through your own iCloud to your other Macs."
     static let keepOnMacSection = "Keep everything on this Mac"
     static let updateChecksLabel = "Update checks"
     static let openUpdatesLabel = "Open Updates"

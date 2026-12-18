@@ -4,7 +4,6 @@ import NepalKitWatchSupport
 import SwiftUI
 import WidgetKit
 
-/// Today's date and the days to the next festival.
 struct NextFestivalComplication: Widget {
     /// Renaming this removes placed complications from users' faces.
     nonisolated static let kind = "NepalKitNextFestival"

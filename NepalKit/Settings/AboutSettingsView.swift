@@ -2,7 +2,6 @@
 // Copyright (C) 2026 Dibas Sigdel
 import SwiftUI
 
-/// NepalKit's icon, name and version, and where its source lives.
 struct AboutSettingsView: View {
     let metadata: AppMetadata
     @Environment(\.openURL) private var openURL

@@ -34,11 +34,6 @@ _VIEW_CONFORMANCE = re.compile(r"^\s*(?:<[^>]*>)?\s*:\s*(View|ToolbarContent)\b"
 
 
 def is_view_only(source: str) -> bool:
-    """Whether every top-level declaration is a SwiftUI View or ToolbarContent struct.
-
-    Previews and comments don't count; anything else, including an extension,
-    keeps the file measured.
-    """
     text = re.sub(r"(?ms)^#if DEBUG\n.*?^#endif\n?", "", source)
     found = False
     for line in text.splitlines():

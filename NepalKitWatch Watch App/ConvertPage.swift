@@ -4,8 +4,6 @@ import NepalKitCore
 import NepalKitWatchSupport
 import SwiftUI
 
-/// Day, month and year wheels the Digital Crown spins, and the date in the other calendar.
-/// A tap on a wheel gives it the crown; the day wheel has it first.
 struct ConvertPage: View {
     private enum Wheel { case day, month, year }
 

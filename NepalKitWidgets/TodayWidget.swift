@@ -5,7 +5,6 @@ import NepalKitStore
 import SwiftUI
 import WidgetKit
 
-/// Today's date, small, or with what's coming up, medium.
 struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "NepalKitToday", provider: TodayProvider()) { entry in
@@ -61,8 +60,7 @@ private struct TodayDateBlock: View {
                 .foregroundStyle(.secondary)
             HStack(spacing: 4) {
                 Text(WidgetCopy.kathmandu)
-                Text(entry.date, style: .time)
-                    .environment(\.timeZone, .nepal)
+                Text(.currentDate, format: Date.FormatStyle(date: .omitted, time: .shortened, timeZone: .nepal))
             }
             .font(.caption2)
             .foregroundStyle(.secondary)

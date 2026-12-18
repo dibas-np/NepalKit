@@ -4,7 +4,6 @@ import Foundation
 import Testing
 @testable import NepalKit
 
-/// How an Apple Calendar event's repeat, alerts and replies read, as Calendar says them.
 struct EventWordingTests {
     @Test func repeatsReadAsCalendarSaysThem() {
         #expect(Strings.repeats(EventRecurrence(frequency: .daily)) == "Repeats daily")

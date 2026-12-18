@@ -2,20 +2,14 @@
 // Copyright (C) 2026 Dibas Sigdel
 import Foundation
 
-/// An event's notes as Calendar shows them: an invitation's divider lines
-/// dropped, links and phone numbers clickable, and the video call found.
 enum EventNotes {
-    /// Services whose links open a video call.
     static let conferenceHosts = [
         "meet.google.com", "zoom.us", "teams.microsoft.com", "teams.live.com", "webex.com", "facetime.apple.com",
         "whereby.com", "meet.jit.si",
     ]
 
-    /// The line Google Calendar puts inside its divider.
     private static let doNotEdit = "Please do not edit this section."
 
-    /// `notes` without divider lines such as Google Meet's "-::~:~::~:~…", and
-    /// without runs of blank lines; nil when nothing is left.
     static func cleaned(_ notes: String?) -> String? {
         guard let notes else { return nil }
         var kept: [Substring] = []
@@ -33,7 +27,6 @@ enum EventNotes {
         line.count >= 8 && line.allSatisfy { "-:~_=*".contains($0) }
     }
 
-    /// `text` with its links and phone numbers made clickable.
     static func linked(_ text: String) -> AttributedString {
         var result = AttributedString(text)
         for match in matches(in: text) {
@@ -47,7 +40,6 @@ enum EventNotes {
         return result
     }
 
-    /// The first video call link in `texts` (the event's URL, location and notes).
     static func conferenceLink(in texts: [String?]) -> URL? {
         for text in texts.compactMap(\.self) {
             for match in matches(in: text) {

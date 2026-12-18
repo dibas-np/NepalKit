@@ -69,7 +69,6 @@ def _expand(value, bundle_id, team=""):
 
 
 def project_team(project_text):
-    """The DEVELOPMENT_TEAM the project signs with, or "" when it names none."""
     match = re.search(r"DEVELOPMENT_TEAM = (\w+);", project_text)
     return match.group(1) if match else ""
 
@@ -226,7 +225,6 @@ def check_mcp_helper(app, run):
 
 
 def check_widget_extension(app, entitlements_path, run):
-    """The widgets: same team, hardened runtime, and exactly their entitlements file."""
     widget = app / WIDGET_EXTENSION
     if not widget.exists():
         return [("FAIL", f"widget extension {WIDGET_EXTENSION} is missing")]

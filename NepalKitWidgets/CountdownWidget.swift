@@ -6,7 +6,6 @@ import NepalKitStore
 import SwiftUI
 import WidgetKit
 
-/// A festival to count down to, chosen when the widget is set up.
 struct FestivalEntity: AppEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Festival"
     static let defaultQuery = FestivalQuery()
@@ -20,7 +19,6 @@ struct FestivalQuery: EntityQuery {
         identifiers.map(FestivalEntity.init(id:))
     }
 
-    /// Every festival ahead, by English name, once each.
     func suggestedEntities() async throws -> [FestivalEntity] {
         guard let today = GregorianDate.today(now: .now, timeZone: .nepal) else { return [] }
         let names = UpcomingObservances.next(400, after: today).flatMap(\.festivals).map(\.english)
@@ -55,8 +53,12 @@ struct CountdownProvider: AppIntentTimelineProvider {
 
     func timeline(for configuration: CountdownConfiguration, in context: Context) async -> Timeline<CountdownEntry> {
         let entry = entry(for: configuration.festival?.id, at: .now)
-        let next = SharedSettings.timeZone().nextMidnight(after: entry.date) ?? entry.date.addingTimeInterval(3600)
-        return Timeline(entries: [entry], policy: .after(next))
+        guard let midnight = SharedSettings.timeZone().nextMidnight(after: entry.date) else {
+            return Timeline(entries: [entry], policy: .after(entry.date.addingTimeInterval(3600)))
+        }
+        // The new day's entry is ready, so the count turns at midnight even if
+        // WidgetKit asks for the next timeline late.
+        return Timeline(entries: [entry, self.entry(for: configuration.festival?.id, at: midnight)], policy: .after(midnight))
     }
 
     private func entry(for festival: String?, at date: Date) -> CountdownEntry {
@@ -102,7 +104,7 @@ struct CountdownWidgetView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } else {
-            Text(entry.festival == nil ? WidgetCopy.chooseFestival : WidgetCopy.beyondRange)
+            Text(entry.festival == nil ? WidgetCopy.chooseFestival : WidgetCopy.noNextDate)
                 .font(.caption)
         }
     }

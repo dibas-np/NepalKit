@@ -16,7 +16,7 @@ nonisolated extension Strings {
     static let bornLabel = "Born"
     static let onLabel = "On"
     static let daysLabel = "Days"
-    static let dateMathFootnote = "Works across the whole supported range, 1975 to 2084 BS. Dates outside it are refused, never guessed."
+    static let dateMathFootnote = "Date math covers the supported range, 1975 to 2084 BS. NepalKit refuses dates outside it rather than guessing."
     static let dateMathOutOfRange = "That date is outside the supported range."
     static func dayCount(_ days: Int, digits: DigitScript) -> String {
         "\(digits.format(days)) \(abs(days) == 1 ? "day" : "days")"

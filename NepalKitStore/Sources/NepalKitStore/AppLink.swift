@@ -19,8 +19,8 @@ public enum AppLink: Equatable, Sendable {
         case .calendar(let date): "\(Self.calendarHost)/\(date.year)-\(date.month)-\(date.day)"
         case .converter: Self.converterHost
         }
-        // swiftlint:disable:next force_unwrapping
-        return URL(string: "\(Self.scheme)://\(path)")!
+        guard let url = URL(string: "\(Self.scheme)://\(path)") else { preconditionFailure("Invalid app link \(path)") }
+        return url
     }
 
     public init?(_ url: URL) {

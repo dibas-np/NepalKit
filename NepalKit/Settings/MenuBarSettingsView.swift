@@ -3,7 +3,6 @@
 import NepalKitCore
 import SwiftUI
 
-/// What the menu bar label shows, previewed as it will look there.
 struct MenuBarSettingsView: View {
     @Bindable var menuBar: MenuBarModel
     @Bindable var settings: DisplaySettingsModel
@@ -76,8 +75,6 @@ struct MenuBarSettingsView: View {
     }
 }
 
-/// A slice of a menu bar with the label in it, the time beside it, and what
-/// VoiceOver will say under it.
 private struct MenuBarPreview: View {
     let menuBar: MenuBarModel
     let settings: DisplaySettings

@@ -4,7 +4,6 @@ import AppKit
 import NepalKitCore
 
 extension ConverterModel {
-    /// The input date in both calendars, when it converts.
     var pair: (bikramSambat: BikramSambatDate, gregorian: GregorianDate)? {
         switch direction {
         case .bsToAD: GregorianDate(bsDate, in: AppData.dataset).map { (bsDate, $0) }
@@ -12,7 +11,6 @@ extension ConverterModel {
         }
     }
 
-    /// Both dates in English or in Nepali, to paste elsewhere.
     func copyText(nepali: Bool) -> String? {
         guard let pair else { return nil }
         let settings = nepali ? DisplaySettings(digits: .devanagari, monthNames: .nepali) : DisplaySettings(digits: .latin, monthNames: .transliterated)

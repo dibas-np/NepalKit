@@ -3,14 +3,12 @@
 import NepalKitCore
 import SwiftUI
 
-/// Ask NepalKit in the popover: a question, and its answer as it's typed.
 struct AskSection: View {
     let ask: AskModel
     let settings: DisplaySettings
     let show: (BikramSambatDate) -> Void
     @State private var question: String
 
-    /// The popover stays short; the calendar's search shows every answer.
     static let rowLimit = 3
 
     init(ask: AskModel, settings: DisplaySettings, show: @escaping (BikramSambatDate) -> Void, question: String = "") {

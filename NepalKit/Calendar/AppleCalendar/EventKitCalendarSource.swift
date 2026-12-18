@@ -4,9 +4,11 @@ import EventKit
 import NepalKitCore
 import SwiftUI
 
-/// Apple Calendar through EventKit. Events are read on this Mac and go nowhere else.
 final class EventKitCalendarSource: AppleCalendarSource {
     let store = EKEventStore()
+    // Events are kept on the Mac's own clock; a Buddhist or Japanese system
+    // calendar would put the copies in the wrong year.
+    private var gregorian: Calendar { Calendar(identifier: .gregorian) }
 
     var access: CalendarAccess {
         switch EKEventStore.authorizationStatus(for: .event) {
@@ -23,15 +25,17 @@ final class EventKitCalendarSource: AppleCalendarSource {
         (try? await store.requestFullAccessToEvents()) ?? false
     }
 
+    /// Every calendar but NepalKit's own, whose copies NepalKit already shows.
     func calendars() -> [AppleCalendarInfo] {
-        store.calendars(for: .event).map {
+        let own = try? nepalKitCalendar(creating: false)
+        return store.calendars(for: .event).filter { $0.calendarIdentifier != own?.calendarIdentifier }.map {
             AppleCalendarInfo(id: $0.calendarIdentifier, title: $0.title, color: Color(nsColor: $0.color))
         }
     }
 
     func add(_ event: CalendarEvent) throws {
         guard let calendar = store.defaultCalendarForNewEvents,
-              let day = Calendar.current.date(from: DateComponents(year: event.date.year, month: event.date.month, day: event.date.day))
+              let day = gregorian.date(from: DateComponents(year: event.date.year, month: event.date.month, day: event.date.day))
         else { throw CocoaError(.fileWriteUnknown) }
         let item = EKEvent(eventStore: store)
         item.calendar = calendar
@@ -73,9 +77,6 @@ final class EventKitCalendarSource: AppleCalendarSource {
         )
     }
 
-    // MARK: The NepalKit calendar
-
-    /// Where the NepalKit calendar's identifier is kept, so a rename in Calendar keeps it.
     private static let calendarIDKey = "nepalKitCalendarID"
 
     func copies(from start: Date, to end: Date) -> [SavedCopy] {
@@ -83,7 +84,7 @@ final class EventKitCalendarSource: AppleCalendarSource {
         let predicate = store.predicateForEvents(withStart: start, end: end, calendars: [calendar])
         return store.events(matching: predicate).compactMap { event in
             guard let key = CalendarCopies.key(from: event.url), let id = event.eventIdentifier else { return nil }
-            let day = Calendar.current.dateComponents([.year, .month, .day], from: event.startDate)
+            let day = gregorian.dateComponents([.year, .month, .day], from: event.startDate)
             guard let year = day.year, let month = day.month, let date = day.day else { return nil }
             return SavedCopy(id: id, copy: CalendarCopy(
                 key: key, title: event.title ?? "", date: GregorianDate(year: year, month: month, day: date), notes: event.notes ?? ""
@@ -93,7 +94,7 @@ final class EventKitCalendarSource: AppleCalendarSource {
 
     func save(_ copy: CalendarCopy) throws {
         guard let calendar = try nepalKitCalendar(creating: true),
-              let day = Calendar.current.date(from: DateComponents(year: copy.date.year, month: copy.date.month, day: copy.date.day))
+              let day = gregorian.date(from: DateComponents(year: copy.date.year, month: copy.date.month, day: copy.date.day))
         else { throw CocoaError(.fileWriteUnknown) }
         let event = EKEvent(eventStore: store)
         event.calendar = calendar
@@ -111,21 +112,30 @@ final class EventKitCalendarSource: AppleCalendarSource {
         try store.remove(event, span: .thisEvent)
     }
 
-    /// The NepalKit calendar: in iCloud when there is an iCloud account, so it
-    /// reaches the person's iPhone, otherwise where new events go.
     private func nepalKitCalendar(creating: Bool) throws -> EKCalendar? {
         let defaults = UserDefaults.standard
         if let id = defaults.string(forKey: Self.calendarIDKey), let calendar = store.calendar(withIdentifier: id) { return calendar }
+        // Another Mac on the same iCloud account may have made it already.
+        if let made = store.calendars(for: .event).first(where: {
+            $0.title == Strings.nepalKitCalendarTitle && $0.allowsContentModifications && $0.source == iCloudSource
+        }) {
+            defaults.set(made.calendarIdentifier, forKey: Self.calendarIDKey)
+            return made
+        }
         guard creating else { return nil }
         let calendar = EKCalendar(for: .event, eventStore: store)
         calendar.title = Strings.nepalKitCalendarTitle
         calendar.color = .systemPurple
-        calendar.source = store.sources.first { $0.sourceType == .calDAV && $0.title == "iCloud" }
+        calendar.source = iCloudSource
             ?? store.defaultCalendarForNewEvents?.source
             ?? store.sources.first { $0.sourceType == .local }
         try store.saveCalendar(calendar, commit: true)
         defaults.set(calendar.calendarIdentifier, forKey: Self.calendarIDKey)
         return calendar
+    }
+
+    private var iCloudSource: EKSource? {
+        store.sources.first { $0.sourceType == .calDAV && $0.title == "iCloud" }
     }
 
     private static func recurrence(_ rule: EKRecurrenceRule) -> EventRecurrence? {

@@ -163,7 +163,6 @@ struct TodayCornerComplication: View {
             Text(components.bikramSambatDay)
                 .font(.title3.bold())
                 .widgetLabel {
-                    // The design's corner: the date curved along the bezel in crimson.
                     Text("\(components.bikramSambatDay) \(components.bikramSambatMonthName)")
                         .foregroundStyle(.red)
                 }

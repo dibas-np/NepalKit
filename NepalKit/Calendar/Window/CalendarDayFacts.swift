@@ -2,7 +2,6 @@
 // Copyright (C) 2026 Dibas Sigdel
 import NepalKitCore
 
-/// A day's tithi, nakshatra and Kathmandu sun times, worded for display.
 struct CalendarDayFacts: Hashable {
     let tithi: String
     let nakshatra: String

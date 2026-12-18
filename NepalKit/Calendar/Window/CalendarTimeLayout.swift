@@ -3,11 +3,9 @@
 import Foundation
 import NepalKitCore
 
-/// Where things sit on the day and week views' hour grid.
 enum CalendarTimeLayout {
     static let hourHeight: Double = 60
     static let dayHeight = hourHeight * 24
-    /// The shortest an event is drawn, so a five-minute one stays readable.
     static let minimumEventHeight = hourHeight / 2
 
     static func midnight(_ day: GregorianDate, in timeZone: TimeZone) -> Date? {
@@ -16,7 +14,6 @@ enum CalendarTimeLayout {
         return calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day))
     }
 
-    /// The top and height of a timed event on `day`, cut to that day.
     static func placement(of event: AppleCalendarEvent, on day: GregorianDate, in timeZone: TimeZone) -> (top: Double, height: Double)? {
         guard !event.isAllDay, let start = midnight(day, in: timeZone) else { return nil }
         let top = offset(of: event.start, from: start)
@@ -26,7 +23,6 @@ enum CalendarTimeLayout {
         return (clippedTop, max(minimumEventHeight, min(dayHeight, bottom) - clippedTop))
     }
 
-    /// How far down `day` the moment `now` is, or nil when it isn't on that day.
     static func nowOffset(_ now: Date, on day: GregorianDate, in timeZone: TimeZone) -> Double? {
         guard let start = midnight(day, in: timeZone) else { return nil }
         let offset = offset(of: now, from: start)

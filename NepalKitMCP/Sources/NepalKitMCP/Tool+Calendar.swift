@@ -5,8 +5,6 @@ import NepalKitCore
 import NepalKitTools
 
 extension Tool {
-    /// Date arithmetic, festivals and tithis, from NepalKitTools. Calendar facts
-    /// only: nothing personal leaves the Mac through this server.
     static func calendarTools(dataset: CalendarDataset, now: @escaping @Sendable () -> Date) -> [Tool] {
         let tools = { @Sendable () throws(ToolFailure) -> CalendarTools in
             guard let today = GregorianDate.today(now: now(), timeZone: .nepal) else { throw ToolFailure("Today is outside the calendar.") }
@@ -44,7 +42,7 @@ extension Tool {
             ) { arguments throws(ToolError) in
                 let kind = try calendarKind(arguments)
                 let days = try run { () throws(ToolFailure) in
-                    try tools().days(from: dayInput(arguments?["from"]?.string, kind), to: dayInput(arguments?["to"]?.string, kind))
+                    try tools().days(from: dayInput(arguments, "from", kind), to: dayInput(arguments, "to", kind))
                 }
                 return ["days": days]
             },
@@ -56,7 +54,7 @@ extension Tool {
             ) { arguments throws(ToolError) in
                 let kind = try calendarKind(arguments)
                 guard let days = arguments?["days"]?.int else { throw ToolError(message: "Missing 'days', a whole number.") }
-                return try run { () throws(ToolFailure) in try tools().adding(days, to: dayInput(arguments?["date"]?.string, kind)) }
+                return try run { () throws(ToolFailure) in try tools().adding(days, to: dayInput(arguments, "date", kind)) }
             },
         ]
     }
@@ -90,7 +88,7 @@ extension Tool {
                 inputSchema: schema(["date": text("Date, YYYY-MM-DD"), "calendar": calendarProperty], required: ["date"])
             ) { arguments throws(ToolError) in
                 let kind = try calendarKind(arguments)
-                return try run { () throws(ToolFailure) in try tools().tithi(on: dayInput(arguments?["date"]?.string, kind)) }
+                return try run { () throws(ToolFailure) in try tools().tithi(on: dayInput(arguments, "date", kind)) }
             },
             Tool(
                 name: "next_tithi",
@@ -121,16 +119,15 @@ extension Tool {
         }
     }
 
-    private static func dayInput(_ raw: String?, _ kind: CalendarKind) throws(ToolFailure) -> DayInput {
+    private static func dayInput(_ arguments: JSONValue?, _ name: String, _ kind: CalendarKind) throws(ToolFailure) -> DayInput {
         do {
-            let date = try DateArgument(raw)
+            let date = try DateArgument(arguments?[name]?.string, name: name)
             return DayInput(kind, year: date.year, month: date.month, day: date.day)
         } catch {
             throw ToolFailure(error.message)
         }
     }
 
-    /// Runs a calendar tool, turning its failure into the server's error.
     private static func run<T>(_ body: () throws(ToolFailure) -> T) throws(ToolError) -> T {
         do {
             return try body()

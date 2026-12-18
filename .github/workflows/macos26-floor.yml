@@ -37,7 +37,6 @@ jobs:
             relevant="$(git diff --name-only HEAD^1 HEAD | grep -vE \
               '^(site|docs/img|assets)/|^(LICENSE|\.coderabbit\.yaml|\.sonarcloud\.properties|\.github/(dependabot\.yml|CODEOWNERS))$|^\.github/workflows/(codeql|data-sources|dco|dependency-review|pages|scripts)\.yml$|\.md$' \
               || true)"
-            # The release-core suite reads this guide.
             relevant+="$(git diff --name-only HEAD^1 HEAD -- docs/release-verification.md)"
             if [[ -z "$relevant" ]]; then
               build=false

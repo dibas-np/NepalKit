@@ -9,6 +9,7 @@ struct SettingsMirrorTests {
         var values: [String: Any] = [:]
         var syncs = 0
 
+        var dictionaryRepresentation: [String: Any] { values }
         func object(forKey key: String) -> Any? { values[key] }
         func set(_ value: Any?, forKey key: String) { values[key] = value }
         func synchronize() -> Bool {
@@ -51,17 +52,64 @@ struct SettingsMirrorTests {
         #expect(local.object(forKey: SharedSettings.remindsHolidaysKey) as? Bool == false)
     }
 
+    @Test func followsOnTwoMacsAtOnceAreBothKept() throws {
+        let cloud = FakeCloud()
+        let home = try defaults(), work = try defaults()
+        let homeMirror = SettingsMirror(local: home, cloud: cloud), workMirror = SettingsMirror(local: work, cloud: cloud)
+        home.set(["Dashain"], forKey: SharedSettings.followedFestivalsKey)
+        work.set(["Tihar"], forKey: SharedSettings.followedFestivalsKey)
+
+        homeMirror.push()
+        workMirror.push()
+        #expect(homeMirror.pull())
+        #expect(workMirror.pull())
+
+        #expect(Set(home.stringArray(forKey: SharedSettings.followedFestivalsKey) ?? []) == ["Dashain", "Tihar"])
+        #expect(Set(work.stringArray(forKey: SharedSettings.followedFestivalsKey) ?? []) == ["Dashain", "Tihar"])
+    }
+
+    @Test func anUnfollowElsewhereRemovesItHereButKeepsWhatThisMacAdded() throws {
+        let cloud = FakeCloud()
+        let home = try defaults(), work = try defaults()
+        let homeMirror = SettingsMirror(local: home, cloud: cloud), workMirror = SettingsMirror(local: work, cloud: cloud)
+        home.set(["Dashain", "Tihar"], forKey: SharedSettings.followedFestivalsKey)
+        homeMirror.push()
+        workMirror.pull()
+
+        work.set(["Tihar"], forKey: SharedSettings.followedFestivalsKey)
+        workMirror.push()
+        home.set(["Dashain", "Tihar", "Holi"], forKey: SharedSettings.followedFestivalsKey)
+        #expect(homeMirror.pull())
+
+        #expect(home.stringArray(forKey: SharedSettings.followedFestivalsKey) == ["Tihar", "Holi"])
+        homeMirror.push()
+        #expect(cloud.values[SettingsMirror.followPrefix + "Holi"] as? Bool == true)
+        #expect(cloud.values[SettingsMirror.followPrefix + "Dashain"] == nil)
+    }
+
+    @Test func theEarlierSingleListIsReadAsFollowsToAdd() throws {
+        let cloud = FakeCloud()
+        let local = try defaults()
+        let mirror = SettingsMirror(local: local, cloud: cloud)
+        cloud.values[SharedSettings.followedFestivalsKey] = ["Holi"]
+        local.set(["Tihar"], forKey: SharedSettings.followedFestivalsKey)
+
+        #expect(mirror.pull())
+        mirror.push()
+
+        #expect(local.stringArray(forKey: SharedSettings.followedFestivalsKey) == ["Tihar", "Holi"])
+        #expect(cloud.values[SettingsMirror.followPrefix + "Tihar"] as? Bool == true)
+        #expect(cloud.values[SettingsMirror.followPrefix + "Holi"] as? Bool == true)
+    }
+
     @Test func pushNeverDeletesOrRevertsWhatItDidNotChange() throws {
         let local = try defaults()
         let cloud = FakeCloud()
         let mirror = SettingsMirror(local: local, cloud: cloud)
-        // Another device saved a value this one never set: pushing leaves it.
         cloud.values[SharedSettings.monthNameStyleKey] = "nepali"
         mirror.push()
         #expect(cloud.values[SharedSettings.monthNameStyleKey] as? String == "nepali")
 
-        // Both in step, then iCloud changes before this device pulls: pushing
-        // on an unrelated save doesn't put the old value back.
         local.set("latin", forKey: SharedSettings.digitScriptKey)
         mirror.push()
         cloud.values[SharedSettings.digitScriptKey] = "devanagari"
@@ -71,7 +119,6 @@ struct SettingsMirrorTests {
         #expect(mirror.pull())
         #expect(local.string(forKey: SharedSettings.digitScriptKey) == "devanagari")
 
-        // A change made here after that is sent.
         local.set("latin", forKey: SharedSettings.digitScriptKey)
         mirror.push()
         #expect(cloud.values[SharedSettings.digitScriptKey] as? String == "latin")

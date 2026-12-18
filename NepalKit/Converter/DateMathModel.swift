@@ -4,8 +4,6 @@ import Foundation
 import NepalKitCore
 import Observation
 
-/// The converter window's date math: the days between two dates, a date plus
-/// some days, and an age in Bikram Sambat years.
 @MainActor
 @Observable
 final class DateMathModel {
@@ -47,7 +45,6 @@ final class DateMathModel {
         from = today
     }
 
-    /// The answer, and a line under it, or nil when a date is outside the range.
     func result(settings: DisplaySettings) -> (headline: String, detail: String)? {
         switch mode {
         case .between:

@@ -3,7 +3,6 @@
 import NepalKitCore
 import SwiftUI
 
-/// Upcoming festivals and holidays, with a detail for the one chosen.
 struct FestivalsWindow: View {
     static let id = "festivals"
 

@@ -4,7 +4,6 @@ import NepalKitCore
 import NepalKitWatchSupport
 import SwiftUI
 
-/// The days to the next festival, then the ones after it.
 struct FestivalsPage: View {
     @State private var rows: [WatchFestivalRow] = []
     @AppStorage(WatchSettings.digitsKey, store: WatchSettings.store) private var digits = ""

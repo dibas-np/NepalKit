@@ -3,8 +3,6 @@
 import NepalKitCore
 import SwiftUI
 
-/// An item on the calendar, clicked the way Calendar's events are: a click
-/// selects it, a double-click shows it in full.
 struct CalendarItemView<Content: View>: View {
     let model: CalendarWindowModel
     let day: MonthGridDay
@@ -17,8 +15,6 @@ struct CalendarItemView<Content: View>: View {
         let isSelected = model.selectedItem == item
         content(isSelected)
             .contentShape(.rect)
-            // A double-click opens the details, as in Calendar, which needs the
-            // tap count; the single click selects at once.
             .onTapGesture(count: 2) { open() }
             .simultaneousGesture(TapGesture().onEnded { model.select(item, on: day) })
             .accessibilityElement(children: .combine)
@@ -40,13 +36,9 @@ struct CalendarItemView<Content: View>: View {
     }
 }
 
-/// An item's details, in the popover a double-click opens.
-/// An item's details, laid out as Calendar's own event popover: what and when,
-/// where, the video call, who, which calendar, then the notes.
 struct CalendarItemPopover: View {
     let detail: CalendarItemDetail
     var delete: (() -> Void)?
-    /// For the person's own events: whether its dates show in the NepalKit calendar.
     var showsInAppleCalendar: Binding<Bool>?
 
     static let width: CGFloat = 320
@@ -101,7 +93,6 @@ struct CalendarItemPopover: View {
     }
 }
 
-/// The calendar's colour beside the title, the date, and the time, repeat and alerts.
 private struct EventHeading: View {
     let detail: CalendarItemDetail
 
@@ -129,7 +120,6 @@ private struct EventHeading: View {
     }
 }
 
-/// The video call's service, and a button that opens it.
 private struct EventCall: View {
     let call: URL
     @Environment(\.openURL) private var openURL
@@ -147,7 +137,6 @@ private struct EventCall: View {
     }
 }
 
-/// Who's invited, with how each replied.
 private struct EventPeople: View {
     let people: [EventAttendee]
 
@@ -207,7 +196,6 @@ private struct EventFacts: View {
     }
 }
 
-/// One of the popover's grouped boxes, as Calendar draws them.
 private struct EventSection<Content: View>: View {
     @ViewBuilder let content: Content
 

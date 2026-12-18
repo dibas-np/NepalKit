@@ -6,7 +6,6 @@ import NepalKitStore
 import Testing
 @testable import NepalKit
 
-/// The popover's month marks Apple Calendar's events and the person's own.
 @MainActor
 struct MonthGridEventsTests {
     @Test func eventsLandOnTheirDaysWithoutMovingTheWindowsDays() throws {

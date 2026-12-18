@@ -42,7 +42,6 @@ struct FestivalIntentTests {
     }
 
     @Test func theIntentsAnswerForAFestivalAhead() async throws {
-        // Whatever is next in the data, so the test keeps working as the year goes by.
         guard let next = FestivalEntity.upcoming().first else { return }
         var when = WhenIsFestivalIntent()
         when.festival = next
@@ -61,7 +60,6 @@ struct FestivalIntentTests {
     }
 
     @Test func theIntentsDescribeThemselves() {
-        // Shortcuts reads these when listing the actions.
         _ = WhenIsFestivalIntent.parameterSummary
         _ = FollowFestivalIntent.parameterSummary
         #expect(!WhenIsFestivalIntent.description.descriptionText.key.isEmpty)

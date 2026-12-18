@@ -3,8 +3,6 @@
 import SwiftUI
 import WidgetKit
 
-/// The design's crimson accent: the system red on full-colour faces, the face's
-/// tint on tinted ones, and dimmed to 40% while the watch is dimmed (Always On).
 struct Crimson: ViewModifier {
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 

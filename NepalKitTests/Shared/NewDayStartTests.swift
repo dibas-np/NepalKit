@@ -36,7 +36,6 @@ struct NewDayStartTests {
         #expect(NewDayStart.sunrise.panchang(now: sunrise.addingTimeInterval(3600), timeZone: .nepal)?.date == poush1)
     }
 
-    /// Sydney's day starts hours before Kathmandu's sunrise, so its mornings keep yesterday's tithi.
     @Test func eastOfNepalTheMorningWaitsForKathmanduSunrise() throws {
         let sydney = try zone("Australia/Sydney")
         let beforeDawn = try sunrise(poush1).addingTimeInterval(-3600)
@@ -45,7 +44,6 @@ struct NewDayStartTests {
         #expect(NewDayStart.midnight.panchang(now: beforeDawn, timeZone: sydney)?.date == poush1)
     }
 
-    /// New York's day starts after Kathmandu's sunrise has passed, so the setting changes nothing.
     @Test func westOfNepalBothSettingsAgree() throws {
         let newYork = try zone("America/New_York")
         let evening = try sunrise(poush1).addingTimeInterval(3600)
@@ -60,7 +58,6 @@ struct NewDayStartTests {
         #expect(NewDayStart.sunrise.panchang(now: beforeDawn, timeZone: .nepal)?.date == first)
     }
 
-    /// The popover passes the day its clock chose, which in a preview is far from the wall clock.
     @Test func aGivenDayKeepsItsOwnTithiOnceItsSunriseHasPassed() throws {
         let later = try TestDates.utc(2027, 6, 1, 6, 0)
         #expect(NewDayStart.midnight.panchang(for: poush1, now: later)?.date == poush1)

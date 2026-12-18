@@ -3,7 +3,6 @@
 import AppKit
 import NepalKitCore
 
-/// A day in the popover's Coming up list.
 struct ComingUpItem: Hashable {
     let date: BikramSambatDate
     let gregorian: GregorianDate
@@ -12,8 +11,6 @@ struct ComingUpItem: Hashable {
     let daysAway: Int
 }
 
-/// What the popover's Today tab says about one day. It changes once a day,
-/// so the parts that tick with the clock are separate functions.
 struct TodayOverview {
     let date: BikramSambatDate
     let gregorian: GregorianDate
@@ -28,7 +25,6 @@ struct TodayOverview {
     private let festivals: FestivalCalendar
     private let holidays: PublicHolidayCalendar
 
-    /// `panchang` is the one in force (see `NewDayStart`); it defaults to the date's own.
     init?(
         _ date: BikramSambatDate, settings: DisplaySettings, dataset: CalendarDataset = AppData.dataset,
         festivals: FestivalCalendar = .panchanga, holidays: PublicHolidayCalendar = .gazette,
@@ -53,15 +49,12 @@ struct TodayOverview {
         "\(settings.digits.format(date.year)) BS \(Strings.weekdaySeparator) \(gregorian.formatted(digits: settings.digits))"
     }
 
-    /// "Waxing" or "Waning", with the lunar month.
     func tithiDetail(settings: DisplaySettings) -> String? {
         guard let panchang else { return nil }
         let phase = panchang.tithi.paksha == .shukla ? Strings.waxing : Strings.waning
         return "\(panchang.lunarMonth.name(style: settings.monthNames)) \(Strings.weekdaySeparator) \(phase)"
     }
 
-    /// The next month starts, festivals and nationwide holidays after today,
-    /// one item per day. Days past the dataset are not searched.
     func comingUp(settings: DisplaySettings) -> [ComingUpItem] {
         var items: [ComingUpItem] = []
         var day = gregorian
@@ -93,13 +86,11 @@ struct TodayOverview {
         return nil
     }
 
-    /// The card's last lines: today's festivals, then at night the countdown.
     func cardFootnote(countdown: String?, settings: DisplaySettings) -> String? {
         let lines = [observances.line(monthNames: settings.monthNames), countdown].compactMap { $0 }
         return lines.isEmpty ? nil : lines.joined(separator: "\n")
     }
 
-    /// Sunrise and sunset with Latin digits, for VoiceOver.
     func spokenSunTimes(monthNames: MonthNameStyle) -> String? {
         CalendarDayFacts(date, settings: DisplaySettings(digits: .latin, monthNames: monthNames), dataset: dataset)
             .map { Strings.sunTimes(sunrise: $0.sunrise, sunset: $0.sunset) }
@@ -126,7 +117,6 @@ struct TodayOverview {
         return [prefix, date].compactMap { $0 }.joined(separator: " \(Strings.weekdaySeparator) ")
     }
 
-    /// After 6 PM in the zone today follows, the time left until the next date begins.
     static func nightCountdown(
         now: Date, timeZone: TimeZone, today: BikramSambatDate, settings: DisplaySettings,
         dataset: CalendarDataset = AppData.dataset

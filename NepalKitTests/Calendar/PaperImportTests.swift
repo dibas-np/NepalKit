@@ -8,13 +8,11 @@ import NepalKitStore
 import Testing
 @testable import NepalKit
 
-/// A reader that "sees" the lines a test gives it.
 private struct FakePaperReader: PaperReader {
     let lines: [String]
     func lines(in image: CGImage) async throws -> [String] { lines }
 }
 
-/// A reader that reads nothing until the test lets it finish.
 private struct HeldPaperReader: PaperReader {
     let release: AsyncStream<Void>
     func lines(in image: CGImage) async throws -> [String] {
@@ -25,13 +23,11 @@ private struct HeldPaperReader: PaperReader {
 
 @MainActor
 struct PaperImportTests {
-    /// Wednesday, 1 Poush 2083.
     private func model(_ lines: [String]) throws -> PaperImportModel {
         let now = try TestDates.utc(2026, 12, 16, 6, 0)
         return PaperImportModel(reader: FakePaperReader(lines: lines), timeZone: { .nepal }, now: { now })
     }
 
-    /// A white picture with `lines` written on it, as PNG.
     private func picture(_ lines: [String]) throws -> PaperPicture {
         let size = NSSize(width: 1200, height: 140 * lines.count + 80)
         let image = NSImage(size: size, flipped: true) { rect in
@@ -89,7 +85,6 @@ struct PaperImportTests {
     }
 
     @Test func aPhoneHeldUprightIsReadUpright() throws {
-        // A 300×100 JPEG tagged "rotate 90°", as an iPhone saves a portrait photo.
         let context = try #require(CGContext(data: nil, width: 300, height: 100, bitsPerComponent: 8, bytesPerRow: 0,
                                              space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
         let raw = try #require(context.makeImage())

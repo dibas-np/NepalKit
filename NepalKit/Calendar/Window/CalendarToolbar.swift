@@ -56,7 +56,6 @@ struct CalendarToolbar: ToolbarContent {
     }
 }
 
-/// Picks a picture from Photos to read dates off.
 private struct PaperPickerButton: View {
     let paper: PaperImportModel
     @State private var item: PhotosPickerItem?

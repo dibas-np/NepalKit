@@ -9,9 +9,11 @@ import SwiftUI
 struct NepalKitApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var models: AppModels
+    private let welcomes: Bool
 
     init() {
         SettingsStore.moveSettings(from: .standard, to: AppGroup.defaults)
+        welcomes = OnboardingModel.isNeeded(store: SettingsStore())
         let models = AppModels()
         models.start()
         _models = State(initialValue: models)
@@ -29,7 +31,7 @@ struct NepalKitApp: App {
             OnboardingWindow(model: models.onboarding, today: models.monthGrid.today ?? BikramSambatDate(year: 2083, month: 1, day: 1))
         }
         .windowResizability(.contentSize)
-        .defaultLaunchBehavior(OnboardingModel.isNeeded(store: SettingsStore()) ? .presented : .suppressed)
+        .defaultLaunchBehavior(welcomes ? .presented : .suppressed)
         .restorationBehavior(.disabled)
         Window(Strings.converterWindowTitle, id: ConverterWindow.id) {
             ConverterWindow(converter: models.converterWindow, dateMath: models.dateMath, settings: models.settings,
@@ -57,8 +59,6 @@ struct NepalKitApp: App {
                     .keyboardShortcut("q")
             }
         }
-        // An ordinary window, not a Settings scene, so it can have System Settings'
-        // title bar: back and forward beside the page's title.
         Window(Strings.settingsWindowTitle, id: SettingsView.id) {
             SettingsView(
                 settings: models.settings,
@@ -80,7 +80,6 @@ struct NepalKitApp: App {
     }
 }
 
-/// Settings… in the app menu, with ⌘, as every Mac app has it.
 private struct SettingsMenuItem: View {
     @Environment(\.openWindow) private var openWindow
 

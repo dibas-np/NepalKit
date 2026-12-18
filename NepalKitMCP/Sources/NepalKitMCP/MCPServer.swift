@@ -98,7 +98,6 @@ public struct MCPServer: Sendable {
     private func textContent(_ payload: any Encodable, isError: Bool) -> JSONValue {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-        // Sunrise, sunset and a tithi's end as ISO 8601 instants, not seconds since 2001.
         encoder.dateEncodingStrategy = .iso8601
         guard let data = try? encoder.encode(payload), let text = String(bytes: data, encoding: .utf8) else {
             return content(#"{"error" : "Couldn't encode the result."}"#, isError: true)

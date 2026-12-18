@@ -15,7 +15,7 @@ nonisolated extension Strings {
     static let noFestivalsFollowed = "Follow a festival to see it here."
     static let noFestivalsMatch = "No festival matches the search."
     static let followFestivalLabel = "Follow"
-    static let followFestivalFootnote = "Followed festivals are listed under Following, every year they come round."
+    static let followFestivalFootnote = "Festivals you follow appear under Following every year."
     static let yourPlanSection = "Your plan"
     static let nationalDayLabel = "National day"
     static let internationalDayLabel = "International day"

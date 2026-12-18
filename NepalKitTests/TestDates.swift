@@ -19,6 +19,25 @@ enum TestDates {
     }
 }
 
+/// Runs each test with scratch settings, so code that opens its own
+/// `SettingsStore()`, such as an intent, never reads the person's real ones.
+nonisolated struct ScratchSettings: SuiteTrait, TestTrait, TestScoping {
+    var isRecursive: Bool { true }
+
+    func provideScope(for test: Test, testCase: Test.Case?, performing function: @Sendable @concurrent () async throws -> Void) async throws {
+        guard testCase != nil else { return try await function() }
+        let directory = FileManager.default.temporaryDirectory.appending(path: "NepalKitTests-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try await SettingsStore.$scratchSuite.withValue(directory.appending(path: "settings").path) {
+            try await function()
+        }
+    }
+}
+
+extension Trait where Self == ScratchSettings {
+    static var scratchSettings: Self { Self() }
+}
+
 final class ScratchDefaults {
     private let directory = FileManager.default.temporaryDirectory.appending(path: "NepalKitTests-\(UUID().uuidString)")
 

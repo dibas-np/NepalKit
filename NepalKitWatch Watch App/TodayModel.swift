@@ -57,7 +57,6 @@ final class TodayModel {
         clockChangeTask = nil
     }
 
-    /// Redraws today after a setting changed, keeping the midnight refresh.
     func redisplay() {
         display = displayFor(now())
     }

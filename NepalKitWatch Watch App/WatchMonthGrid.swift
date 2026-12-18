@@ -3,8 +3,6 @@
 import NepalKitWatchSupport
 import SwiftUI
 
-/// One month: its name, the weekday letters and the days. Saturdays and
-/// public holidays are red; today is ringed.
 struct WatchMonthGrid: View {
     let month: WatchMonth
 
@@ -16,7 +14,6 @@ struct WatchMonthGrid: View {
                 .font(.headline)
                 .accessibilityLabel(month.spokenTitle)
                 .accessibilityAddTraits(.isHeader)
-            // One ForEach, so weekday headings and days never share an identity.
             LazyVGrid(columns: columns) {
                 ForEach(0 ..< month.weekdays.count + month.cells.count, id: \.self) { index in
                     if index < month.weekdays.count {

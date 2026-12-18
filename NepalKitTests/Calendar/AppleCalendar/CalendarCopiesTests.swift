@@ -6,7 +6,6 @@ import NepalKitStore
 import Testing
 @testable import NepalKit
 
-/// The NepalKit calendar in Apple Calendar holds the dates of the events marked for it.
 @MainActor
 struct CalendarCopiesTests {
     private let latin = DisplaySettings(digits: .latin, monthNames: .transliterated)
@@ -29,7 +28,6 @@ struct CalendarCopiesTests {
         let birthdays = wanted.filter { $0.title == "Hajurba" }
         #expect(birthdays.map(\.date) == [GregorianDate(year: 2027, month: 1, day: 15), GregorianDate(year: 2028, month: 1, day: 15)])
         #expect(birthdays.first?.notes.hasPrefix("1 Magh 2083") == true)
-        // A tithi each lunar month, until NepalKit's data ends with 2084 BS (April 2028).
         let pujas = wanted.filter { $0.title == "Puja" }.map(\.date)
         #expect((14 ... 17).contains(pujas.count))
         #expect(pujas.allSatisfy { $0 <= GregorianDate(year: 2028, month: 4, day: 12) })

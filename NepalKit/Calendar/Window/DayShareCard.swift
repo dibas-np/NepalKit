@@ -5,9 +5,6 @@ import CoreTransferable
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// A day drawn as a card to share as an image: its Bikram Sambat and Gregorian
-/// dates, tithi and festivals. Drawn on a plain background, since an image
-/// can't carry Liquid Glass.
 struct DayShareCard: View {
     let detail: MonthGridDayDetail
     let tithi: String?
@@ -38,7 +35,6 @@ struct DayShareCard: View {
         .background(Color(nsColor: .windowBackgroundColor))
     }
 
-    /// The card as PNG data, at `scale`.
     func png(scale: CGFloat = 2) -> Data? {
         let renderer = ImageRenderer(content: self)
         renderer.scale = scale
@@ -46,7 +42,6 @@ struct DayShareCard: View {
     }
 }
 
-/// A day's card to share, drawn as a PNG only when it is shared.
 nonisolated struct DaySharePicture: Transferable {
     let detail: MonthGridDayDetail
     let tithi: String?

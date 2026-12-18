@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
 
-/// Which festivals the list shows.
 enum FestivalFilter: String, CaseIterable, Identifiable {
     case all
     case holidays

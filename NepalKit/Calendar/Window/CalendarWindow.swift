@@ -23,7 +23,6 @@ struct CalendarWindow: View {
                 .focusEffectDisabled()
                 .focused($calendarIsFocused)
                 .defaultFocus($calendarIsFocused, true)
-                // Delete removes a selected event of the person's own, as in Calendar.
                 .onDeleteCommand { model.deleteSelectedEvent() }
                 .navigationTitle(model.title(settings: settings.settings))
                 .navigationSubtitle(model.subtitle(settings: settings.settings))
@@ -73,7 +72,6 @@ struct CalendarWindow: View {
             Task { await paper.read(picture) }
             return true
         } isTargeted: { isTargeted in
-            // Vision's first Devanagari read is slow; start it as the picture comes in.
             if isTargeted, let paper = model.paper { Task { await paper.prepare() } }
         }
         .pasteDestination(for: PaperPicture.self) { pictures in
@@ -88,7 +86,6 @@ struct CalendarWindow: View {
     }
 }
 
-/// The month, or the day, week or year the toolbar picker chose.
 private struct CalendarDetail: View {
     let model: CalendarWindowModel
     let settings: DisplaySettings
@@ -104,7 +101,6 @@ private struct CalendarDetail: View {
 }
 
 #if DEBUG
-/// Two calendars with an event today and a trip across the next three days.
 final class PreviewCalendarSource: AppleCalendarSource {
     var access: CalendarAccess = .fullAccess
     var changeNotification: Notification.Name { Notification.Name("PreviewCalendarSourceChanged") }

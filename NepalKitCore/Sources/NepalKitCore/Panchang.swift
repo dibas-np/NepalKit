@@ -148,12 +148,6 @@ public struct DayPanchang: Hashable, Sendable {
         moonIllumination = (1 - cos(Astronomy.radians(Astronomy.elongation(julianDayUT: sun.rise)))) / 2
     }
 
-    /// The purnimanta month of the instant `jd`.
-    ///
-    /// The Krishna paksha takes the name of the amanta month that follows,
-    /// but an adhik month is always reckoned new moon to new moon: the
-    /// Krishna paksha before it belongs to the regular month of the same
-    /// name, and its own Krishna paksha stays adhik.
     static func lunarMonth(at jd: Double, paksha: Paksha) -> LunarMonth {
         let current = amantaMonth(opening: Astronomy.previousElongation(0, before: jd))
         guard paksha == .krishna, !current.isAdhik else { return current }
@@ -161,8 +155,6 @@ public struct DayPanchang: Hashable, Sendable {
         return LunarMonth(month: next.month)
     }
 
-    /// An amanta month is named for the solar month its opening new moon
-    /// falls in, and is adhik when the next new moon falls in the same one.
     private static func amantaMonth(opening: Double) -> LunarMonth {
         let closing = Astronomy.nextElongation(0, after: opening + 1)
         let sign = Int(Astronomy.siderealSunLongitude(julianDayUT: opening) / 30)

@@ -3,7 +3,6 @@
 import NepalKitCore
 import SwiftUI
 
-/// Every date found on a picture, to keep, retitle or leave out, then add at once.
 struct PaperImportSheet: View {
     @Bindable var model: PaperImportModel
     let settings: DisplaySettings

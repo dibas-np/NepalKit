@@ -37,6 +37,27 @@ struct OnboardingModelTests {
         #expect(OnboardingModel.cityName("Not/AZone") == "Not/AZone")
     }
 
+    @Test func someoneUpdatingWithSavedSettingsIsNotWelcomedAgain() throws {
+        let store = SettingsStore(defaults: try scratch.make())
+        store.save(DisplaySettings(digits: .latin, monthNames: .nepali))
+
+        #expect(!OnboardingModel.isNeeded(store: store))
+        #expect(store.onboardingCompleted)
+    }
+
+    @Test func finishingWithoutChangingDigitsKeepsAMixedChoice() async throws {
+        let store = SettingsStore(defaults: try scratch.make())
+        let mixed = DisplaySettings(digits: .latin, monthNames: .nepali)
+        store.save(mixed)
+        let settings = DisplaySettingsModel(store: store)
+        let model = OnboardingModel(settings: settings, store: store)
+
+        await model.finish()
+
+        #expect(settings.settings == mixed)
+        #expect(store.settings == mixed)
+    }
+
     @Test func turningRemindersDownTurnsThemOff() async throws {
         let store = SettingsStore(defaults: try scratch.make())
         let settings = DisplaySettingsModel(store: store)

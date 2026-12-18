@@ -29,6 +29,20 @@ struct AskParserTests {
         #expect(AskParser.parse(text) == .relative(days))
     }
 
+    @Test(arguments: ["in 2000000000000000000 weeks", "2000000000000000000 weeks ago", "-9223372036854775808 days ago"])
+    func countsTooLargeToAddAreNotRead(_ text: String) {
+        #expect(AskParser.parse(text) == nil)
+    }
+
+    @Test(arguments: [
+        "in 99999999999999999999999 days", "९९९९९९९९९९९९९९९९९९९९९९९ दिन पछि", "in 1000000000000 days", "1000000000000 days ago",
+        "99999999999999999-01-01", "9223372036854775807-01-01", "1/1/99999999999999999", "Jan 1 99999999999999999",
+    ])
+    func hugeNumbersAreAnsweredOrRefused(_ text: String) {
+        let tools = CalendarTools(today: GregorianDate(year: 2026, month: 12, day: 16))
+        if let query = AskParser.parse(text) { _ = try? tools.answer(query) }
+    }
+
     @Test func tithis() {
         #expect(AskParser.parse("tithi today") == .tithi(nil, offset: 0))
         #expect(AskParser.parse("आजको तिथि") == .tithi(nil, offset: 0))
@@ -73,14 +87,12 @@ struct AskParserTests {
     @Test func whatItCantReadItLeavesToTheModel() {
         #expect(AskParser.parse("magh") == nil)
         #expect(AskParser.parse("15") == nil)
-        // A word or number it knows but can't use is no reason to guess.
         #expect(AskParser.parse("5 days after 1 Magh") == nil)
         #expect(AskParser.parse("10 days before 15 Poush") == nil)
         #expect(AskParser.parse("next purnima 2084") == nil)
         #expect(AskParser.parse("ekadashi tomorrow") == nil)
         #expect(AskParser.parse("tomorrow 15") == nil)
         #expect(AskParser.parse("1 Magh Poush") == nil)
-        // A question about two things is no festival NepalKit knows.
         let tools = CalendarTools(today: GregorianDate(year: 2026, month: 12, day: 16))
         let compound = AskParser.parse("3 days before Dashain")
         #expect(compound == .festival("3 before dashain"))
@@ -93,7 +105,6 @@ struct AskParserTests {
             + PublicHolidayCalendar.gazette.allEntries.flatMap { $0.holidays.flatMap { [$0.english, $0.nepali].compactMap(\.self) } }
         var misread: [String] = []
         for name in Set(names) {
-            // Regional holidays the lookup leaves out are not the parser's to find.
             guard let expected = try? tools.festival(named: name) else { continue }
             guard let query = AskParser.parse("when is \(name)"), let answer = try? tools.answer(query),
                   case let .day(day) = answer, day == expected
@@ -115,7 +126,6 @@ struct AskParserTests {
 }
 
 struct AskAnswerTests {
-    /// Wednesday, 1 Poush 2083.
     private let tools = CalendarTools(today: GregorianDate(year: 2026, month: 12, day: 16))
 
     @Test func datesAndOffsetsResolveToDays() throws {
@@ -123,7 +133,6 @@ struct AskAnswerTests {
             Issue.record("not a day"); return
         }
         #expect(magh.gregorianText.contains("15 January 2027") && magh.daysFromToday == 30)
-        // A month already past this year is next year's.
         guard case let .daysUntil(baisakh) = try tools.answer(.daysUntil(AskDate(.bikramSambat, year: nil, month: 1, day: 1))) else {
             Issue.record("not a span"); return
         }
@@ -145,7 +154,7 @@ struct AskAnswerTests {
     @Test func theModelsFestivalListIsWhatLiesAhead() {
         let names = tools.festivalNames()
         #expect(names.contains("Maghe Sankranti") && Set(names).count == names.count)
-        #expect(!names.contains("Bhai Tika"))  // Tihar 2083 is behind 1 Poush.
+        #expect(!names.contains("Bhai Tika"))
         #expect(CalendarTools(today: GregorianDate(year: 2030, month: 1, day: 1)).festivalNames().isEmpty)
     }
 

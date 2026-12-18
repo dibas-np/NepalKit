@@ -37,7 +37,6 @@ struct DailyBriefTests {
         container.mainContext.insert(wedding)
         let apple = try (3 ..< 8).map { try meeting("Meeting \($0)", hour: $0) }
         let brief = try #require(brief(poush(10), events: [wedding], apple: apple))
-        // 10 Poush 2083 is Christmas, a public holiday.
         #expect(brief.lines.first == "Public holiday: Christmas")
         #expect(brief.lines.count == DailyBrief.lineLimit)
         #expect(brief.lines[1] == "Wedding")
@@ -53,15 +52,13 @@ struct DailyBriefTests {
         var planner = ReminderPlanner(remindsHolidays: false, remindsFestivals: false, remindsBirthdays: false)
         #expect(planner.plan(events: [], now: now, timeZone: .nepal, settings: latin).isEmpty)
         planner.briefMinute = 7 * 60 + 30
-        planner.briefTimeZone = .nepal
+        planner.clockZone = .nepal
         let plan = planner.plan(events: [], now: now, timeZone: .nepal, settings: latin)
         #expect(plan.count == ReminderPlanner.briefDays)
         #expect(plan.allSatisfy { $0.category == .brief })
-        // 7:30 on 16 December in Nepal is 1:45 UTC.
         #expect(plan.first?.fireDate == (try TestDates.utc(2026, 12, 16, 1, 45)))
         #expect(plan.first?.id == "brief-2083-9-1")
-        // On a Mac in New York keeping Nepal's day, 7:30 is 7:30 on the Mac's clock.
-        planner.briefTimeZone = try #require(TimeZone(identifier: "America/New_York"))
+        planner.clockZone = try #require(TimeZone(identifier: "America/New_York"))
         let away = planner.plan(events: [], now: now, timeZone: .nepal, settings: latin)
         #expect(away.first?.fireDate == (try TestDates.utc(2026, 12, 16, 12, 30)))
     }
@@ -78,7 +75,7 @@ struct DailyBriefTests {
         )
         #expect(!model.remindsDailyBrief && model.dailyBriefMinute == 7 * 60)
         model.remindsDailyBrief = true
-        model.dailyBriefTime = Calendar.current.startOfDay(for: .now).addingTimeInterval(8 * 3600 + 15 * 60)
+        model.dailyBriefTime = try #require(Calendar.current.date(bySettingHour: 8, minute: 15, second: 0, of: .now))
         #expect(model.dailyBriefMinute == 8 * 60 + 15 && store.dailyBriefMinute == 8 * 60 + 15 && store.remindsDailyBrief)
         #expect(Calendar.current.dateComponents([.hour, .minute], from: model.dailyBriefTime).hour == 8)
         await model.reschedule(now: try TestDates.utc(2026, 12, 25, 0, 0))

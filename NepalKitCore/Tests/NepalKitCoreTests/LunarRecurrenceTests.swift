@@ -19,7 +19,6 @@ struct LunarRecurrenceTests {
         try #require(GregorianDate(date)?.advanced(byDays: -1).flatMap { BikramSambatDate($0) })
     }
 
-    /// Every festival the 2083 Panchanga keeps by its sunrise tithi recurs on its own date.
     @Test(arguments: PanchangTests.sunriseObservances)
     func aYearlyTithiFindsTheFestivalsDate(_ observance: PanchangTests.Observance) throws {
         let day = try #require(LunarDay(month: observance.month, tithi: try tithi(observance.paksha, observance.day)))
@@ -46,7 +45,6 @@ struct LunarRecurrenceTests {
         #expect(LunarRecurrence.yearly(day).occurrences(from: afterIt, count: 1).first?.year == 2084)
     }
 
-    /// 2083 has an adhik Jestha (May to June 2026); a yearly date skips it.
     @Test func aYearlyDateFallsInTheRegularMonthNotTheAdhikOne() throws {
         let jesthaPanchami = try #require(LunarDay(month: 2, tithi: try tithi(.shukla, 5)))
         let date = try #require(LunarRecurrence.yearly(jesthaPanchami).occurrences(from: baisakh1, count: 1).first)
@@ -57,8 +55,6 @@ struct LunarRecurrenceTests {
         ])
     }
 
-    /// A year of Ekadashis, checked against each day's sunrise tithi, and the
-    /// skipped and repeated rules wherever they apply.
     @Test(arguments: [1, 8, 11, 15, 23, 30])
     func monthlyOccurrencesFollowTheSunriseRules(_ number: Int) throws {
         let target = try #require(Tithi(number: number))
@@ -67,10 +63,8 @@ struct LunarRecurrenceTests {
         for date in dates {
             let day = try #require(DayPanchang(date))
             if day.tithi == target {
-                // Repeated: the first sunrise, so the day before has another tithi.
                 #expect(DayPanchang(try previousDay(date))?.tithi != target, "\(date)")
             } else {
-                // Skipped: no sunrise has it; it begins and ends on this day.
                 #expect(day.tithi.number % 30 + 1 == target.number, "\(date)")
                 #expect(DayPanchang(try nextDay(date))?.tithi.number == target.number % 30 + 1, "\(date)")
             }

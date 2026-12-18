@@ -3,7 +3,6 @@
 import AppIntents
 import NepalKitCore
 
-/// The half of the lunar month, as Shortcuts offers it.
 nonisolated enum PakshaChoice: String, AppEnum, CaseIterable {
     case shukla
     case krishna

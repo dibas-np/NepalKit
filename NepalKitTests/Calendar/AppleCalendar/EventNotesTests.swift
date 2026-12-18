@@ -4,7 +4,6 @@ import Foundation
 import Testing
 @testable import NepalKit
 
-/// Notes read as Calendar shows them.
 struct EventNotesTests {
     @Test func invitationDividersAndBlankRunsGo() {
         let notes = """

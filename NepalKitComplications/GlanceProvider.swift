@@ -5,7 +5,6 @@ import NepalKitCore
 import NepalKitWatchSupport
 import WidgetKit
 
-/// A week of glances, one from each Nepal midnight.
 struct GlanceProvider: TimelineProvider {
     func placeholder(in context: Context) -> GlanceEntry {
         GlanceEntry(date: .now, glance: nil)

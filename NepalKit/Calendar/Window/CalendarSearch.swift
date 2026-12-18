@@ -3,7 +3,6 @@
 import Foundation
 import NepalKitCore
 
-/// Something the calendar's search found: a date, or a festival on one.
 struct CalendarSearchResult: Identifiable, Hashable {
     let title: String
     let detail: String
@@ -12,9 +11,6 @@ struct CalendarSearchResult: Identifiable, Hashable {
     var id: String { "\(title)-\(date.year)-\(date.month)-\(date.day)" }
 }
 
-/// Finds dates typed in either calendar and either script, such as
-/// "4 Kartik 2083", "कात्तिक ४", "21 October 2026" or "2083-07-04", and
-/// festivals by name.
 enum CalendarSearch {
     static let limit = 20
 
@@ -47,8 +43,6 @@ enum CalendarSearch {
         })
     }
 
-    /// The dates `text` names. Numbers alone, as in 2083-07-04, can be either
-    /// calendar, so both are offered when both exist.
     static func parseDates(_ text: String, today: BikramSambatDate?, dataset: CalendarDataset) -> [BikramSambatDate] {
         let words = text.split { !$0.isLetter && !$0.isNumber }.map(String.init)
         let numbers = words.compactMap { Int($0) }
@@ -79,7 +73,6 @@ enum CalendarSearch {
         month(word, in: GregorianDate.monthNames)
     }
 
-    /// The month whose name starts with `word`, three letters or more, or the whole Nepali name.
     private static func month(_ word: String, in names: [String]) -> Int? {
         guard word.count >= 3 || names.contains(word) else { return nil }
         return names.firstIndex { $0.lowercased().hasPrefix(word.lowercased()) }.map { $0 % 12 + 1 }

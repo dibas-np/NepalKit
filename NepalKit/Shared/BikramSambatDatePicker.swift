@@ -3,7 +3,6 @@
 import NepalKitCore
 import SwiftUI
 
-/// A Bikram Sambat date as month, day and year menus, held to the supported range.
 struct BikramSambatDatePicker: View {
     let title: String
     @Binding var date: BikramSambatDate
