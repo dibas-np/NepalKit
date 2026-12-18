@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
 import AppKit
+import NepalKitCore
+import NepalKitStore
 import UserNotifications
 
 /// Puts the menu bar item in place once AppKit has finished launching, and
@@ -27,6 +29,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
         [.banner, .sound]
+    }
+
+    /// A click on NepalKit in the Dock or in Applications, with no window open,
+    /// opens the calendar on today. The link goes to this copy of the app, not
+    /// whichever copy Launch Services would pick.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        guard !hasVisibleWindows, let today = BikramSambatDate.today() else { return true }
+        let link = AppLink.calendar(today).url
+        Task { _ = try? await NSWorkspace.shared.open([link], withApplicationAt: Bundle.main.bundleURL, configuration: .init()) }
+        return false
     }
 
     /// NepalKit lives in the menu bar, so closing its last window, or the popover, doesn't quit it.
