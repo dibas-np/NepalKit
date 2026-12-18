@@ -33,6 +33,10 @@
 	<key>LSUIElement</key>
 	<true/>
 
+	<!-- Dates the Dock icon while the app isn't running (NepalKitDockTile). -->
+	<key>NSDockTilePlugIn</key>
+	<string>NepalKitDockTile.docktileplugin</string>
+
 	<!-- YES in signed builds, which carry the iCloud entitlements (CloudSync). -->
 	<key>NepalKitSyncs</key>
 	<string>$(CODE_SIGNING_ALLOWED)</string>

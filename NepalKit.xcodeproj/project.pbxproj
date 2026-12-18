@@ -28,6 +28,8 @@
 		CAFEF00D0000000000000003 /* NepalKitCore in Frameworks */ = {isa = PBXBuildFile; productRef = CAFEF00D0000000000000030 /* NepalKitCore */; };
 		CAFEF00D0000000000000036 /* NepalKitWatch Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = CAFEF00D0000000000000008 /* NepalKitWatch Watch App.app */; };
 		CAFEF00D0000000000000037 /* NepalKitComplications.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CAFEF00D0000000000000009 /* NepalKitComplications.appex */; };
+		D0C7111E0000000000000008 /* NepalKitCore in Frameworks */ = {isa = PBXBuildFile; productRef = D0C7111E0000000000000007 /* NepalKitCore */; };
+		D0C7111E000000000000000F /* NepalKitDockTile.docktileplugin in Embed Dock Tile Plug-in */ = {isa = PBXBuildFile; fileRef = D0C7111E0000000000000002 /* NepalKitDockTile.docktileplugin */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -73,6 +75,13 @@
 			remoteGlobalIDString = CAFEF00D0000000000000015;
 			remoteInfo = "NepalKitWatch Watch App";
 		};
+		D0C7111E000000000000000C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 233B3DBF306975960098472F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D0C7111E0000000000000003;
+			remoteInfo = NepalKitDockTile;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -112,6 +121,15 @@
 			);
 			name = "Embed Foundation Extensions";
 		};
+		D0C7111E000000000000000E /* Embed Dock Tile Plug-in */ = {
+			isa = PBXCopyFilesBuildPhase;
+			dstPath = "";
+			dstSubfolder = PlugIns;
+			files = (
+				D0C7111E000000000000000F /* NepalKitDockTile.docktileplugin in Embed Dock Tile Plug-in */,
+			);
+			name = "Embed Dock Tile Plug-in";
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -126,6 +144,7 @@
 		CAFEF00D0000000000000008 /* NepalKitWatch Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "NepalKitWatch Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		CAFEF00D0000000000000009 /* NepalKitComplications.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NepalKitComplications.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		CAFEF00D000000000000000A /* NepalKitWatch Watch AppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "NepalKitWatch Watch AppTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		D0C7111E0000000000000002 /* NepalKitDockTile.docktileplugin */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NepalKitDockTile.docktileplugin; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -221,6 +240,11 @@
 			path = "NepalKitWatch Fixtures";
 			sourceTree = "<group>";
 		};
+		D0C7111E0000000000000001 /* NepalKitDockTile */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = NepalKitDockTile;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -275,6 +299,12 @@
 				5EA7C4000000000000000013 /* NepalKitWatchSupport in Frameworks */,
 			);
 		};
+		D0C7111E0000000000000005 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				D0C7111E0000000000000008 /* NepalKitCore in Frameworks */,
+			);
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -290,6 +320,7 @@
 				4D4350000000000000000006 /* NepalKitMCPTool */,
 				4C1E7A0100000000000000A1 /* LICENSE */,
 				237567A530D2B635006A9425 /* NepalKitWidgets */,
+				D0C7111E0000000000000001 /* NepalKitDockTile */,
 				237567A030D2B635006A9425 /* Frameworks */,
 				233B3DC8306975960098472F /* Products */,
 			);
@@ -306,6 +337,7 @@
 				CAFEF00D000000000000000A /* NepalKitWatch Watch AppTests.xctest */,
 				4D4350000000000000000005 /* nepalkit-mcp */,
 				2375679F30D2B635006A9425 /* NepalKitWidgetsExtension.appex */,
+				D0C7111E0000000000000002 /* NepalKitDockTile.docktileplugin */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -331,12 +363,14 @@
 				233B3DC5306975960098472F /* Resources */,
 				4D4350000000000000000004 /* Embed Helpers */,
 				237567B230D2B636006A9425 /* Embed Foundation Extensions */,
+				D0C7111E000000000000000E /* Embed Dock Tile Plug-in */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				4D4350000000000000000009 /* PBXTargetDependency */,
 				237567B030D2B636006A9425 /* PBXTargetDependency */,
+				D0C7111E000000000000000D /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				233B3DC9306975960098472F /* NepalKit */,
@@ -512,6 +546,28 @@
 			productReference = CAFEF00D0000000000000007 /* NepalKitWatch.app */;
 			productType = "com.apple.product-type.application.watchapp2-container";
 		};
+		D0C7111E0000000000000003 /* NepalKitDockTile */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D0C7111E0000000000000009 /* Build configuration list for PBXNativeTarget "NepalKitDockTile" */;
+			buildPhases = (
+				D0C7111E0000000000000004 /* Sources */,
+				D0C7111E0000000000000005 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				D0C7111E0000000000000001 /* NepalKitDockTile */,
+			);
+			name = NepalKitDockTile;
+			packageProductDependencies = (
+				D0C7111E0000000000000007 /* NepalKitCore */,
+			);
+			productName = NepalKitDockTile;
+			productReference = D0C7111E0000000000000002 /* NepalKitDockTile.docktileplugin */;
+			productType = "com.apple.product-type.bundle";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -526,6 +582,9 @@
 						CreatedOnToolsVersion = 27.0;
 					};
 					2375679E30D2B635006A9425 = {
+						CreatedOnToolsVersion = 27.3;
+					};
+					D0C7111E0000000000000003 = {
 						CreatedOnToolsVersion = 27.3;
 					};
 					4D4350000000000000000010 = {
@@ -578,6 +637,7 @@
 				CAFEF00D0000000000000018 /* NepalKitWatch */,
 				4D4350000000000000000010 /* nepalkit-mcp */,
 				2375679E30D2B635006A9425 /* NepalKitWidgetsExtension */,
+				D0C7111E0000000000000003 /* NepalKitDockTile */,
 			);
 		};
 /* End PBXProject section */
@@ -657,6 +717,11 @@
 			files = (
 			);
 		};
+		D0C7111E0000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -689,6 +754,11 @@
 			isa = PBXTargetDependency;
 			target = CAFEF00D0000000000000015 /* NepalKitWatch Watch App */;
 			targetProxy = CAFEF00D0000000000000006 /* PBXContainerItemProxy */;
+		};
+		D0C7111E000000000000000D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D0C7111E0000000000000003 /* NepalKitDockTile */;
+			targetProxy = D0C7111E000000000000000C /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1264,6 +1334,60 @@
 			};
 			name = Release;
 		};
+		D0C7111E000000000000000A /* Debug configuration for PBXNativeTarget "NepalKitDockTile" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 13;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = CA89X9954L;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright (C) 2026 Dibas Sigdel";
+				INFOPLIST_KEY_NSPrincipalClass = NepalKitDockTilePlugIn;
+				MACOSX_DEPLOYMENT_TARGET = 26.6;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.NepalKit.DockTile;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				WRAPPER_EXTENSION = docktileplugin;
+			};
+			name = Debug;
+		};
+		D0C7111E000000000000000B /* Release configuration for PBXNativeTarget "NepalKitDockTile" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 13;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = CA89X9954L;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright (C) 2026 Dibas Sigdel";
+				INFOPLIST_KEY_NSPrincipalClass = NepalKitDockTilePlugIn;
+				MACOSX_DEPLOYMENT_TARGET = 26.6;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dibas.NepalKit.NepalKit.DockTile;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				WRAPPER_EXTENSION = docktileplugin;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1336,6 +1460,14 @@
 			buildConfigurations = (
 				CAFEF00D0000000000000029 /* Debug configuration for PBXNativeTarget "NepalKitWatch Watch AppTests" */,
 				CAFEF00D000000000000002A /* Release configuration for PBXNativeTarget "NepalKitWatch Watch AppTests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		D0C7111E0000000000000009 /* Build configuration list for PBXNativeTarget "NepalKitDockTile" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D0C7111E000000000000000A /* Debug configuration for PBXNativeTarget "NepalKitDockTile" */,
+				D0C7111E000000000000000B /* Release configuration for PBXNativeTarget "NepalKitDockTile" */,
 			);
 			defaultConfigurationName = Release;
 		};
@@ -1442,6 +1574,11 @@
 			productName = NepalKitCore;
 		};
 		CAFEF00D0000000000000030 /* NepalKitCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 233B3DE0306975960098472F /* XCLocalSwiftPackageReference "NepalKitCore" */;
+			productName = NepalKitCore;
+		};
+		D0C7111E0000000000000007 /* NepalKitCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 233B3DE0306975960098472F /* XCLocalSwiftPackageReference "NepalKitCore" */;
 			productName = NepalKitCore;
