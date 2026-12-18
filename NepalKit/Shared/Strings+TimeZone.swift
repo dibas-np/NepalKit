@@ -10,12 +10,6 @@ nonisolated extension Strings {
         "My time zone (\(zoneName))"
     }
 
-    static let timeZoneFootnote = """
-        Decides which day is today, when it rolls over at midnight, and the time \
-        shown in the popover and the menu bar. Siri answers by it too. The Watch \
-        always follows Nepal Time.
-        """
-
     static func menuBarTimeFootnote(_ reference: TimeReference) -> String {
         switch reference {
         case .nepal: "The time is Nepal Time, whatever your Mac's time zone."

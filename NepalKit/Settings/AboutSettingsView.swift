@@ -5,31 +5,32 @@ import SwiftUI
 /// NepalKit's icon, name and version, and where its source lives.
 struct AboutSettingsView: View {
     let metadata: AppMetadata
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
-        SettingsCard {
-            VStack(spacing: 8) {
-                if let icon = metadata.applicationIcon {
-                    Image(nsImage: icon)
-                        .resizable()
-                        .frame(width: 96, height: 96)
-                        .accessibilityHidden(true)
+        Form {
+            Section {
+                VStack(spacing: 6) {
+                    if let icon = metadata.applicationIcon {
+                        Image(nsImage: icon).resizable().frame(width: 96, height: 96).accessibilityHidden(true)
+                    }
+                    Text(metadata.name).font(.title.bold()).padding(.top, 14)
+                    Text(Strings.versionLabel(metadata.versionDescription)).monospacedDigit().foregroundStyle(.secondary)
+                    Text(Strings.aboutTagline).font(.caption).foregroundStyle(.secondary).padding(.top, 6)
                 }
-                Text(metadata.name)
-                    .font(.title.bold())
-                Text(Strings.versionLabel(metadata.versionDescription))
-                    .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 22)
+                .padding(.bottom, 18)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
-        }
 
-        SettingsCard {
-            SettingsRow(title: Strings.sourceLinkTitle, detail: Strings.sourceLinkDetail, symbol: Symbols.repository) {
-                Link(Strings.sourceLinkTitle, destination: AppMetadata.repositoryURL)
-                    .buttonStyle(.glass)
-                    .accessibilityLabel(Strings.repositoryLabel)
-                    .accessibilityValue(AppMetadata.repositoryURL.absoluteString)
+            Section {
+                LabeledContent {
+                    Button(Strings.viewSourceLabel, systemImage: Symbols.repository.rawValue) { openURL(AppMetadata.repositoryURL) }
+                        .accessibilityValue(AppMetadata.repositoryURL.absoluteString)
+                } label: {
+                    Text(Strings.sourceCodeLabel)
+                    Text(Strings.sourceLinkDetail)
+                }
             }
         }
     }
@@ -37,7 +38,6 @@ struct AboutSettingsView: View {
 
 #if DEBUG
 #Preview("About") {
-    SettingsPage(title: Strings.aboutTabTitle) { AboutSettingsView(metadata: .current()) }
-        .frame(width: 560, height: 420)
+    AboutSettingsView(metadata: .current()).formStyle(.grouped).frame(width: 560, height: 420)
 }
 #endif

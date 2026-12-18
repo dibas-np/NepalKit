@@ -3,49 +3,53 @@
 import NepalKitCore
 import SwiftUI
 
+/// This version, its update checks, and the calendar data it carries.
 struct UpdatesSettingsView: View {
     @Bindable var updates: UpdateCheckModel
     let metadata: AppMetadata
     let dataset: CalendarDataset
 
     var body: some View {
-        SettingsCard(title: Strings.updatesSection, footnote: updates.statusText) {
-            SettingsRow(title: Strings.versionLabel(metadata.versionDescription), detail: lastChecked, symbol: Symbols.update) {
-                Button(Strings.checkForUpdatesLabel, action: updates.checkNow)
-                    .accessibilityLabel(Strings.checkForUpdatesLabelSpoken)
+        Form {
+            Section(Strings.softwareUpdateSection) {
+                HStack(spacing: 16) {
+                    if let icon = metadata.applicationIcon {
+                        Image(nsImage: icon).resizable().frame(width: 32, height: 32).accessibilityHidden(true)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: "\(metadata.name) \(metadata.versionDescription)")
+                        Text(updates.summary()).font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button(Strings.checkNowLabel, action: updates.checkNow)
+                        .accessibilityLabel(Strings.checkForUpdatesLabelSpoken)
+                }
+                Toggle(isOn: $updates.automaticChecksSetting) {
+                    Text(Strings.checkAutomaticallyLabel)
+                    Text(Strings.checkAutomaticallyDetail)
+                }
             }
-            SettingsDivider()
-            SettingsRow(title: Strings.updateAutomaticallyLabel, detail: Strings.automaticUpdatesDetail, symbol: Symbols.automaticUpdates) {
-                SettingsSwitch(title: Strings.updateAutomaticallyLabel, isOn: $updates.automaticChecksSetting)
+
+            Section {
+                LabeledContent(Strings.datasetLabel) { Text(dataset.version).monospacedDigit() }
+                LabeledContent(Strings.yearsCoveredLabel) { Text(Strings.supportedRange(dataset.supportedRange)).monospacedDigit() }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityValue(Strings.supportedRangeSpoken(dataset.supportedRange))
+            } header: {
+                Text(Strings.calendarDataSection)
+            } footer: {
+                if let note = Strings.provisionalYearsNote(dataset.provisionalYears) {
+                    Text(note).font(.footnote).foregroundStyle(.secondary)
+                }
             }
         }
-
-        SettingsCard(title: Strings.datasetVersionLabel, footnote: Strings.provisionalYearsNote(dataset.provisionalYears)) {
-            SettingsRow(title: Strings.datasetVersionLabel, symbol: Symbols.dataset) {
-                Text(dataset.version).monospacedDigit().foregroundStyle(.secondary)
-            }
-            SettingsDivider()
-            SettingsRow(title: Strings.supportedRangeLabel, symbol: Symbols.supportedRange) {
-                Text(Strings.supportedRange(dataset.supportedRange)).monospacedDigit().foregroundStyle(.secondary)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(Strings.supportedRangeLabel)
-            .accessibilityValue(Strings.supportedRangeSpoken(dataset.supportedRange))
-        }
-    }
-
-    private var lastChecked: String? {
-        updates.lastCheckDate.map { Strings.updateLastChecked($0.formatted(date: .abbreviated, time: .shortened)) }
     }
 }
 
 #if DEBUG
-#Preview("Updates tab") {
-    UpdatesSettingsView(
-        updates: UpdateCheckModel(service: PreviewUpdateService()),
-        metadata: .current(),
-        dataset: AppData.dataset
-    )
-    .frame(width: 460)
+#Preview("Updates") {
+    UpdatesSettingsView(updates: UpdateCheckModel(service: PreviewUpdateService()), metadata: .current(), dataset: AppData.dataset)
+        .formStyle(.grouped)
+        .frame(width: 560)
 }
 #endif

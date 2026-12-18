@@ -59,6 +59,17 @@ extension MenuBarModel {
         set { saveFormat { $0.style = newValue } }
     }
 
+    /// What sits beside the date: nothing, the NepalKit icon or the moon phase.
+    var besideDate: MenuBarBesideDate {
+        get { showsMoonPhase ? .moonPhase : showsCalendarIcon ? .appIcon : .none }
+        set {
+            saveFormat {
+                $0.showsMoonPhase = newValue == .moonPhase
+                $0.showsCalendarIcon = newValue == .appIcon
+            }
+        }
+    }
+
     /// The moon phase and the NepalKit icon share the label's one image, so
     /// turning on either turns off the other.
     var showsMoonPhase: Bool {

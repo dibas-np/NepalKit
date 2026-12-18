@@ -82,6 +82,14 @@ final class UpdateCheckModel {
 
     var isUpdateAvailable: Bool { outcome == .updateAvailable }
 
+    /// The line under the version in Settings: this session's result, then when
+    /// the last check was; before any result, only when that was.
+    func summary(lastChecked format: (Date) -> String = { $0.formatted(date: .abbreviated, time: .shortened) }) -> String {
+        let checked = lastCheckDate.map { Strings.updateLastChecked(format($0)) }
+        guard outcome != nil else { return checked ?? statusText }
+        return [statusText, checked].compactMap(\.self).joined(separator: " · ")
+    }
+
     var statusText: String {
         switch outcome {
         case nil: Strings.updateStatusNotChecked

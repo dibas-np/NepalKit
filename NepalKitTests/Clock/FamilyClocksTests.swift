@@ -62,6 +62,22 @@ struct FamilyClocksTests {
         #expect(FamilyClocksModel.city(of: .gmt) == "GMT")
     }
 
+    @Test func offsetsAndTheDaysLineReadAsTheyShould() throws {
+        let instant = try TestDates.utc(2026, 12, 18, 12, 0)
+        let seoul = try #require(TimeZone(identifier: "Asia/Seoul"))
+        let london = try #require(TimeZone(identifier: "Europe/London"))
+        #expect(FamilyClocksModel.offset(of: seoul, from: .nepal, at: instant) == "+3:15")
+        #expect(FamilyClocksModel.offset(of: london, from: .nepal, at: instant) == "\u{2212}5:45")
+        #expect(FamilyClocksModel.offset(of: .nepal, from: .nepal, at: instant) == "+0:00")
+
+        let day = GregorianDate(year: 2026, month: 12, day: 18)
+        // 12:00 UTC is 17:45 in Kathmandu.
+        let fraction = try #require(FamilyClocksModel.dayFraction(instant, on: day, in: .nepal))
+        #expect(abs(fraction - (17.75 / 24)) < 0.0001)
+        #expect(FamilyClocksModel.dayFraction(instant.addingTimeInterval(86_400), on: day, in: .nepal) == 1)
+        #expect(FamilyClocksModel.dayFraction(instant.addingTimeInterval(-86_400), on: day, in: .nepal) == 0)
+    }
+
     @Test func citiesAreFoundByName() {
         #expect(TimeZoneSearch.matches("sydney").contains("Australia/Sydney"))
         #expect(TimeZoneSearch.label(for: "America/New_York") == "New York, America")

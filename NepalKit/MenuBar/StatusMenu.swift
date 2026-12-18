@@ -11,7 +11,6 @@ struct StatusMenu: View {
     let updates: UpdateCheckModel
     let calendarWindow: CalendarWindowModel
     @Environment(\.openWindow) private var openWindow
-    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         Group {
@@ -47,7 +46,7 @@ struct StatusMenu: View {
             Section {
                 Button(Strings.checkForUpdatesLabel, action: updates.checkNow)
                 Button(Strings.aboutMenuLabel, action: AboutPanel.show)
-                Button(Strings.settingsLabel) { WindowPresentation.present(open: { openSettings() }) }
+                Button(Strings.settingsLabel) { WindowPresentation.present { openWindow(id: SettingsView.id) } }
                     .keyboardShortcut(",")
             }
             Section {

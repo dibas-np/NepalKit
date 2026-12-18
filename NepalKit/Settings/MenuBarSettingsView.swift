@@ -3,116 +3,81 @@
 import NepalKitCore
 import SwiftUI
 
+/// What the menu bar label shows, previewed as it will look there.
 struct MenuBarSettingsView: View {
     @Bindable var menuBar: MenuBarModel
     @Bindable var settings: DisplaySettingsModel
-    var reminders: RemindersModel?
     let updateAvailable: Bool
 
     var body: some View {
-        MenuBarPreview(
-            menuBar: menuBar, settings: settings.settings, newDayStart: settings.newDayStart,
-            updateAvailable: updateAvailable
-        )
+        Form {
+            Section(Strings.previewSection) {
+                MenuBarPreview(
+                    menuBar: menuBar, settings: settings.settings, newDayStart: settings.newDayStart,
+                    updateAvailable: updateAvailable
+                )
+            }
 
-        SettingsCard(footnote: Strings.menuBarMoonPhaseFootnote) {
-            SettingsRow(title: Strings.menuBarLabelStyle, detail: Strings.labelStyleDetail, symbol: Symbols.labelStyle) {
-                Picker(Strings.menuBarLabelStyle, selection: $menuBar.labelStyle) {
+            Section {
+                Picker(Strings.dateStyleLabel, selection: $menuBar.labelStyle) {
                     ForEach(MenuBarLabelStyle.allCases, id: \.self) { style in
                         Text(menuBar.title(for: style, settings: settings.settings)).tag(style)
                     }
                 }
-                .labelsHidden()
-                .fixedSize()
+                LabeledContent(Strings.alsoShowLabel) {
+                    HStack(spacing: 16) {
+                        Toggle(Strings.weekdayOption, isOn: $menuBar.showsWeekday)
+                        Toggle(Strings.yearOption, isOn: $menuBar.showsYear)
+                        Toggle(Strings.timeOption, isOn: $menuBar.showsTime)
+                    }
+                    .toggleStyle(.checkbox)
+                }
+                .disabled(menuBar.labelStyle != .date)
+                LabeledContent(Strings.timeFormatLabel) {
+                    HStack(spacing: 16) {
+                        Toggle(Strings.twentyFourHourOption, isOn: $menuBar.usesTwentyFourHourClock)
+                        Toggle(Strings.secondsOption, isOn: $menuBar.showsSeconds)
+                    }
+                    .toggleStyle(.checkbox)
+                }
+                .padding(.leading, 26)
+                .disabled(!menuBar.format.showsClock)
+                LabeledContent(Strings.besideDateLabel) {
+                    Picker(Strings.besideDateLabel, selection: $menuBar.besideDate) {
+                        Text(Strings.besideNone).tag(MenuBarBesideDate.none)
+                        Text(Strings.besideAppIcon).tag(MenuBarBesideDate.appIcon)
+                        Text(Strings.besideMoonPhase).tag(MenuBarBesideDate.moonPhase)
+                    }
+                    .pickerStyle(.radioGroup)
+                    .horizontalRadioGroupLayout()
+                    .labelsHidden()
+                }
+            } header: {
+                Text(Strings.labelSection)
+            } footer: {
+                Text(Strings.labelFootnote).font(.footnote).foregroundStyle(.secondary)
             }
-            SettingsDivider()
-            SettingsRow(title: Strings.menuBarShowsCalendarIcon, detail: Strings.calendarIconDetail, symbol: Symbols.calendarIcon) {
-                SettingsSwitch(title: Strings.menuBarShowsCalendarIcon, isOn: $menuBar.showsCalendarIcon)
-            }
-            SettingsDivider()
-            SettingsRow(title: Strings.menuBarShowsMoonPhase, detail: Strings.moonPhaseDetail, symbol: Symbols.moonPhase) {
-                SettingsSwitch(title: Strings.menuBarShowsMoonPhase, isOn: $menuBar.showsMoonPhase)
-            }
-        }
 
-        SettingsCard(title: Strings.menuBarFormatSection, footnote: Strings.menuBarTimeFootnote(settings.timeReference)) {
-            Group {
-                SettingsRow(title: Strings.menuBarShowsWeekday, symbol: Symbols.weekday) {
-                    SettingsSwitch(title: Strings.menuBarShowsWeekday, isOn: $menuBar.showsWeekday)
-                }
-                SettingsDivider()
-                SettingsRow(title: Strings.menuBarShowsYear, symbol: Symbols.year) {
-                    SettingsSwitch(title: Strings.menuBarShowsYear, isOn: $menuBar.showsYear)
-                }
-                SettingsDivider()
-                SettingsRow(title: Strings.menuBarShowsTime, symbol: Symbols.time) {
-                    SettingsSwitch(title: Strings.menuBarShowsTime, isOn: $menuBar.showsTime)
-                }
-            }
-            .disabled(menuBar.labelStyle != .date)
-            Group {
-                SettingsRow(title: Strings.menuBarUsesTwentyFourHourClock, isNested: true) {
-                    SettingsSwitch(title: Strings.menuBarUsesTwentyFourHourClock, isOn: $menuBar.usesTwentyFourHourClock)
-                }
-                SettingsRow(title: Strings.menuBarShowsSeconds, isNested: true) {
-                    SettingsSwitch(title: Strings.menuBarShowsSeconds, isOn: $menuBar.showsSeconds)
-                }
-            }
-            .disabled(!menuBar.format.showsClock)
-        }
-
-        SettingsCard(title: Strings.newDayStartLabel, footnote: Strings.newDayStartFootnote) {
-            SettingsRow(title: Strings.newDayStartLabel, detail: Strings.newDayDetail, symbol: Symbols.newDay) {
-                Picker(Strings.newDayStartLabel, selection: $settings.newDayStart) {
+            Section {
+                Picker(selection: $settings.newDayStart) {
                     ForEach(NewDayStart.allCases, id: \.self) { start in
                         Text(Strings.newDayStartTitle(start)).tag(start)
                     }
+                } label: {
+                    Text(Strings.changeAtLabel)
+                    Text(Strings.changeAtDetail)
                 }
-                .labelsHidden()
-                .fixedSize()
-            }
-        }
-
-        if let reminders {
-            RemindersCard(reminders: reminders)
-        }
-    }
-}
-
-private struct RemindersCard: View {
-    @Bindable var reminders: RemindersModel
-
-    var body: some View {
-        SettingsCard(title: Strings.remindersSection, footnote: Strings.remindersFootnote) {
-            SettingsRow(title: Strings.remindHolidaysLabel, detail: Strings.holidayRemindersDetail, symbol: Symbols.holidays) {
-                SettingsSwitch(title: Strings.remindHolidaysLabel, isOn: $reminders.remindsHolidays)
-            }
-            SettingsDivider()
-            SettingsRow(title: Strings.remindFestivalsLabel, detail: Strings.festivalRemindersDetail, symbol: Symbols.festivals) {
-                SettingsSwitch(title: Strings.remindFestivalsLabel, isOn: $reminders.remindsFestivals)
-            }
-            SettingsDivider()
-            SettingsRow(title: Strings.remindBirthdaysLabel, detail: Strings.birthdayRemindersDetail, symbol: Symbols.birthdays) {
-                SettingsSwitch(title: Strings.remindBirthdaysLabel, isOn: $reminders.remindsBirthdays)
-            }
-            SettingsDivider()
-            SettingsRow(title: Strings.remindCallWindowLabel, detail: Strings.callWindowDetail, symbol: Symbols.callWindow) {
-                SettingsSwitch(title: Strings.remindCallWindowLabel, isOn: $reminders.remindsCallWindow)
-            }
-            SettingsDivider()
-            SettingsRow(title: Strings.remindDailyBriefLabel, detail: Strings.dailyBriefDetail, symbol: Symbols.dailyBrief) {
-                SettingsSwitch(title: Strings.remindDailyBriefLabel, isOn: $reminders.remindsDailyBrief)
-            }
-            if reminders.remindsDailyBrief {
-                SettingsRow(title: Strings.dailyBriefTimeLabel, isNested: true) {
-                    DatePicker(Strings.dailyBriefTimeLabel, selection: $reminders.dailyBriefTime, displayedComponents: .hourAndMinute)
-                        .labelsHidden()
-                }
+            } header: {
+                Text(Strings.tithiAndMoonSection)
+            } footer: {
+                Text(Strings.changeAtFootnote).font(.footnote).foregroundStyle(.secondary)
             }
         }
     }
 }
 
+/// A slice of a menu bar with the label in it, the time beside it, and what
+/// VoiceOver will say under it.
 private struct MenuBarPreview: View {
     let menuBar: MenuBarModel
     let settings: DisplaySettings
@@ -120,49 +85,60 @@ private struct MenuBarPreview: View {
     let updateAvailable: Bool
 
     var body: some View {
-        SettingsCard(title: Strings.menuBarPreviewCaption, footnote: spokenPreview) {
-            Group {
-                if let moon = menuBar.moonPhase(newDayStart: newDayStart) {
-                    Text("\(Image(systemName: moon.rawValue)) \(preview)")
-                } else {
-                    Text(preview)
+        ZStack(alignment: .bottomLeading) {
+            RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: .underPageBackgroundColor))
+            VStack(spacing: 0) {
+                HStack(spacing: 14) {
+                    Spacer()
+                    Image(systemName: Symbols.wifi.rawValue)
+                    Image(systemName: Symbols.battery.rawValue)
+                    Group {
+                        if let moon = menuBar.moonPhase(newDayStart: newDayStart) {
+                            Text("\(Image(systemName: moon.rawValue)) \(preview)")
+                        } else {
+                            Text(preview)
+                        }
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 2)
+                    .background(.white.opacity(0.18), in: .rect(cornerRadius: 5))
+                    Text(Date.now, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
                 }
+                .font(.callout.weight(.medium).monospacedDigit())
+                .padding(.horizontal, 12)
+                .frame(height: 26)
+                .background(.black.opacity(0.28))
+                Spacer(minLength: 0)
             }
-            .font(.title3.monospacedDigit())
-            .textSelection(.enabled)
-            .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.vertical, 10)
-            .glassEffect(.regular, in: .capsule)
-            .accessibilityLabel(Strings.menuBarPreviewCaption)
-            .accessibilityValue(preview)
+            Text(spokenPreview)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding([.leading, .bottom], 8)
         }
+        .frame(height: 64)
+        .clipShape(.rect(cornerRadius: 8))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Strings.menuBarPreviewCaption)
+        .accessibilityValue(spokenPreview)
     }
 
     private var preview: String {
-        menuBar.title(
-            settings: settings,
-            in: AppData.dataset,
-            updateAvailable: updateAvailable
-        )
+        menuBar.title(settings: settings, in: AppData.dataset, updateAvailable: updateAvailable)
     }
 
     private var spokenPreview: String {
-        menuBar.spokenTitle(
-            settings: settings,
-            newDayStart: newDayStart,
-            in: AppData.dataset,
-            updateAvailable: updateAvailable
-        )
+        menuBar.spokenTitle(settings: settings, newDayStart: newDayStart, in: AppData.dataset, updateAvailable: updateAvailable)
     }
 }
 
 #if DEBUG
-#Preview("Menu Bar tab") {
+#Preview("Menu Bar") {
     MenuBarSettingsView(
         menuBar: MenuBarModel(now: AppData.previewInstant, refreshes: false),
         settings: .preview,
         updateAvailable: false
     )
-    .frame(width: 460)
+    .formStyle(.grouped)
+    .frame(width: 560)
 }
 #endif

@@ -26,7 +26,6 @@ struct PopoverView: View {
     let clock: ClockModel
     let converter: ConverterModel
     let monthGrid: MonthGridModel
-    @Environment(\.openSettings) private var openSettings
     @Environment(\.openWindow) private var openWindow
     let dataset: CalendarDataset
     let updates: UpdateCheckModel
@@ -83,7 +82,7 @@ struct PopoverView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .task { await clock.refreshWhileVisible() }
 
-        PopoverFooter(openSettings: { openSettings() }, updates: updates)
+        PopoverFooter(openSettings: { openWindow(id: SettingsView.id) }, updates: updates)
     }
 }
 

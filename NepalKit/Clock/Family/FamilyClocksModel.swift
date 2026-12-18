@@ -67,6 +67,22 @@ final class FamilyClocksModel {
         return (time, offset > 0 ? Strings.tomorrowLabel : Strings.yesterdayLabel)
     }
 
+    /// How far `zone` is ahead of `reference` at `now`: "+3:15", "−5:45", "+0:00".
+    static func offset(of zone: TimeZone, from reference: TimeZone, at now: Date) -> String {
+        let minutes = (zone.secondsFromGMT(for: now) - reference.secondsFromGMT(for: now)) / 60
+        let sign = minutes < 0 ? "\u{2212}" : "+"
+        let magnitude = abs(minutes)
+        return "\(sign)\(magnitude / 60):\((magnitude % 60).formatted(.number.precision(.integerLength(2))))"
+    }
+
+    /// Where `instant` falls in `day` in `reference`, from 0 at midnight to 1 at the next.
+    static func dayFraction(_ instant: Date, on day: GregorianDate, in reference: TimeZone) -> Double? {
+        guard let start = CalendarTimeLayout.midnight(day, in: reference),
+              let end = day.advanced(byDays: 1).flatMap({ CalendarTimeLayout.midnight($0, in: reference) })
+        else { return nil }
+        return min(1, max(0, instant.timeIntervalSince(start) / end.timeIntervalSince(start)))
+    }
+
     /// A city name from a zone such as America/New_York; Nepal Time is Kathmandu.
     static func city(of zone: TimeZone) -> String {
         guard zone.identifier.contains("/") else {

@@ -4,6 +4,7 @@ import NepalKitCore
 import SwiftUI
 
 struct SettingsView: View {
+    static let id = "settings"
     private static let minimumSize = CGSize(width: 760, height: 560)
 
     @Environment(\.scenePhase) private var scenePhase
@@ -17,21 +18,30 @@ struct SettingsView: View {
     let metadataCache: DeferredAppMetadata
     let dataset: CalendarDataset
 
-    @State private var tab: SettingsTab? = SettingsTab.landingTab
+    @State private var history = SettingsHistory()
     @State private var search = ""
 
     var body: some View {
         NavigationSplitView {
-            SettingsSidebar(selection: $tab, search: $search)
+            SettingsSidebar(selection: selection, search: $search)
                 // Without the sidebar button the window keeps one row of title bar, not two.
                 .toolbar(removing: .sidebarToggle)
+                .navigationSplitViewColumnWidth(min: 220, ideal: 230, max: 280)
         } detail: {
-            if let tab {
-                SettingsPage(title: tab.title) { content(for: tab) }
-                    .id(tab)
+            content(for: history.current)
+                .formStyle(.grouped)
+                .id(history.current)
+        }
+        .navigationTitle(history.current.title)
+        // Back and forward lead the title, as in System Settings.
+        .toolbar {
+            ToolbarItemGroup(placement: .navigation) {
+                Button(Strings.backLabel, systemImage: Symbols.previousMonth.rawValue) { history.goBack() }
+                    .disabled(!history.canGoBack)
+                Button(Strings.forwardLabel, systemImage: Symbols.nextMonth.rawValue) { history.goForward() }
+                    .disabled(!history.canGoForward)
             }
         }
-        .navigationTitle(Strings.settingsWindowTitle)
         .frame(minWidth: Self.minimumSize.width, minHeight: Self.minimumSize.height)
         .task { loginItem.refreshStatus() }
         .onChange(of: scenePhase) { _, phase in
@@ -41,16 +51,16 @@ struct SettingsView: View {
         }
     }
 
+    /// The sidebar's selection, kept in the history so back and forward work.
+    private var selection: Binding<SettingsTab?> {
+        Binding(get: { history.current }, set: { if let page = $0 { history.visit(page) } })
+    }
+
     @ViewBuilder
     private func content(for destination: SettingsTab) -> some View {
         switch destination {
         case .menuBar:
-            MenuBarSettingsView(
-                menuBar: menuBar,
-                settings: settings,
-                reminders: reminders,
-                updateAvailable: updates.isShowingReminder
-            )
+            MenuBarSettingsView(menuBar: menuBar, settings: settings, updateAvailable: updates.isShowingReminder)
         case .general:
             GeneralSettingsView(
                 settings: settings,
@@ -58,7 +68,9 @@ struct SettingsView: View {
                 dataset: dataset
             )
         case .calendar:
-            CalendarSettingsView(calendarWindow: calendarWindow)
+            CalendarSettingsView(calendarWindow: calendarWindow, reminders: reminders)
+        case .siri:
+            SiriSettingsView()
         case .familyClocks:
             if let family {
                 FamilyClocksSettingsView(family: family, reference: settings.timeZone)
@@ -70,14 +82,15 @@ struct SettingsView: View {
                 dataset: dataset
             )
         case .privacy:
-            PrivacySettingsView()
+            PrivacySettingsView(openUpdates: { history.visit(.updates) })
         case .about:
             AboutSettingsView(metadata: metadataCache.value)
         }
     }
 }
 
-/// The pages under their headings, with a search that narrows them.
+/// The pages, in groups with space between, each with its coloured tile, and a
+/// search that narrows them, as System Settings shows them.
 private struct SettingsSidebar: View {
     @Binding var selection: SettingsTab?
     @Binding var search: String
@@ -86,9 +99,10 @@ private struct SettingsSidebar: View {
         let groups = SettingsTab.groups(matching: search)
         List(selection: $selection) {
             ForEach(groups) { group in
-                Section(group.title) {
+                Section {
                     ForEach(group.tabs) { tab in
-                        Label(tab.title, systemImage: tab.symbol).tag(tab)
+                        Label { Text(tab.title) } icon: { SettingsTile(tab: tab) }
+                            .tag(tab)
                     }
                 }
             }
@@ -100,7 +114,30 @@ private struct SettingsSidebar: View {
                 selection = first
             }
         }
-        .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 260)
+    }
+}
+
+/// A page's glyph, white on its colour, in a rounded square.
+private struct SettingsTile: View {
+    let tab: SettingsTab
+
+    private var color: Color {
+        switch tab {
+        case .general, .updates, .about: .gray
+        case .menuBar, .privacy: .blue
+        case .calendar: .red
+        case .familyClocks: .green
+        case .siri: .indigo
+        }
+    }
+
+    var body: some View {
+        Image(systemName: tab.symbol)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.white)
+            .frame(width: 20, height: 20)
+            .background(color, in: .rect(cornerRadius: 5))
+            .accessibilityHidden(true)
     }
 }
 

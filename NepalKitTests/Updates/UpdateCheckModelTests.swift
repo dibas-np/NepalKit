@@ -32,6 +32,16 @@ struct UpdateCheckModelTests {
         #expect(model.statusText != Strings.updateStatusUpToDate)
     }
 
+    @Test func theSummarySaysWhatIsKnownWithoutContradicting() throws {
+        let service = FakeUpdateService()
+        #expect(UpdateCheckModel(service: service).summary() == Strings.updateStatusNotChecked)
+        service.lastCheckDate = try TestDates.utc(2026, 10, 1, 9, 0)
+        let model = UpdateCheckModel(service: service)
+        #expect(model.summary { _ in "1 Oct" } == Strings.updateLastChecked("1 Oct"), "no result yet, so no Not checked yet")
+        service.onOutcome?(.upToDate)
+        #expect(model.summary { _ in "1 Oct" } == "\(Strings.updateStatusUpToDate) · \(Strings.updateLastChecked("1 Oct"))")
+    }
+
     @Test func lastCheckDateIsReadFromTheServiceAtInit() throws {
         let service = FakeUpdateService()
         let when = try TestDates.utc(2026, 10, 1, 9, 0)

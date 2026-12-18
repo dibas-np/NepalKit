@@ -7,6 +7,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case menuBar
     case calendar
     case familyClocks
+    case siri
     case updates
     case privacy
     case about
@@ -19,6 +20,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .menuBar: Strings.menuBarTabTitle
         case .calendar: Strings.calendarTabTitle
         case .familyClocks: Strings.familyClocksTabTitle
+        case .siri: Strings.siriTabTitle
         case .updates: Strings.updatesTabTitle
         case .privacy: Strings.privacyTabTitle
         case .about: Strings.aboutTabTitle
@@ -31,6 +33,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .menuBar: Symbols.menuBar.rawValue
         case .calendar: Symbols.calendar.rawValue
         case .familyClocks: Symbols.family.rawValue
+        case .siri: Symbols.siri.rawValue
         case .updates: Symbols.update.rawValue
         case .privacy: Symbols.privacy.rawValue
         case .about: Symbols.about.rawValue
@@ -42,27 +45,28 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     /// Words a search for this page should find, beyond its title.
     var keywords: [String] {
         switch self {
-        case .general: ["numerals", "digits", "Devanagari", "month names", "time zone", "Nepal Time", "login", "startup", "Siri"]
-        case .menuBar: ["label", "format", "tithi", "moon", "reminders", "holidays", "festivals", "birthdays"]
-        case .calendar: ["Apple Calendar", "calendars", "new day", "week", "events"]
+        case .general: ["numerals", "digits", "Devanagari", "month names", "time zone", "Nepal Time", "login", "startup"]
+        case .menuBar: ["label", "format", "tithi", "moon", "weekday", "year", "time", "sunrise"]
+        case .calendar: ["festivals", "holidays", "reminders", "notifications", "birthdays", "events", "morning brief"]
         case .familyClocks: ["family", "clocks", "time zones", "call"]
+        case .siri: ["Siri", "Shortcuts", "voice", "ask"]
         case .updates: ["update", "version", "Sparkle", "data"]
         case .privacy: ["privacy", "data", "location", "iCloud"]
         case .about: ["version", "source", "licence", "credits"]
         }
     }
 
-    /// A heading in the sidebar and the pages under it.
+    /// Pages the sidebar keeps together, with space between groups, as System Settings does.
     struct Group: Identifiable {
-        let title: String
         let tabs: [SettingsTab]
-        var id: String { title }
+        var id: SettingsTab? { tabs.first }
     }
 
     static let groups = [
-        Group(title: Strings.essentialsGroup, tabs: [.general, .menuBar]),
-        Group(title: Strings.calendarGroup, tabs: [.calendar, .familyClocks]),
-        Group(title: Strings.appGroup, tabs: [.updates, .privacy, .about]),
+        Group(tabs: [.general, .menuBar]),
+        Group(tabs: [.calendar, .familyClocks]),
+        Group(tabs: [.siri]),
+        Group(tabs: [.updates, .privacy, .about]),
     ]
 
     /// The sidebar's groups, keeping only pages whose title or keywords match `search`.
@@ -73,7 +77,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
             let tabs = group.tabs.filter { tab in
                 ([tab.title] + tab.keywords).contains { $0.localizedStandardContains(query) }
             }
-            return tabs.isEmpty ? nil : Group(title: group.title, tabs: tabs)
+            return tabs.isEmpty ? nil : Group(tabs: tabs)
         }
     }
 }

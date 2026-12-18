@@ -12,82 +12,81 @@ struct GeneralSettingsView: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
-        SettingsCard(title: Strings.displaySection) {
-            SettingsRow(title: Strings.digitScriptLabel, detail: Strings.digitsDetail, symbol: Symbols.digits) {
-                Picker(Strings.digitScriptLabel, selection: $settings.digits) {
-                    Text(Strings.digitsLatin)
-                        .tag(DigitScript.latin)
-                        .accessibilityLabel(Strings.digitsLatinSpoken)
-                    Text(Strings.digitsDevanagari)
-                        .tag(DigitScript.devanagari)
-                        .accessibilityLabel(Strings.digitsDevanagariSpoken)
+        Form {
+            Section(Strings.numbersAndNamesSection) {
+                // A radio group shows its label inline, so the title and its line
+                // under it sit in a LabeledContent with the choices beside them.
+                LabeledContent {
+                    Picker(Strings.digitScriptLabel, selection: $settings.digits) {
+                        Text(verbatim: "0–9").tag(DigitScript.latin).accessibilityLabel(Strings.digitsLatinSpoken)
+                        Text(verbatim: "०–९").tag(DigitScript.devanagari).accessibilityLabel(Strings.digitsDevanagariSpoken)
+                    }
+                    .pickerStyle(.radioGroup)
+                    .horizontalRadioGroupLayout()
+                    .labelsHidden()
+                } label: {
+                    Text(Strings.digitScriptLabel)
+                    Text(Strings.digitsDetail)
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
-            }
-            SettingsDivider()
-            SettingsRow(title: Strings.monthNameLabel, detail: Strings.monthNamesDetail, symbol: Symbols.monthNames) {
-                Picker(Strings.monthNameLabel, selection: $settings.monthNames) {
-                    Text(Strings.monthsNepali).tag(MonthNameStyle.nepali)
-                    Text(Strings.monthsTransliterated).tag(MonthNameStyle.transliterated)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
-            }
-            SettingsDivider()
-            TimelineView(MidnightSchedule(timeZone: settings.timeZone)) { _ in
-                SettingsRow(title: Strings.displayPreviewLabel, detail: Strings.previewDetail, symbol: Symbols.preview) {
-                    Text(DisplayPreview.todayText(now: .now, timeZone: settings.timeZone, in: dataset, settings: settings.settings) ?? "")
-                        .foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .combine)
-            }
-        }
 
-        SettingsCard(title: Strings.timeZoneSection, footnote: Strings.timeZoneFootnote) {
-            SettingsRow(title: Strings.timeZoneLabel, detail: Strings.timeZoneDetail, symbol: Symbols.timeZone) {
-                Picker(Strings.timeZoneLabel, selection: $settings.timeReferenceSelection) {
+                LabeledContent {
+                    Picker(Strings.monthNameLabel, selection: $settings.monthNames) {
+                        Text(BikramSambatDate.monthName(shownMonth, style: .nepali)).tag(MonthNameStyle.nepali)
+                        Text(BikramSambatDate.monthName(shownMonth, style: .transliterated)).tag(MonthNameStyle.transliterated)
+                    }
+                    .pickerStyle(.radioGroup)
+                    .horizontalRadioGroupLayout()
+                    .labelsHidden()
+                } label: {
+                    Text(Strings.monthNameLabel)
+                    Text(Strings.monthNamesDetail)
+                }
+
+                TimelineView(MidnightSchedule(timeZone: settings.timeZone)) { _ in
+                    LabeledContent {
+                        Text(DisplayPreview.todayText(now: .now, timeZone: settings.timeZone, in: dataset, settings: settings.settings) ?? "")
+                    } label: {
+                        Text(Strings.displayPreviewLabel)
+                        Text(Strings.previewDetail)
+                    }
+                }
+            }
+
+            Section {
+                Picker(selection: $settings.timeReferenceSelection) {
                     Text(Strings.timeZoneNepal).tag(TimeReference.nepal)
                     Text(Strings.timeZoneLocal(zoneName: TimeReference.localZoneName(timeZone, locale: locale)))
                         .tag(TimeReference.local)
+                } label: {
+                    Text(Strings.timeZoneLabel)
+                    Text(Strings.timeZoneDetail)
                 }
-                .labelsHidden()
-                .fixedSize()
+            } header: {
+                Text(Strings.timeZoneSection)
+            } footer: {
+                Text(Strings.timeZoneFootnote).font(.footnote).foregroundStyle(.secondary)
             }
-        }
 
-        SettingsCard(title: Strings.startupSection) {
-            SettingsRow(title: Strings.launchAtLoginLabel, detail: Strings.launchAtLoginDetail, symbol: Symbols.launchAtLogin) {
-                SettingsSwitch(title: Strings.launchAtLoginLabel, isOn: $loginItem.launchAtLogin)
-            }
-            if loginItem.requiresApproval {
-                HStack {
-                    Text(Strings.loginItemNeedsApproval).font(.caption).foregroundStyle(.secondary)
-                    Spacer()
-                    Button(Strings.openLoginItemsSettings) { loginItem.openLoginItemsSettings() }
+            Section(Strings.startupSection) {
+                Toggle(isOn: $loginItem.launchAtLogin) {
+                    Text(Strings.openAtLoginLabel)
+                    Text(Strings.openAtLoginDetail)
                 }
-                .padding(.leading, 40)
-            }
-            if let failure = loginItem.setupError {
-                Text(Strings.loginItemFailureReason(failure))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .padding(.leading, 40)
+                if loginItem.requiresApproval {
+                    LabeledContent(Strings.loginItemNeedsApproval) {
+                        Button(Strings.openLoginItemsSettings) { loginItem.openLoginItemsSettings() }
+                    }
+                }
+                if let failure = loginItem.setupError {
+                    Text(Strings.loginItemFailureReason(failure)).font(.footnote).foregroundStyle(.secondary)
+                }
             }
         }
+    }
 
-        SettingsCard(title: Strings.siriShortcutsSection, footnote: Strings.siriShortcutsSummary) {
-            ForEach(Strings.siriShortcutCapabilities.enumerated(), id: \.element.id) { index, capability in
-                if index > 0 { SettingsDivider() }
-                // `SiriTipView` does not exist on macOS, so phrases are shown as text and
-                // read together with the capability they invoke.
-                SettingsRow(title: capability.title, detail: capability.phrase, symbol: Symbols.siri) { EmptyView() }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(capability.spokenDescription)
-            }
-        }
+    /// This month, so the month-name choices show a name the person will see today.
+    private var shownMonth: Int {
+        BikramSambatDate.today(timeZone: settings.timeZone)?.month ?? 1
     }
 }
 

@@ -214,6 +214,19 @@ struct MenuBarFormatModelTests {
         #expect(!model.showsCalendarIcon && !model.showsMoonPhase)
     }
 
+    @Test func besideTheDateIsOneChoice() throws {
+        let (store, _) = try freshStore()
+        let model = try fixedModel(store: store)
+        #expect(model.besideDate == .none)
+        model.besideDate = .moonPhase
+        #expect(model.showsMoonPhase && !model.showsCalendarIcon && model.besideDate == .moonPhase)
+        model.besideDate = .appIcon
+        #expect(model.showsCalendarIcon && !model.showsMoonPhase && store.menuBarFormat.showsCalendarIcon)
+        model.besideDate = .none
+        #expect(!model.showsCalendarIcon && !model.showsMoonPhase)
+        #expect(MenuBarBesideDate.allCases.count == 3)
+    }
+
     @Test func thePickerPreviewsEachStyleOnToday() throws {
         let model = try fixedModel()
         let settings = DisplaySettings(digits: .latin, monthNames: .transliterated)
