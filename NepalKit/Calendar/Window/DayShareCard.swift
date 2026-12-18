@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
+import AppKit
+import CoreTransferable
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// A day drawn as a card to share as an image: its Bikram Sambat and Gregorian
 /// dates, tithi and festivals. Drawn on a plain background, since an image
@@ -35,10 +38,25 @@ struct DayShareCard: View {
         .background(Color(nsColor: .windowBackgroundColor))
     }
 
-    /// The card as an image, at the screen's scale.
-    func image(scale: CGFloat = 2) -> Image? {
+    /// The card as PNG data, at `scale`.
+    func png(scale: CGFloat = 2) -> Data? {
         let renderer = ImageRenderer(content: self)
         renderer.scale = scale
-        return renderer.nsImage.map { Image(nsImage: $0) }
+        return renderer.cgImage.flatMap { NSBitmapImageRep(cgImage: $0).representation(using: .png, properties: [:]) }
+    }
+}
+
+/// A day's card to share, drawn as a PNG only when it is shared.
+nonisolated struct DaySharePicture: Transferable {
+    let detail: MonthGridDayDetail
+    let tithi: String?
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .png) { picture in
+            try await MainActor.run {
+                guard let png = DayShareCard(detail: picture.detail, tithi: picture.tithi).png() else { throw CocoaError(.fileWriteUnknown) }
+                return png
+            }
+        }
     }
 }

@@ -13,6 +13,7 @@ struct DayInspector: View {
     var body: some View {
         if let day = model.selected {
             let detail = model.grid.detail(for: day, settings: settings)
+            let dayFacts = CalendarDayFacts(day.bikramSambat, settings: settings)
             Form {
                 Section {
                     VStack(alignment: .leading, spacing: 2) {
@@ -29,7 +30,7 @@ struct DayInspector: View {
                         }
                     }
                 }
-                if let facts = CalendarDayFacts(day.bikramSambat, settings: settings),
+                if let facts = dayFacts,
                    let spoken = CalendarDayFacts(day.bikramSambat, settings: DisplaySettings(digits: .latin, monthNames: settings.monthNames)) {
                     Section {
                         if let position = model.grid.dayOfYear(day.bikramSambat),
@@ -112,11 +113,9 @@ struct DayInspector: View {
                         }
                         .accessibilityHint(Strings.addToCalendarHelp)
                     }
-                    let card = DayShareCard(detail: detail, tithi: CalendarDayFacts(day.bikramSambat, settings: settings)?.tithi)
-                    if let image = card.image() {
-                        ShareLink(item: image, preview: SharePreview(detail.bikramSambat, image: image)) {
-                            Label(Strings.shareDayLabel, systemImage: Symbols.share.rawValue)
-                        }
+                    // The card is drawn only when it is shared, not on every redraw.
+                    ShareLink(item: DaySharePicture(detail: detail, tithi: dayFacts?.tithi), preview: SharePreview(detail.bikramSambat)) {
+                        Label(Strings.shareDayLabel, systemImage: Symbols.share.rawValue)
                     }
                     if let calendarMessage {
                         Text(calendarMessage).foregroundStyle(.secondary)

@@ -106,4 +106,12 @@ struct CalendarItemTests {
         model.deleteSelectedEvent()
         #expect(model.eventToConfirmDeleting == nil)
     }
+
+    @Test func aDayIsSharedAsAPictureDrawnOnlyWhenShared() async throws {
+        let (model, _) = try model()
+        let day = try model.grid.shownDay(4)
+        let picture = DaySharePicture(detail: model.grid.detail(for: day, settings: latin), tithi: "Shukla Tritiya")
+        let png = try await picture.exported(as: .png)
+        #expect(png.starts(with: [0x89, 0x50, 0x4E, 0x47]))
+    }
 }

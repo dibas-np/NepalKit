@@ -22,14 +22,18 @@ struct CalendarMonthView: View {
                         .accessibilityLabel(spokenHeaders[column])
                 }
             }
-            Grid(horizontalSpacing: 1, verticalSpacing: 1) {
-                ForEach(model.grid.weeks.enumerated(), id: \.offset) { _, week in
-                    GridRow {
-                        ForEach(week.enumerated(), id: \.offset) { _, day in
-                            if let day {
-                                CalendarDayCell(model: model, day: day, settings: settings)
-                            } else {
-                                Color.clear.background(.background)
+            // One container renders every chip's glass together, rather than a
+            // glass pass per chip.
+            GlassEffectContainer(spacing: 0) {
+                Grid(horizontalSpacing: 1, verticalSpacing: 1) {
+                    ForEach(model.grid.weeks.enumerated(), id: \.offset) { _, week in
+                        GridRow {
+                            ForEach(week.enumerated(), id: \.offset) { _, day in
+                                if let day {
+                                    CalendarDayCell(model: model, day: day, settings: settings)
+                                } else {
+                                    Color.clear.background(.background)
+                                }
                             }
                         }
                     }
