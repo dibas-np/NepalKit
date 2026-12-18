@@ -28,4 +28,11 @@ nonisolated extension Strings {
         "\(digits.format(age.years)) years, \(digits.format(age.months)) months, \(digits.format(age.days)) days"
     }
     static func ageDetail(on date: String) -> String { "On \(date)" }
+    static let typeAnyDateLabel = "Type any date"
+    static let typeAnyDatePrompt = "Magh 1 2083, 15 Jan 2027, tomorrow"
+    static let unreadableDate = "NepalKit can't read that as one date."
+    static let bikramSambatLabel = "Bikram Sambat"
+    static let swapDirectionLabel = "Swap Direction"
+    static let copyBothLabel = "Copy Both"
+    static func weekNumber(_ week: Int, digits: DigitScript) -> String { "Week \(digits.format(week))" }
 }

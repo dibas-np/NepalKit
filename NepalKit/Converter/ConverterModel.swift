@@ -168,6 +168,15 @@ final class ConverterModel {
         }
     }
 
+    /// Shows `bikramSambat` (with its Gregorian day) as the input, converting
+    /// from the calendar it was written in.
+    func show(_ bikramSambat: BikramSambatDate, writtenIn calendar: ConverterDirection) {
+        guard let gregorian = GregorianDate(bikramSambat, in: dataset) else { return }
+        bsDate = bikramSambat
+        adDate = gregorian
+        direction = calendar
+    }
+
     func setDirection(_ newDirection: ConverterDirection) {
         guard newDirection != direction else { return }
         toggleDirection()

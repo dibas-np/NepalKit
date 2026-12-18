@@ -3,6 +3,7 @@
 import AppKit
 import SwiftUI
 import NepalKitCore
+import NepalKitTools
 
 enum PopoverDestination: String, CaseIterable {
     case today
@@ -64,8 +65,13 @@ struct PopoverView: View {
                 )
                 .destinationLayer(isShowing: destination == .month)
 
-                ConverterView(model: converter, settings: settings.settings)
-                    .destinationLayer(isShowing: destination == .convert)
+                PopoverConverter(
+                    model: converter, settings: settings.settings, appleCalendar: appleCalendar,
+                    tools: { [settings] in
+                        GregorianDate.today(timeZone: settings.timeZone).map { CalendarTools(today: $0, dataset: dataset) }
+                    }
+                )
+                .destinationLayer(isShowing: destination == .convert)
 
                 ClocksDestination(clock: clock, digits: settings.settings.digits, family: family)
                     .destinationLayer(isShowing: destination == .clocks)
