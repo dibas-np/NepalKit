@@ -215,6 +215,9 @@ struct WatchPagesTests {
         #expect(WatchNepalTime.text(at: now, settings: .watch) == "११:४५")
         #expect(WatchNepalTime.spoken(at: now) == "11:45 in Nepal")
         #expect(WatchNepalTime.minuteDates(from: now, count: 0) == [now])
+        #expect(WatchNepalTime.dateAndTime(at: now, settings: .watch) == "१ पुस · ११:४५")
+        #expect(WatchNepalTime.spokenDateAndTime(at: now) == "1 Poush, 11:45 in Nepal")
+        #expect(WatchNepalTime.dateAndTime(at: .distantPast, settings: .watch) == WatchNepalTime.text(at: .distantPast, settings: .watch))
     }
 
     @Test func settingsDefaultToNepaliAndUseTheMacsKeys() throws {

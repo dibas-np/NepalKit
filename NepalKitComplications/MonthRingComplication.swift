@@ -22,15 +22,17 @@ struct MonthRingComplication: Widget {
 
 private struct MonthRingView: View {
     let glance: WatchGlance?
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
     var body: some View {
         if let glance {
             Gauge(value: glance.monthProgress) {
                 Text(glance.monthName)
             } currentValueLabel: {
-                Text(glance.dayText)
+                Text(glance.dayText).bold()
             }
             .gaugeStyle(.accessoryCircularCapacity)
+            .tint(.red.opacity(isLuminanceReduced ? Crimson.dimmedOpacity : 1))
             .accessibilityLabel(glance.spoken)
         } else {
             Gauge(value: 0) { EmptyView() }

@@ -51,21 +51,22 @@ private struct NepalTimeView: View {
     var body: some View {
         Group {
             if family == .accessoryInline {
-                Text("\(WatchDayCopy.nepalTimeShort) \(WatchNepalTime.text(at: date, settings: settings))")
+                // The design's inline: Nepal's date and time together.
+                Text(WatchNepalTime.dateAndTime(at: date, settings: settings))
             } else {
                 ZStack {
                     AccessoryWidgetBackground()
                     VStack(spacing: 0) {
                         Text(WatchDayCopy.nepalTimeShort)
-                            .font(.caption2)
-                            .widgetAccentable()
+                            .font(.caption2.bold())
+                            .crimson()
                         Text(WatchNepalTime.text(at: date, settings: settings))
-                            .font(.headline)
+                            .font(.headline.bold())
                             .minimumScaleFactor(0.6)
                     }
                 }
             }
         }
-        .accessibilityLabel(WatchNepalTime.spoken(at: date))
+        .accessibilityLabel(family == .accessoryInline ? WatchNepalTime.spokenDateAndTime(at: date) : WatchNepalTime.spoken(at: date))
     }
 }

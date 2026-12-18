@@ -17,6 +17,24 @@ public enum WatchNepalTime {
         settings.digits.formatTime(date, in: .nepal, showsSeconds: false)
     }
 
+    /// "२९ मंसिर · ०९:४१": the Nepal day and time, for the inline complication.
+    public static func dateAndTime(at date: Date, settings: DisplaySettings, dataset: CalendarDataset = .bundled) -> String {
+        let time = text(at: date, settings: settings)
+        guard let gregorian = GregorianDate.today(now: date, timeZone: .nepal),
+              let day = BikramSambatDate(gregorian, in: dataset)
+        else { return time }
+        return "\(day.formatted(settings, includesYear: false)) · \(time)"
+    }
+
+    /// "29 Mangsir, 09:41 in Nepal".
+    public static func spokenDateAndTime(at date: Date, dataset: CalendarDataset = .bundled) -> String {
+        let english = DisplaySettings(digits: .latin, monthNames: .transliterated)
+        guard let gregorian = GregorianDate.today(now: date, timeZone: .nepal),
+              let day = BikramSambatDate(gregorian, in: dataset)
+        else { return spoken(at: date) }
+        return "\(day.formatted(english, includesYear: false)), \(spoken(at: date))"
+    }
+
     /// "09:41 in Nepal".
     public static func spoken(at date: Date) -> String {
         WatchDayCopy.nepalTimeSpoken(DigitScript.latin.formatTime(date, in: .nepal, showsSeconds: false))

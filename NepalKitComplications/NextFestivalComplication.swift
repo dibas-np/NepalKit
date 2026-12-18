@@ -26,11 +26,11 @@ private struct NextFestivalView: View {
     var body: some View {
         VStack(alignment: .leading) {
             Text(WatchDayCopy.appName)
-                .font(.caption2)
+                .font(.caption2.bold())
                 .textCase(.uppercase)
-                .widgetAccentable()
+                .crimson()
             Text(glance?.dateText ?? "")
-                .font(.headline)
+                .font(.headline.bold())
             if let festival = glance?.nextFestival {
                 Text(festival)
                     .font(.caption)
