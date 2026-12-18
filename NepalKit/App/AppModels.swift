@@ -104,7 +104,7 @@ final class AppModels {
     private static func keepDockDated(timeZone: @escaping @MainActor () -> TimeZone) async {
         while !Task.isCancelled {
             let zone = timeZone()
-            if let face = DockTile.face(now: .now, timeZone: zone) {
+            if let face = DockTile.face(now: .now, timeZone: zone, in: AppData.dataset) {
                 NSApp.dockTile.contentView = NSImageView(image: DockTile.image(month: face.month, day: face.day))
                 NSApp.dockTile.display()
             }
