@@ -39,6 +39,14 @@ extension CalendarWindowModel {
         )
     }
 
+    func watchSwitch(for item: CalendarItem) -> Binding<Bool>? {
+        guard case let .personal(event) = item, let personalEvents else { return nil }
+        return Binding(
+            get: { event.showsOnWatch },
+            set: { personalEvents.setShowsOnWatch($0, for: event) }
+        )
+    }
+
     func detail(for item: CalendarItem, on day: MonthGridDay, settings: DisplaySettings) -> CalendarItemDetail {
         let dayDetail = grid.detail(for: day, settings: settings)
         let date = "\(dayDetail.bikramSambat) · \(dayDetail.gregorian)"
@@ -63,7 +71,6 @@ extension CalendarWindowModel {
             ]
             if !event.phoneNumber.isEmpty { facts.append(Fact(label: Strings.phoneLabel, value: event.phoneNumber)) }
             if event.showsInAppleCalendar { facts.append(Fact(label: Strings.appleCalendarLabel, value: Strings.shownValue)) }
-            facts.append(Fact(label: Strings.appleWatchLabel, value: event.showsOnWatch ? Strings.shownValue : Strings.hiddenValue))
             return CalendarItemDetail(title: event.title, kind: .personalEvent, date: date, facts: facts)
         case let .apple(event):
             let more = appleCalendar?.details(of: event)

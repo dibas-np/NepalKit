@@ -46,6 +46,12 @@ final class PersonalEventsModel {
         reload()
     }
 
+    func setShowsOnWatch(_ shows: Bool, for event: PersonalEvent) {
+        event.showsOnWatch = shows
+        context.saveOrLog()
+        reload()
+    }
+
     func delete(_ event: PersonalEvent) {
         context.delete(event)
         context.saveOrLog()

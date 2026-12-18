@@ -63,9 +63,14 @@ struct CalendarItemTests {
         #expect(detail.facts == [
             .init(label: Strings.repeatLabel, value: "Every year on 6 Kartik"),
             .init(label: Strings.alertLabel, value: Strings.alertWeekBefore),
-            .init(label: Strings.appleWatchLabel, value: Strings.shownValue),
         ])
         #expect(model.canDelete(.personal(event)))
+
+        let onWatch = try #require(model.watchSwitch(for: .personal(event)))
+        #expect(onWatch.wrappedValue)
+        onWatch.wrappedValue = false
+        #expect(!event.showsOnWatch)
+        #expect(model.watchSwitch(for: .publicHoliday) == nil)
     }
 
     @Test func anAppleCalendarEventShowsWhatCalendarShows() throws {

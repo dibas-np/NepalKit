@@ -37,6 +37,7 @@ nonisolated extension Strings {
     static let showInAppleCalendarHelp = "Keeps this event's dates for the next two years in the NepalKit calendar, on your other devices through iCloud"
     static func copyNotes(_ bikramSambat: String) -> String { "\(bikramSambat). Kept by NepalKit: change or delete it there." }
     static let showOnWatchLabel = "Show on Apple Watch"
+    static let showOnWatchHelp = "Lists it under Your events on Apple Watch, with its alert there."
     static let nextThreeDates = "Next three dates"
     static let lunarDatesFootnote = "Lunar dates move each year. NepalKit works them out from the Sun and the Moon."
     static let cancelLabel = "Cancel"
@@ -75,9 +76,7 @@ nonisolated extension Strings {
     static let holidayLabel = "Holiday"
     static let phoneLabel = "Phone"
     static let appleCalendarLabel = "Apple Calendar"
-    static let appleWatchLabel = "Apple Watch"
     static let shownValue = "Shown"
-    static let hiddenValue = "Hidden"
     static let calendarLabel = "Calendar"
     static let timeLabel = "Time"
     static let locationLabel = "Location"

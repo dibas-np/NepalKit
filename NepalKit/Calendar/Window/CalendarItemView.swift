@@ -25,7 +25,8 @@ struct CalendarItemView<Content: View>: View {
                 CalendarItemPopover(
                     detail: model.detail(for: item, on: day, settings: settings),
                     delete: model.canDelete(item) ? { showsDetail = false; model.deleteSelectedEvent() } : nil,
-                    showsInAppleCalendar: model.appleCalendarSwitch(for: item)
+                    showsInAppleCalendar: model.appleCalendarSwitch(for: item),
+                    showsOnWatch: model.watchSwitch(for: item)
                 )
             }
     }
@@ -40,6 +41,7 @@ struct CalendarItemPopover: View {
     let detail: CalendarItemDetail
     var delete: (() -> Void)?
     var showsInAppleCalendar: Binding<Bool>?
+    var showsOnWatch: Binding<Bool>?
 
     static let width: CGFloat = 320
     static let maxHeight: CGFloat = 560
@@ -74,10 +76,18 @@ struct CalendarItemPopover: View {
                             .accessibilityLabel("\(Strings.notesLabel): \(notes)")
                     }
                 }
-                if let showsInAppleCalendar {
+                if showsInAppleCalendar != nil || showsOnWatch != nil {
                     EventSection {
-                        Toggle(Strings.addToAppleCalendarLabel, isOn: showsInAppleCalendar)
-                            .help(Strings.showInAppleCalendarHelp)
+                        VStack(alignment: .leading) {
+                            if let showsInAppleCalendar {
+                                Toggle(Strings.addToAppleCalendarLabel, isOn: showsInAppleCalendar)
+                                    .help(Strings.showInAppleCalendarHelp)
+                            }
+                            if let showsOnWatch {
+                                Toggle(Strings.showOnWatchLabel, isOn: showsOnWatch)
+                                    .help(Strings.showOnWatchHelp)
+                            }
+                        }
                     }
                 }
                 if let delete {
@@ -215,10 +225,11 @@ private struct EventSection<Content: View>: View {
             facts: [
                 .init(label: Strings.repeatLabel, value: "Every year on the same tithi"),
                 .init(label: Strings.alertLabel, value: Strings.alertDayBefore),
-                .init(label: Strings.appleWatchLabel, value: Strings.shownValue),
             ]
         ),
-        delete: {}
+        delete: {},
+        showsInAppleCalendar: .constant(false),
+        showsOnWatch: .constant(true)
     )
 }
 #endif
