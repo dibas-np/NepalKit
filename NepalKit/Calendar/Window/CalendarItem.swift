@@ -24,6 +24,13 @@ struct CalendarItemDetail: Equatable {
     let date: String
     let facts: [Fact]
     var notes: String?
+    /// Time, repeat and alerts, under the date.
+    var schedule: [String] = []
+    var location: String?
+    /// The video call, which the popover offers to join.
+    var call: URL?
+    var people: [EventAttendee] = []
+    var calendar: String?
 }
 
 extension CalendarWindowModel {
@@ -55,14 +62,19 @@ extension CalendarWindowModel {
             facts.append(Fact(label: Strings.appleWatchLabel, value: event.showsOnWatch ? Strings.shownValue : Strings.hiddenValue))
             return CalendarItemDetail(title: event.title, kind: .personalEvent, date: date, facts: facts)
         case let .apple(event):
-            var facts: [Fact] = []
-            if let calendar = appleCalendar?.calendars.first(where: { $0.id == event.calendarID }) {
-                facts.append(Fact(label: Strings.calendarLabel, value: calendar.title))
-            }
-            facts.append(Fact(label: Strings.timeLabel, value: AppleCalendarModel.timeText(for: event, in: grid.timeZone)))
-            if let location = event.location, !location.isEmpty { facts.append(Fact(label: Strings.locationLabel, value: location)) }
-            let notes = event.notes.flatMap { $0.isEmpty ? nil : $0 }
-            return CalendarItemDetail(title: event.title, kind: .appleCalendar(event.color), date: date, facts: facts, notes: notes)
+            // Laid out as Calendar's own popover: when, where, the call, who, which calendar, notes.
+            let more = appleCalendar?.details(of: event)
+            let location = event.location.flatMap { $0.isEmpty ? nil : $0 }
+            var schedule = [AppleCalendarModel.timeText(for: event, in: grid.timeZone)]
+            if let recurrence = more?.recurrence { schedule.append(Strings.repeats(recurrence)) }
+            schedule += (more?.alertsBefore ?? []).map(Strings.alertBefore)
+            return CalendarItemDetail(
+                title: event.title, kind: .appleCalendar(event.color), date: date, facts: [],
+                notes: EventNotes.cleaned(event.notes), schedule: schedule, location: location,
+                call: EventNotes.conferenceLink(in: [more?.url?.absoluteString, location, event.notes]),
+                people: more?.attendees ?? [],
+                calendar: appleCalendar?.calendars.first { $0.id == event.calendarID }?.title
+            )
         }
     }
 }

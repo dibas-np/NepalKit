@@ -13,11 +13,14 @@ struct CalendarItemTests {
     private static let kartik4 = BikramSambatDate(year: 2083, month: 7, day: 4)
 
     /// Kartik 2083, with "First" and a nationwide holiday on the 4th.
-    private func model(appleEvents: [AppleCalendarEvent] = []) throws -> (CalendarWindowModel, PersonalEventsModel) {
+    private func model(
+        appleEvents: [AppleCalendarEvent] = [], details: [String: AppleEventDetails] = [:]
+    ) throws -> (CalendarWindowModel, PersonalEventsModel) {
         let festivals = FestivalCalendar(years: [2083], entries: [Self.kartik4: [Festival(nepali: "क", english: "First")]])
         let holidays = PublicHolidayCalendar(years: [2083], entries: [Self.kartik4: [PublicHoliday(scope: .nationwide, nepali: "क")]])
         let source = FakeCalendarSource()
         source.storedEvents = appleEvents
+        source.storedDetails = details
         let events = PersonalEventsModel(container: try LocalStore.container(inMemory: true))
         let model = CalendarWindowModel(
             grid: try MonthGridModel.kartik2083(festivals: festivals, holidays: holidays),
@@ -67,20 +70,28 @@ struct CalendarItemTests {
         #expect(model.canDelete(.personal(event)))
     }
 
-    @Test func anAppleCalendarEventShowsItsCalendarTimeAndNotes() throws {
+    @Test func anAppleCalendarEventShowsWhatCalendarShows() throws {
         let start = try TestDates.utc(2026, 10, 23, 18, 15)
-        let dinner = AppleCalendarEvent(
-            id: "dinner", title: "Dinner", calendarID: "work", color: .green, start: start, end: start.addingTimeInterval(3600),
-            isAllDay: false, location: "Thamel", notes: "Bring sweets"
+        let catchUp = AppleCalendarEvent(
+            id: "catch-up", title: "Weekly catch-up", calendarID: "work", color: .green, start: start,
+            end: start.addingTimeInterval(45 * 60), isAllDay: false, location: "Thamel",
+            notes: "-::~:~::~:~::~:~::~:~::~:~::-\nJoin with Google Meet: https://meet.google.com/abc-defg-hij\n\n\n\nPlease do not edit this section.\n-::~:~::~:~::~:~::~:~::~:~::-"
         )
-        let (model, _) = try model(appleEvents: [dinner])
+        let details = AppleEventDetails(
+            recurrence: EventRecurrence(frequency: .weekly), alertsBefore: [600],
+            attendees: [EventAttendee(name: "Asha", response: .accepted), EventAttendee(name: "Bikash", response: .pending)]
+        )
+        let (model, _) = try model(appleEvents: [catchUp], details: ["catch-up": details])
         let day = try #require(model.grid.shownDays.first { $0.gregorian == GregorianDate(year: 2026, month: 10, day: 24) })
-        #expect(model.chips(for: day, settings: latin).shown.last?.item == .apple(dinner))
-        let detail = model.detail(for: .apple(dinner), on: day, settings: latin)
-        #expect(detail.title == "Dinner" && detail.notes == "Bring sweets")
-        #expect(detail.facts.map(\.label) == [Strings.calendarLabel, Strings.timeLabel, Strings.locationLabel])
-        #expect(detail.facts.first?.value == "Work" && detail.facts.last?.value == "Thamel")
-        #expect(!model.canDelete(.apple(dinner)))
+        #expect(model.chips(for: day, settings: latin).shown.last?.item == .apple(catchUp))
+        let detail = model.detail(for: .apple(catchUp), on: day, settings: latin)
+        #expect(detail.title == "Weekly catch-up")
+        #expect(detail.schedule.dropFirst() == ["Repeats weekly", "Alert 10 minutes before start"])
+        #expect(detail.location == "Thamel" && detail.calendar == "Work")
+        #expect(detail.call == URL(string: "https://meet.google.com/abc-defg-hij"))
+        #expect(detail.people.map(\.name) == ["Asha", "Bikash"])
+        #expect(detail.notes == "Join with Google Meet: https://meet.google.com/abc-defg-hij")
+        #expect(!model.canDelete(.apple(catchUp)))
     }
 
     @Test func deleteRemovesAnOwnEventAtOnceOrAsksFirstWhenItRepeats() throws {

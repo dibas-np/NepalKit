@@ -15,6 +15,7 @@ final class FakeCalendarSource: AppleCalendarSource {
         AppleCalendarInfo(id: "work", title: "Work", color: .green),
     ]
     var storedEvents: [AppleCalendarEvent] = []
+    var storedDetails: [String: AppleEventDetails] = [:]
     private(set) var requestedIDs: [Set<String>] = []
     private(set) var added: [CalendarEvent] = []
     var addFails = false
@@ -42,6 +43,8 @@ final class FakeCalendarSource: AppleCalendarSource {
         requestedIDs.append(calendarIDs)
         return storedEvents.filter { calendarIDs.contains($0.calendarID) && $0.end > start && $0.start < end }
     }
+
+    func details(of event: AppleCalendarEvent) -> AppleEventDetails? { storedDetails[event.id] }
 }
 
 @MainActor

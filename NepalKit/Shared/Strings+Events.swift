@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
+import Foundation
 import NepalKitCore
 import NepalKitStore
 
@@ -76,6 +77,31 @@ nonisolated extension Strings {
     static let calendarLabel = "Calendar"
     static let timeLabel = "Time"
     static let locationLabel = "Location"
+    static let joinCallLabel = "Join"
+    static let peopleLabel = "People"
+    static let notesLabel = "Notes"
+    static func repeats(_ recurrence: EventRecurrence) -> String {
+        let every = recurrence.interval
+        return switch recurrence.frequency {
+        case .daily: every == 1 ? "Repeats daily" : "Repeats every \(every) days"
+        case .weekly: every == 1 ? "Repeats weekly" : "Repeats every \(every) weeks"
+        case .monthly: every == 1 ? "Repeats monthly" : "Repeats every \(every) months"
+        case .yearly: every == 1 ? "Repeats yearly" : "Repeats every \(every) years"
+        }
+    }
+    static func alertBefore(_ seconds: TimeInterval) -> String {
+        guard seconds > 0 else { return "Alert at start" }
+        let length = Duration.seconds(seconds).formatted(.units(allowed: [.days, .hours, .minutes], width: .wide))
+        return "Alert \(length) before start"
+    }
+    static func response(_ response: EventAttendee.Response) -> String {
+        switch response {
+        case .accepted: "Accepted"
+        case .declined: "Declined"
+        case .tentative: "Maybe"
+        case .pending: "Hasn't replied"
+        }
+    }
     static func deleteRepeatingTitle(_ title: String) -> String { "Delete “\(title)”?" }
     static let deleteRepeatingMessage = "It repeats, so every date of it will be deleted."
     static let callWindowTitle = "A good time to call home"

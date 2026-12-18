@@ -57,8 +57,41 @@ final class EventKitCalendarSource: AppleCalendarSource {
                 end: event.endDate,
                 isAllDay: event.isAllDay,
                 location: event.location,
-                notes: event.notes
+                notes: event.notes,
+                eventIdentifier: event.eventIdentifier
             )
         }
+    }
+
+    func details(of event: AppleCalendarEvent) -> AppleEventDetails? {
+        guard let identifier = event.eventIdentifier, let item = store.event(withIdentifier: identifier) else { return nil }
+        return AppleEventDetails(
+            url: item.url,
+            recurrence: item.recurrenceRules?.first.flatMap(Self.recurrence),
+            alertsBefore: (item.alarms ?? []).filter { $0.absoluteDate == nil }.map { -$0.relativeOffset },
+            attendees: (item.attendees ?? []).map(Self.attendee)
+        )
+    }
+
+    private static func recurrence(_ rule: EKRecurrenceRule) -> EventRecurrence? {
+        let frequency: EventRecurrence.Frequency = switch rule.frequency {
+        case .daily: .daily
+        case .weekly: .weekly
+        case .monthly: .monthly
+        case .yearly: .yearly
+        @unknown default: .daily
+        }
+        return EventRecurrence(frequency: frequency, interval: rule.interval)
+    }
+
+    private static func attendee(_ participant: EKParticipant) -> EventAttendee {
+        let email = participant.url.absoluteString.replacing("mailto:", with: "")
+        let response: EventAttendee.Response = switch participant.participantStatus {
+        case .accepted: .accepted
+        case .declined: .declined
+        case .tentative: .tentative
+        default: .pending
+        }
+        return EventAttendee(name: participant.name ?? email, response: response)
     }
 }

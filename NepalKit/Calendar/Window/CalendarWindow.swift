@@ -128,6 +128,8 @@ final class PreviewCalendarSource: AppleCalendarSource {
             ),
         ].filter { calendarIDs.contains($0.calendarID) }
     }
+
+    func details(of event: AppleCalendarEvent) -> AppleEventDetails? { nil }
 }
 
 @MainActor private func previewWindow(_ mode: CalendarViewMode) -> some View {

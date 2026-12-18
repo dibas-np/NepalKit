@@ -57,6 +57,11 @@ final class AppleCalendarModel {
         case failed
     }
 
+    /// Repeat, alerts, people and link for `event`, read when its popover opens.
+    func details(of event: AppleCalendarEvent) -> AppleEventDetails? {
+        source.details(of: event)
+    }
+
     /// Adds `event` to Apple Calendar, asking for access the first time, and
     /// says how it went, aloud too for VoiceOver.
     func add(

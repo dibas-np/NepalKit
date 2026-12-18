@@ -40,47 +40,173 @@ struct CalendarItemView<Content: View>: View {
 }
 
 /// An item's details, in the popover a double-click opens.
+/// An item's details, laid out as Calendar's own event popover: what and when,
+/// where, the video call, who, which calendar, then the notes.
 struct CalendarItemPopover: View {
     let detail: CalendarItemDetail
     var delete: (() -> Void)?
 
+    static let width: CGFloat = 320
+    static let maxHeight: CGFloat = 560
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label {
-                Text(detail.title)
-                    .font(.headline)
-                    .textSelection(.enabled)
-            } icon: {
-                Image(systemName: Symbols.calendarDot.rawValue)
-                    .foregroundStyle(detail.kind.color)
-            }
-            Text(detail.date)
-                .foregroundStyle(.secondary)
-            if !detail.facts.isEmpty {
-                Grid(alignment: .leadingFirstTextBaseline, verticalSpacing: 4) {
-                    ForEach(detail.facts, id: \.self) { fact in
-                        GridRow {
-                            Text(fact.label)
-                                .foregroundStyle(.secondary)
-                                .gridColumnAlignment(.trailing)
-                            Text(fact.value)
-                                .textSelection(.enabled)
-                        }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                EventHeading(detail: detail)
+                if let location = detail.location {
+                    EventSection {
+                        Label(location, systemImage: Symbols.location.rawValue)
+                            .textSelection(.enabled)
                     }
                 }
+                if let call = detail.call { EventCall(call: call) }
+                if !detail.people.isEmpty { EventPeople(people: detail.people) }
+                if let calendar = detail.calendar {
+                    EventSection {
+                        Label {
+                            Text(calendar)
+                        } icon: {
+                            Image(systemName: Symbols.calendarDot.rawValue).foregroundStyle(detail.kind.color)
+                        }
+                        .accessibilityLabel("\(Strings.calendarLabel): \(calendar)")
+                    }
+                }
+                if !detail.facts.isEmpty { EventFacts(facts: detail.facts) }
+                if let notes = detail.notes {
+                    EventSection {
+                        Text(EventNotes.linked(notes))
+                            .textSelection(.enabled)
+                            .accessibilityLabel("\(Strings.notesLabel): \(notes)")
+                    }
+                }
+                if let delete {
+                    Button(Strings.deleteEventLabel, systemImage: Symbols.delete.rawValue, role: .destructive, action: delete)
+                        .buttonStyle(.glass)
+                }
             }
-            if let notes = detail.notes {
-                Divider()
-                Text(notes)
+            .padding(12)
+            .frame(width: Self.width, alignment: .leading)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(maxHeight: Self.maxHeight)
+    }
+}
+
+/// The calendar's colour beside the title, the date, and the time, repeat and alerts.
+private struct EventHeading: View {
+    let detail: CalendarItemDetail
+
+    var body: some View {
+        EventSection {
+            HStack(alignment: .top, spacing: 10) {
+                Capsule()
+                .fill(detail.kind.color)
+                .frame(width: 4)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(detail.title)
+                    .font(.title3.bold())
                     .textSelection(.enabled)
+                    .accessibilityAddTraits(.isHeader)
+                Text(detail.date)
+                    .foregroundStyle(.secondary)
+                ForEach(detail.schedule, id: \.self) { line in
+                    Text(line)
+                }
             }
-            if let delete {
-                Divider()
-                Button(Strings.deleteEventLabel, systemImage: Symbols.delete.rawValue, role: .destructive, action: delete)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// The video call's service, and a button that opens it.
+private struct EventCall: View {
+    let call: URL
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        EventSection {
+            HStack {
+                Label(call.host() ?? call.absoluteString, systemImage: Symbols.videoCall.rawValue)
+                    .lineLimit(1)
+                Spacer()
+                Button(Strings.joinCallLabel) { openURL(call) }
+                    .buttonStyle(.glassProminent)
             }
         }
-        .padding()
-        .frame(width: 300, alignment: .leading)
+    }
+}
+
+/// Who's invited, with how each replied.
+private struct EventPeople: View {
+    let people: [EventAttendee]
+
+    var body: some View {
+        EventSection {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(people, id: \.self) { person in
+                Label {
+                    Text(person.name).lineLimit(1).truncationMode(.middle)
+                } icon: {
+                    Image(systemName: symbol(person.response).rawValue)
+                        .foregroundStyle(color(person.response))
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityValue(Strings.response(person.response))
+                .help(Strings.response(person.response))
+            }
+            }
+            .accessibilityLabel(Strings.peopleLabel)
+        }
+    }
+
+    private func symbol(_ response: EventAttendee.Response) -> Symbols {
+        switch response {
+        case .accepted: Symbols.accepted
+        case .declined: Symbols.declined
+        case .tentative, .pending: Symbols.noReply
+        }
+    }
+
+    private func color(_ response: EventAttendee.Response) -> Color {
+        switch response {
+        case .accepted: .green
+        case .declined: .red
+        case .tentative, .pending: .secondary
+        }
+    }
+}
+
+private struct EventFacts: View {
+    let facts: [CalendarItemDetail.Fact]
+
+    var body: some View {
+        EventSection {
+            Grid(alignment: .leadingFirstTextBaseline, verticalSpacing: 4) {
+            ForEach(facts, id: \.self) { fact in
+                GridRow {
+                    Text(fact.label)
+                        .foregroundStyle(.secondary)
+                        .gridColumnAlignment(.trailing)
+                    Text(fact.value)
+                        .textSelection(.enabled)
+                }
+            }
+            }
+        }
+    }
+}
+
+/// One of the popover's grouped boxes, as Calendar draws them.
+private struct EventSection<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(nsColor: .quaternarySystemFill), in: .rect(cornerRadius: 10))
     }
 }
 

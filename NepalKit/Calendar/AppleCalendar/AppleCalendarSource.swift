@@ -29,6 +29,30 @@ struct AppleCalendarEvent: Identifiable, Hashable {
     let isAllDay: Bool
     var location: String?
     var notes: String?
+    /// EventKit's identifier, to read the rest of the event when it's opened.
+    var eventIdentifier: String?
+}
+
+/// What an Apple Calendar event's popover shows beyond the month grid's chip,
+/// read only when it opens.
+struct AppleEventDetails: Hashable {
+    var url: URL?
+    var recurrence: EventRecurrence?
+    /// Seconds before the start, as positive numbers.
+    var alertsBefore: [TimeInterval] = []
+    var attendees: [EventAttendee] = []
+}
+
+struct EventRecurrence: Hashable {
+    enum Frequency { case daily, weekly, monthly, yearly }
+    let frequency: Frequency
+    var interval = 1
+}
+
+struct EventAttendee: Hashable {
+    enum Response { case accepted, declined, tentative, pending }
+    let name: String
+    let response: Response
 }
 
 /// Where events come from: EventKit in the app, a fake in tests.
@@ -39,6 +63,8 @@ protocol AppleCalendarSource: AnyObject {
     func requestFullAccess() async -> Bool
     func calendars() -> [AppleCalendarInfo]
     func events(from start: Date, to end: Date, calendarIDs: Set<String>) -> [AppleCalendarEvent]
+    /// Repeat, alerts, people and link for `event`, or nil when EventKit no longer has it.
+    func details(of event: AppleCalendarEvent) -> AppleEventDetails?
     /// Adds an all-day event to the person's default calendar.
     func add(_ event: CalendarEvent) throws
 }
