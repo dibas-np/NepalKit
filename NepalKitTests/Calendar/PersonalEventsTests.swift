@@ -108,7 +108,7 @@ struct PersonalEventsTests {
         let dentist = try #require(QuickAdd.parse("Dentist 21 October 2026", today: today))
         #expect(dentist.date == BikramSambatDate(year: 2083, month: 7, day: 4))
         #expect(dentist.trimmedTitle == "Dentist" && dentist.repeats == .never)
-        let tomorrow = try #require(QuickAdd.parse("Call Didi tomorrow", today: today, now: try TestDates.utc(2026, 12, 16, 6, 0)))
+        let tomorrow = try #require(QuickAdd.parse("Call Didi tomorrow", today: today))
         #expect(tomorrow.date == BikramSambatDate(year: 2083, month: 9, day: 2))
         #expect(tomorrow.trimmedTitle == "Call Didi")
         #expect(QuickAdd.parse("Just words", today: today) == nil)
