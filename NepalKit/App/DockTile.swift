@@ -40,7 +40,7 @@ enum DockTile {
             NSImage(named: "DockPage")?.draw(in: frame)
             NSGraphicsContext.restoreGraphicsState()
             draw(month, font: "KohinoorDevanagari-Bold", size: 11 * unit, color: .white,
-                 at: CGPoint(x: frame.midX, y: frame.minY + 35.5 * unit))
+                 at: CGPoint(x: frame.midX, y: frame.minY + 32 * unit))
             draw(day, font: "KohinoorDevanagari-Semibold", size: 36 * unit, color: NSColor(red: 0.114, green: 0.114, blue: 0.122, alpha: 1),
                  at: CGPoint(x: frame.midX, y: frame.minY + 76 * unit))
             return true

@@ -11,7 +11,12 @@ final class DockPresence {
     private var openWindows = 0
     private let setPolicy: (NSApplication.ActivationPolicy) -> Void
 
-    init(setPolicy: @escaping (NSApplication.ActivationPolicy) -> Void = { NSApp.setActivationPolicy($0) }) {
+    /// The Dock shows the bundle's icon when the app becomes regular, so the
+    /// dated tile drawn at launch is drawn again then.
+    init(setPolicy: @escaping (NSApplication.ActivationPolicy) -> Void = { policy in
+        NSApp.setActivationPolicy(policy)
+        if policy == .regular { NSApp.dockTile.display() }
+    }) {
         self.setPolicy = setPolicy
     }
 
