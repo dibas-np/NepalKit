@@ -20,11 +20,15 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NepalKitSyncs</key>
+	<string>$(CODE_SIGNING_ALLOWED)</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>WKApplication</key>
 	<true/>
 	<key>WKWatchOnly</key>
 	<true/>
-	<key>NepalKitSyncs</key>
-	<string>$(CODE_SIGNING_ALLOWED)</string>
 </dict>
 </plist>
