@@ -52,6 +52,34 @@ struct SettingsMirrorTests {
         #expect(local.object(forKey: SharedSettings.remindsHolidaysKey) as? Bool == false)
     }
 
+    @Test func aChangeMadeWhileNotSyncingIsSentNotUndone() throws {
+        let local = try defaults()
+        let cloud = FakeCloud()
+        let mirror = SettingsMirror(local: local, cloud: cloud)
+        local.set("latin", forKey: SharedSettings.digitScriptKey)
+        mirror.push()
+
+        local.set("devanagari", forKey: SharedSettings.digitScriptKey)
+        #expect(!mirror.pull())
+        #expect(local.string(forKey: SharedSettings.digitScriptKey) == "devanagari")
+        mirror.push()
+        #expect(cloud.values[SharedSettings.digitScriptKey] as? String == "devanagari")
+
+        cloud.values[SharedSettings.digitScriptKey] = "latin"
+        #expect(mirror.pull(), "with nothing pending here, another device's change still arrives")
+        #expect(local.string(forKey: SharedSettings.digitScriptKey) == "latin")
+    }
+
+    @Test func aNewDeviceTakesWhatIsAlreadyInICloud() throws {
+        let local = try defaults()
+        let cloud = FakeCloud()
+        cloud.values[SharedSettings.monthNameStyleKey] = "nepali"
+        local.set("transliterated", forKey: SharedSettings.monthNameStyleKey)
+
+        #expect(SettingsMirror(local: local, cloud: cloud).pull())
+        #expect(local.string(forKey: SharedSettings.monthNameStyleKey) == "nepali")
+    }
+
     @Test func followsOnTwoMacsAtOnceAreBothKept() throws {
         let cloud = FakeCloud()
         let home = try defaults(), work = try defaults()

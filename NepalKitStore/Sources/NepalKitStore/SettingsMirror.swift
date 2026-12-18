@@ -80,13 +80,16 @@ public struct SettingsMirror {
     }
 
     /// Takes iCloud's values for `keys` (all synced keys by default); true when
-    /// any local value changed, so the app can reload.
+    /// any local value changed, so the app can reload. A setting changed here
+    /// since the last sync, such as while the app wasn't running, is kept for
+    /// `push` to send rather than undone.
     @discardableResult
     public func pull(_ keys: [String]? = nil) -> Bool {
         var changed = false
         var synced = lastSynced
         for key in keys ?? Self.keys where Self.keys.contains(key) {
             guard let value = cloud.object(forKey: key) else { continue }
+            if let sent = synced[key], let mine = local.object(forKey: key), !Self.same(mine, sent) { continue }
             synced[key] = value
             guard !Self.same(value, local.object(forKey: key)) else { continue }
             local.set(value, forKey: key)
