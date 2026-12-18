@@ -9,6 +9,7 @@ struct WatchSettingsView: View {
     @AppStorage(WatchSettings.digitsKey, store: WatchSettings.store) private var digits = DisplaySettings.watch.digits.rawValue
     @AppStorage(WatchSettings.monthNamesKey, store: WatchSettings.store) private var monthNames = DisplaySettings.watch.monthNames.rawValue
     @AppStorage(WatchSettings.remindersKey, store: WatchSettings.store) private var reminders = true
+    @AppStorage(WatchSettings.eventRemindersKey, store: WatchSettings.store) private var eventReminders = true
 
     var body: some View {
         Form {
@@ -22,12 +23,16 @@ struct WatchSettingsView: View {
             }
             Section {
                 Toggle(WatchDayCopy.eveningRemindersLabel, isOn: $reminders)
+                Toggle(WatchDayCopy.eventRemindersLabel, isOn: $eventReminders)
             } footer: {
                 Text(WatchDayCopy.settingsFootnote)
             }
         }
         .navigationTitle(WatchDayCopy.settingsTitle)
         .onChange(of: reminders) {
+            Task { await WatchReminderScheduler.reschedule() }
+        }
+        .onChange(of: eventReminders) {
             Task { await WatchReminderScheduler.reschedule() }
         }
         .onChange(of: digits) { WidgetCenter.shared.reloadAllTimelines() }

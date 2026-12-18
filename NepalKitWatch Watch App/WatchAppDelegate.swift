@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
+import NepalKitCore
 import NepalKitWatchSupport
 import UserNotifications
 import WatchKit
@@ -13,6 +14,21 @@ final class WatchAppDelegate: NSObject, WKApplicationDelegate, UNUserNotificatio
             WidgetCenter.shared.reloadAllTimelines()
             Task { await WatchReminderScheduler.reschedule() }
         }
+        // iCloud says the Mac changed events or family with a silent push.
+        if WatchSyncedData.syncs { WKApplication.shared().registerForRemoteNotifications() }
+        WatchSyncedData.shared.observe {
+            Self.saveEventDays()
+            Task { await WatchReminderScheduler.reschedule() }
+        }
+        Self.saveEventDays()
+    }
+
+    /// Saves the week's event days for the complications, reloading them
+    /// only when the days change.
+    static func saveEventDays() {
+        guard let today = GregorianDate.today() else { return }
+        let days = WatchEventRow.days(of: WatchSyncedData.shared.events, from: today)
+        if WatchSettings.setEventDays(days, in: WatchSettings.store) { WidgetCenter.shared.reloadAllTimelines() }
     }
 
     nonisolated func userNotificationCenter(

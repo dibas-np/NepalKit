@@ -19,7 +19,8 @@ public struct WatchGlance: Hashable, Sendable {
     public let nextFestival: String?
     /// "29 Mangsir 2083, Christmas in 10 days", for VoiceOver.
     public let spoken: String
-    /// 1 on the last day of a month or the eve of a festival, low otherwise.
+    /// 1 on the last day of a month, the eve of a festival or the day of one of
+    /// the person's events, low otherwise.
     public let relevance: Float
 
     public var monthProgress: Double { Double(day) / Double(monthLength) }
@@ -28,7 +29,10 @@ public struct WatchGlance: Hashable, Sendable {
     public static let lowRelevance: Float = 0.1
 
     /// The glance for the Nepal day at `instant`, or nil outside the dataset.
-    public static func at(_ instant: Date, settings: DisplaySettings, dataset: CalendarDataset = .bundled) -> WatchGlance? {
+    /// `eventDays` are the Nepal days with one of the person's events.
+    public static func at(
+        _ instant: Date, settings: DisplaySettings, eventDays: Set<GregorianDate> = [], dataset: CalendarDataset = .bundled
+    ) -> WatchGlance? {
         guard let gregorian = GregorianDate.today(now: instant, timeZone: .nepal), let today = BikramSambatDate(gregorian, in: dataset),
               let lengths = dataset.monthLengths(for: today.year), lengths.indices.contains(today.month - 1)
         else { return nil }
@@ -41,7 +45,7 @@ public struct WatchGlance: Hashable, Sendable {
             return "\(name) \(WatchDayCopy.relative(observance.daysAway, digits: .latin))"
         }
         let monthLength = lengths[today.month - 1]
-        let isEve = today.day == monthLength || next?.daysAway == 1
+        let isHigh = today.day == monthLength || next?.daysAway == 1 || eventDays.contains(gregorian)
         return WatchGlance(
             day: today.day, monthLength: monthLength, dayText: settings.digits.format(today.day),
             monthName: BikramSambatDate.monthName(today.month, style: settings.monthNames),
@@ -49,7 +53,7 @@ public struct WatchGlance: Hashable, Sendable {
             nextFestival: festival.map { "\($0.0) \(WatchDayCopy.relative($0.1, digits: settings.digits))" },
             spoken: ([today.formatted(DisplaySettings(digits: .latin, monthNames: .transliterated))] + [spokenFestival].compactMap(\.self))
                 .joined(separator: ", "),
-            relevance: isEve ? highRelevance : lowRelevance
+            relevance: isHigh ? highRelevance : lowRelevance
         )
     }
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
 import NepalKitCore
+import NepalKitStore
 
 /// The Watch app's and complications' words, in one place.
 public enum WatchDayCopy {
@@ -36,6 +37,16 @@ public enum WatchDayCopy {
         "\(month) starts tomorrow"
     }
 
+    /// "In 2 days · 14 Poush 2083", under an event's title.
+    public static func eventDue(_ days: Int, date: String, digits: DigitScript) -> String {
+        let when = switch days {
+        case 0: "Today"
+        case 1: "Tomorrow"
+        default: "In \(digits.format(days)) days"
+        }
+        return "\(when) · \(date)"
+    }
+
     // MARK: Settings and details
 
     public static let settingsTitle = "Settings"
@@ -46,6 +57,7 @@ public enum WatchDayCopy {
     public static let nepaliNames = "नेपाली"
     public static let englishNames = "English"
     public static let eveningRemindersLabel = "New month and holiday alerts"
+    public static let eventRemindersLabel = "Birthday and event alerts"
     public static let settingsFootnote = "Complications on your watch face follow these too."
     public static let remindMe = "Remind me"
     public static let reminderSet = "Reminder set"
@@ -105,6 +117,31 @@ public enum WatchDayCopy {
     /// "Maghe Sankranti, in 31 days, 1 Magh", for VoiceOver.
     public static func festivalSpoken(_ name: String, days: Int, date: String) -> String {
         "\(name), \(relative(days, digits: .latin)), \(date)"
+    }
+
+    // MARK: Events
+
+    public static let eventsHeader = "Your events"
+    public static let moreFestivalsHeader = "More festivals"
+    public static let noEvents = "Add birthdays and other dates in NepalKit on your Mac."
+
+    /// How an event repeats, as the Mac's event sheet says it.
+    public static func repeats(_ rule: EventRepeat, date: String) -> String {
+        switch rule {
+        case .never: "Once"
+        case .yearlyOnDate: "Every year on \(date)"
+        case .yearlyOnTithi: "Every year on the same tithi"
+        case .monthlyOnTithi: "Every month on this tithi"
+        }
+    }
+
+    /// "Alert 2 days before, 9 AM".
+    public static func alert(daysBefore days: Int) -> String {
+        switch days {
+        case 0: "Alert on the day, 9 AM"
+        case 1: "Alert 1 day before, 9 AM"
+        default: "Alert \(days) days before, 9 AM"
+        }
     }
 
     // MARK: Family

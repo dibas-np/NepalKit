@@ -6,6 +6,8 @@ import SwiftUI
 
 struct FestivalsPage: View {
     @State private var rows: [WatchFestivalRow] = []
+    @State private var eventRows: [WatchEventRow] = []
+    private let synced = WatchSyncedData.shared
     @AppStorage(WatchSettings.digitsKey, store: WatchSettings.store) private var digits = ""
     @AppStorage(WatchSettings.monthNamesKey, store: WatchSettings.store) private var monthNames = ""
 
@@ -24,11 +26,28 @@ struct FestivalsPage: View {
                 Text(WatchDayCopy.noFestivals)
                     .foregroundStyle(.secondary)
             }
-            ForEach(rows.dropFirst()) { row in
-                NavigationLink {
-                    FestivalDetailView(row: row)
-                } label: {
-                    FestivalRowView(row: row)
+            Section(WatchDayCopy.eventsHeader) {
+                ForEach(eventRows) { row in
+                    NavigationLink {
+                        EventDetailView(row: row)
+                    } label: {
+                        EventRowView(row: row)
+                    }
+                }
+                if eventRows.isEmpty {
+                    Text(WatchDayCopy.noEvents)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .listRowBackground(Color.clear)
+                }
+            }
+            Section(WatchDayCopy.moreFestivalsHeader) {
+                ForEach(rows.dropFirst()) { row in
+                    NavigationLink {
+                        FestivalDetailView(row: row)
+                    } label: {
+                        FestivalRowView(row: row)
+                    }
                 }
             }
         }
@@ -36,12 +55,15 @@ struct FestivalsPage: View {
         .onAppear(perform: load)
         .onChange(of: digits, load)
         .onChange(of: monthNames, load)
+        .onChange(of: synced.events, load)
     }
 }
 
 extension FestivalsPage {
     private func load() {
-        rows = GregorianDate.today().map { WatchFestivalRow.upcoming(after: $0, settings: settings) } ?? []
+        let today = GregorianDate.today()
+        rows = today.map { WatchFestivalRow.upcoming(after: $0, settings: settings) } ?? []
+        eventRows = today.map { WatchEventRow.upcoming(synced.events, from: $0, settings: settings) } ?? []
     }
 }
 

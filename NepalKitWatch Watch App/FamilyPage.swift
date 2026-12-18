@@ -5,7 +5,7 @@ import NepalKitWatchSupport
 import SwiftUI
 
 struct FamilyPage: View {
-    @State private var people: [WatchPerson] = []
+    private let synced = WatchSyncedData.shared
 
     @AppStorage(WatchSettings.digitsKey, store: WatchSettings.store) private var digits = ""
     @AppStorage(WatchSettings.monthNamesKey, store: WatchSettings.store) private var monthNames = ""
@@ -15,10 +15,10 @@ struct FamilyPage: View {
     var body: some View {
         TimelineView(.everyMinute) { context in
             List {
-                ForEach(WatchFamilyRow.rows(for: people, now: context.date, settings: settings)) { row in
+                ForEach(WatchFamilyRow.rows(for: synced.people, now: context.date, settings: settings)) { row in
                     FamilyRowView(row: row)
                 }
-                if let window = WatchFamilyRow.callWindow(for: people, now: context.date, settings: settings) {
+                if let window = WatchFamilyRow.callWindow(for: synced.people, now: context.date, settings: settings) {
                     Text(window)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -37,7 +37,6 @@ struct FamilyPage: View {
             }
         }
         .navigationTitle(WatchDayCopy.familyTitle)
-        .onAppear { people = WatchPerson.stored() }
     }
 }
 

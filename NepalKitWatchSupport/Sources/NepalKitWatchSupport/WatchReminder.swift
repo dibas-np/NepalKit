@@ -4,7 +4,8 @@ import Foundation
 import NepalKitCore
 
 /// A notification the Watch posts on its own: the evening before a new month
-/// or a public holiday, at 6 PM where the wearer is.
+/// or a public holiday, at 6 PM where the wearer is, and an event's alert at
+/// 9 AM where the wearer is.
 public struct WatchReminder: Hashable, Sendable {
     /// The same groups as the Mac's, so each can be muted on its own.
     public enum Category: String, Sendable, CaseIterable {
@@ -28,13 +29,16 @@ public struct WatchReminder: Hashable, Sendable {
     public let category: Category
     public let fireDate: Date
 
-    /// The reminders for the coming weeks after `now`, soonest first.
+    /// The reminders for the coming weeks after `now`, soonest first: new
+    /// months and public holidays when `remindsMonthsAndHolidays`, and the
+    /// alerts of `events`.
     public static func plan(
-        now: Date, localTimeZone: TimeZone = .current, settings: DisplaySettings, dataset: CalendarDataset = .bundled,
-        festivals: FestivalCalendar = .panchanga, holidays: PublicHolidayCalendar = .gazette
+        now: Date, localTimeZone: TimeZone = .current, settings: DisplaySettings, remindsMonthsAndHolidays: Bool = true,
+        events: [WatchEvent] = [], dataset: CalendarDataset = .bundled, festivals: FestivalCalendar = .panchanga,
+        holidays: PublicHolidayCalendar = .gazette
     ) -> [WatchReminder] {
         guard let today = GregorianDate.today(now: now, timeZone: .nepal) else { return [] }
-        let reminders = (1 ... horizon).flatMap { offset -> [WatchReminder] in
+        let evenings = (remindsMonthsAndHolidays ? Array(1 ... horizon) : []).flatMap { offset -> [WatchReminder] in
             guard let gregorian = today.advanced(byDays: offset), let day = BikramSambatDate(gregorian, in: dataset),
                   let fire = evening(before: gregorian, in: localTimeZone)
             else { return [] }
@@ -56,7 +60,29 @@ public struct WatchReminder: Hashable, Sendable {
             }
             return found
         }
-        return Array(reminders.filter { $0.fireDate > now }.sorted { $0.fireDate < $1.fireDate }.prefix(limit))
+        let alerts = eventAlerts(events, today: today, localTimeZone: localTimeZone, settings: settings, dataset: dataset)
+        let end = now.addingTimeInterval(Double(horizon + 1) * 86_400)
+        return Array((evenings + alerts).filter { $0.fireDate > now && $0.fireDate < end }.sorted { $0.fireDate < $1.fireDate }.prefix(limit))
+    }
+
+    /// Each alert of `events` from `today` on, at 9 AM where the wearer is.
+    private static func eventAlerts(
+        _ events: [WatchEvent], today: GregorianDate, localTimeZone: TimeZone, settings: DisplaySettings, dataset: CalendarDataset
+    ) -> [WatchReminder] {
+        guard let start = BikramSambatDate(today, in: dataset) else { return [] }
+        return events.flatMap { event -> [WatchReminder] in
+            guard let lead = event.alertDaysBefore else { return [] }
+            return event.nextDates(from: start, count: 3, in: dataset).compactMap { date in
+                guard let gregorian = GregorianDate(date, in: dataset),
+                      let fire = gregorian.advanced(byDays: -lead).flatMap({ morning($0, in: localTimeZone) })
+                else { return nil }
+                return WatchReminder(
+                    id: "\(idPrefix)event-\(event.key)-\(date.year)-\(date.month)-\(date.day)", title: event.title,
+                    body: WatchDayCopy.eventDue(lead, date: date.formatted(settings), digits: settings.digits), category: .birthdays,
+                    fireDate: fire
+                )
+            }
+        }
     }
 
     /// Everything about `plan` that a pending reminder shows, so a plan that

@@ -11,12 +11,17 @@ struct GlanceProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (GlanceEntry) -> Void) {
-        completion(GlanceEntry(date: .now, glance: WatchGlance.at(.now, settings: WatchSettings.current)))
+        completion(GlanceEntry(
+            date: .now, glance: WatchGlance.at(.now, settings: WatchSettings.current, eventDays: WatchSettings.eventDays(in: WatchSettings.store))
+        ))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<GlanceEntry>) -> Void) {
         let settings = WatchSettings.current
-        let entries = WatchGlance.entryDates(from: .now).map { GlanceEntry(date: $0, glance: WatchGlance.at($0, settings: settings)) }
+        let eventDays = WatchSettings.eventDays(in: WatchSettings.store)
+        let entries = WatchGlance.entryDates(from: .now).map {
+            GlanceEntry(date: $0, glance: WatchGlance.at($0, settings: settings, eventDays: eventDays))
+        }
         completion(Timeline(entries: entries, policy: .atEnd))
     }
 }

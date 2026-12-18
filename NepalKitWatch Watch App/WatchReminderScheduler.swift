@@ -21,11 +21,28 @@ enum WatchReminderScheduler {
 
     static let planKey = "watchReminderPlan"
 
+    private static var rescheduling: Task<Void, Never>?
+
+    /// Replaces the planned reminders. Each run waits for the one before, so
+    /// a burst of iCloud changes can't remove what a later run just added.
     static func reschedule(now: Date = .now) async {
+        let previous = rescheduling
+        let run = Task {
+            await previous?.value
+            await replacePlan(now: now)
+        }
+        rescheduling = run
+        await run.value
+    }
+
+    private static func replacePlan(now: Date) async {
         let center = UNUserNotificationCenter.current()
         guard await center.notificationSettings().authorizationStatus == .authorized else { return }
-        let plan = WatchSettings.remindsMonthsAndHolidays(in: WatchSettings.store)
-            ? WatchReminder.plan(now: now, settings: WatchSettings.current) : []
+        let store = WatchSettings.store
+        let plan = WatchReminder.plan(
+            now: now, settings: WatchSettings.current, remindsMonthsAndHolidays: WatchSettings.remindsMonthsAndHolidays(in: store),
+            events: WatchSettings.remindsEvents(in: store) ? WatchSyncedData.shared.events : []
+        )
         let fingerprint = WatchReminder.fingerprint(of: plan)
         let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(WatchReminder.idPrefix) }
         if Set(pending) == Set(plan.map(\.id)), UserDefaults.standard.string(forKey: planKey) == fingerprint { return }

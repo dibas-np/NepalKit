@@ -6,12 +6,14 @@ import NepalKitStore
 
 /// The Watch app's settings. Digits and month names use the Mac's keys so
 /// iCloud can carry them between the two once settings sync is on; the
-/// reminder switch is the Watch's own. They live in the App Group, so the
+/// reminder switches are the Watch's own. They live in the App Group, so the
 /// complications, which run in their own process, read them too.
 public enum WatchSettings {
     public static let digitsKey = SharedSettings.digitScriptKey
     public static let monthNamesKey = SharedSettings.monthNameStyleKey
     public static let remindersKey = "watchRemindsMonthsAndHolidays"
+    public static let eventRemindersKey = "watchRemindsEvents"
+    static let eventDaysKey = "watchEventDays"
 
     /// Where the app saves them and the complications read them.
     public static var store: UserDefaults { AppGroup.defaults }
@@ -63,5 +65,27 @@ public enum WatchSettings {
     /// Whether the Watch reminds the evening before a new month or a public holiday.
     public static func remindsMonthsAndHolidays(in defaults: UserDefaults) -> Bool {
         defaults.object(forKey: remindersKey) as? Bool ?? true
+    }
+
+    /// Whether the Watch posts the alerts of the person's events.
+    public static func remindsEvents(in defaults: UserDefaults) -> Bool {
+        defaults.object(forKey: eventRemindersKey) as? Bool ?? true
+    }
+
+    /// The coming Nepal days with one of the person's events, saved by the app
+    /// for the complications, which can't open the store.
+    public static func eventDays(in defaults: UserDefaults) -> Set<GregorianDate> {
+        Set((defaults.stringArray(forKey: eventDaysKey) ?? []).compactMap { text in
+            let parts = text.split(separator: "-").compactMap { Int($0) }
+            return parts.count == 3 ? GregorianDate(year: parts[0], month: parts[1], day: parts[2]) : nil
+        })
+    }
+
+    /// Saves `days`; true when they differ from those saved.
+    @discardableResult
+    public static func setEventDays(_ days: Set<GregorianDate>, in defaults: UserDefaults) -> Bool {
+        guard days != eventDays(in: defaults) else { return false }
+        defaults.set(days.sorted().map { "\($0.year)-\($0.month)-\($0.day)" }, forKey: eventDaysKey)
+        return true
     }
 }

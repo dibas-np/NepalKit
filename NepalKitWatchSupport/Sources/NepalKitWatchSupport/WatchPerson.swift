@@ -16,14 +16,6 @@ public struct WatchPerson: Hashable, Sendable {
         self.timeZone = timeZone
     }
 
-    @MainActor private static let container = try? LocalStore.container()
-
-    /// The family saved on this Watch, in order.
-    @MainActor
-    public static func stored() -> [WatchPerson] {
-        stored(in: container)
-    }
-
     /// The family in `container`, in order, or nobody while the store can't open.
     @MainActor
     public static func stored(in container: ModelContainer?) -> [WatchPerson] {
