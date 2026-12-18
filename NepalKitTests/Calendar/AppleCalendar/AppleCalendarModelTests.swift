@@ -214,7 +214,7 @@ struct AppleCalendarModelTests {
         model.loadEvents()
 
         let chips = model.chips(for: firstDay, settings: DisplaySettings(digits: .latin, monthNames: .transliterated))
-        #expect(chips.shown.last == CalendarChip(title: "Dinner", kind: .appleCalendar(.green)))
+        #expect(chips.shown.last?.title == "Dinner" && chips.shown.last?.kind == .appleCalendar(.green))
         #expect(ObservanceKind.appleCalendar(.green).color == .green)
     }
 }

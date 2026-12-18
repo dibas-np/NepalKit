@@ -51,7 +51,10 @@ struct CalendarWindowModelTests {
 
         let holiday = try model.grid.shownDay(4)
         let both = model.chips(for: holiday, settings: devanagari)
-        #expect(both.shown == [CalendarChip(title: "क", kind: .festival), CalendarChip(title: "सार्वजनिक बिदा", kind: .publicHoliday)])
+        #expect(both.shown == [
+            CalendarChip(title: "क", kind: .festival, item: .festival(Festival(nepali: "क", english: "First"))),
+            CalendarChip(title: "सार्वजनिक बिदा", kind: .publicHoliday, item: .publicHoliday),
+        ])
     }
 
     @Test func theSidebarFiltersHideChipsAndTheHolidayColour() throws {

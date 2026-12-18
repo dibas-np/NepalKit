@@ -63,6 +63,21 @@ nonisolated extension Strings {
     static func briefNext(_ name: String, days: Int, digits: DigitScript) -> String {
         days == 1 ? "\(name) tomorrow" : "\(name) in \(digits.format(days)) days"
     }
+    // Event details, as a double-click shows them.
+    static let eventDetailsHint = "Shows the event's details"
+    static let alsoCalledLabel = "Also called"
+    static let holidayLabel = "Holiday"
+    static let phoneLabel = "Phone"
+    static let appleCalendarLabel = "Apple Calendar"
+    static let addedValue = "Added"
+    static let appleWatchLabel = "Apple Watch"
+    static let shownValue = "Shown"
+    static let hiddenValue = "Hidden"
+    static let calendarLabel = "Calendar"
+    static let timeLabel = "Time"
+    static let locationLabel = "Location"
+    static func deleteRepeatingTitle(_ title: String) -> String { "Delete “\(title)”?" }
+    static let deleteRepeatingMessage = "It repeats, so every date of it will be deleted."
     static let callWindowTitle = "A good time to call home"
     static func callWindowBody(until: String) -> String { "Everyone is awake until \(until)." }
 }

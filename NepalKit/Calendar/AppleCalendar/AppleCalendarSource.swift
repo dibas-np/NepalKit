@@ -27,6 +27,8 @@ struct AppleCalendarEvent: Identifiable, Hashable {
     let start: Date
     let end: Date
     let isAllDay: Bool
+    var location: String?
+    var notes: String?
 }
 
 /// Where events come from: EventKit in the app, a fake in tests.

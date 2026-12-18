@@ -23,6 +23,8 @@ struct CalendarWindow: View {
                 .focusEffectDisabled()
                 .focused($calendarIsFocused)
                 .defaultFocus($calendarIsFocused, true)
+                // Delete removes a selected event of the person's own, as in Calendar.
+                .onDeleteCommand { model.deleteSelectedEvent() }
                 .navigationTitle(model.title(settings: settings.settings))
                 .navigationSubtitle(model.subtitle(settings: settings.settings))
                 .toolbar { CalendarToolbar(model: model) }
@@ -56,6 +58,15 @@ struct CalendarWindow: View {
                     add: { drafts in Task { await model.addEvents(drafts, settings: settings.settings) } }
                 )
             }
+        }
+        .confirmationDialog(
+            Strings.deleteRepeatingTitle(model.eventToConfirmDeleting?.title ?? ""),
+            isPresented: Binding(get: { model.eventToConfirmDeleting != nil }, set: { if !$0 { model.eventToConfirmDeleting = nil } }),
+            presenting: model.eventToConfirmDeleting
+        ) { event in
+            Button(Strings.deleteEventLabel, role: .destructive) { model.delete(event) }
+        } message: { _ in
+            Text(Strings.deleteRepeatingMessage)
         }
         .dropDestination(for: PaperPicture.self) { pictures, _ in
             guard let paper = model.paper, model.personalEvents != nil, let picture = pictures.first else { return false }

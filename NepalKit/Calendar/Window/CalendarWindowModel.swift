@@ -7,6 +7,8 @@ import NepalKitStore
 struct CalendarChip: Hashable {
     let title: String
     let kind: ObservanceKind
+    /// What it stands for, to select and show; nil for a month's first day.
+    var item: CalendarItem?
 }
 
 /// The calendar window's state. It pages its own month, separately from the popover's.
@@ -15,6 +17,10 @@ struct CalendarChip: Hashable {
 final class CalendarWindowModel {
     let grid: MonthGridModel
     private(set) var selected: MonthGridDay?
+    /// The event or observance clicked, as Calendar selects an event.
+    private(set) var selectedItem: CalendarItem?
+    /// An own event that repeats, waiting for the person to confirm deleting every date.
+    var eventToConfirmDeleting: PersonalEvent?
     var showsFestivals: Bool {
         didSet { store?.calendarShowsFestivals = showsFestivals }
     }
@@ -193,6 +199,30 @@ final class CalendarWindowModel {
 
     func select(_ day: MonthGridDay) {
         selected = day
+        selectedItem = nil
+    }
+
+    /// Selects `item` and the day it was clicked on.
+    func select(_ item: CalendarItem, on day: MonthGridDay) {
+        selected = day
+        selectedItem = item
+    }
+
+    /// Whether `item` is the person's own, which they may delete.
+    func canDelete(_ item: CalendarItem) -> Bool {
+        if case .personal = item { personalEvents != nil } else { false }
+    }
+
+    /// Delete, as Calendar does it: at once, or after asking when the event repeats.
+    func deleteSelectedEvent() {
+        guard case let .personal(event)? = selectedItem, personalEvents != nil else { return }
+        if event.repeats == .never { delete(event) } else { eventToConfirmDeleting = event }
+    }
+
+    func delete(_ event: PersonalEvent) {
+        personalEvents?.delete(event)
+        if selectedItem == .personal(event) { selectedItem = nil }
+        eventToConfirmDeleting = nil
     }
 
     func showToday(now: Date) {
@@ -221,7 +251,9 @@ final class CalendarWindowModel {
     }
 
     private func eventChips(for day: MonthGridDay, where include: (AppleCalendarEvent) -> Bool) -> [CalendarChip] {
-        (appleCalendar?.events(on: day.gregorian) ?? []).filter(include).map { CalendarChip(title: $0.title, kind: .appleCalendar($0.color)) }
+        (appleCalendar?.events(on: day.gregorian) ?? []).filter(include).map {
+            CalendarChip(title: $0.title, kind: .appleCalendar($0.color), item: .apple($0))
+        }
     }
 
     private func observanceChips(for day: MonthGridDay, settings: DisplaySettings) -> [CalendarChip] {
@@ -231,12 +263,16 @@ final class CalendarWindowModel {
             chips.append(CalendarChip(title: Strings.monthBegins(month), kind: .monthStart))
         }
         if showsFestivals {
-            chips += day.festivals.map { CalendarChip(title: $0.name(style: settings.monthNames), kind: .festival) }
+            chips += day.festivals.map { CalendarChip(title: $0.name(style: settings.monthNames), kind: .festival, item: .festival($0)) }
         }
         if showsHolidays, day.isNationwideHoliday {
-            chips.append(CalendarChip(title: Strings.publicHoliday(.nationwide, monthNames: settings.monthNames), kind: .publicHoliday))
+            chips.append(CalendarChip(
+                title: Strings.publicHoliday(.nationwide, monthNames: settings.monthNames), kind: .publicHoliday, item: .publicHoliday
+            ))
         }
-        chips += (personalEvents?.events(on: day.bikramSambat) ?? []).map { CalendarChip(title: $0.title, kind: .personalEvent) }
+        chips += (personalEvents?.events(on: day.bikramSambat) ?? []).map {
+            CalendarChip(title: $0.title, kind: .personalEvent, item: .personal($0))
+        }
         return chips
     }
 

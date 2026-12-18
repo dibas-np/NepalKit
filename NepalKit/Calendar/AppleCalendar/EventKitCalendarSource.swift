@@ -55,7 +55,9 @@ final class EventKitCalendarSource: AppleCalendarSource {
                 color: Color(nsColor: event.calendar.color),
                 start: event.startDate,
                 end: event.endDate,
-                isAllDay: event.isAllDay
+                isAllDay: event.isAllDay,
+                location: event.location,
+                notes: event.notes
             )
         }
     }
