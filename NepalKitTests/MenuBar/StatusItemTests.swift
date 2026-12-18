@@ -22,4 +22,14 @@ struct StatusItemTests {
     @Test func closingTheLastWindowDoesNotQuit() {
         #expect(AppDelegate().applicationShouldTerminateAfterLastWindowClosed(NSApplication.shared) == false)
     }
+
+    @Test func aReopenWithAWindowShowingLeavesItToAppKit() {
+        #expect(AppDelegate().applicationShouldHandleReopen(NSApplication.shared, hasVisibleWindows: true))
+    }
+
+    @Test func pushRegistrationOnlyLogs() {
+        let delegate = AppDelegate()
+        delegate.application(NSApplication.shared, didRegisterForRemoteNotificationsWithDeviceToken: Data([1, 2]))
+        delegate.application(NSApplication.shared, didFailToRegisterForRemoteNotificationsWithError: CocoaError(.featureUnsupported))
+    }
 }

@@ -3,6 +3,7 @@
 import AppKit
 import NepalKitCore
 import NepalKitStore
+import os
 import UserNotifications
 
 /// Puts the menu bar item in place once AppKit has finished launching, and
@@ -14,7 +15,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     func applicationDidFinishLaunching(_ notification: Notification) {
         Self.statusItem?.install()
         UNUserNotificationCenter.current().delegate = self
+        // iCloud says a change landed elsewhere with a silent push; without it a
+        // menu bar app, rarely active, would see the watch's changes late.
+        if CloudSync.isEnabled() { NSApp.registerForRemoteNotifications() }
     }
+
+    func application(_ application: NSApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        Self.syncLog.info("Registered for iCloud change pushes")
+    }
+
+    func application(_ application: NSApplication, didFailToRegisterForRemoteNotificationsWithError error: any Error) {
+        Self.syncLog.error("Couldn't register for iCloud change pushes: \(error, privacy: .public)")
+    }
+
+    private static let syncLog = Logger(subsystem: Performance.subsystem, category: "Sync")
 
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
