@@ -89,6 +89,10 @@ final class RemindersModel {
     /// permission only when `asking`, which a switch the person turned on,
     /// or onboarding, passes; otherwise it waits until it has been given.
     func reschedule(now: Date = .now, asking: Bool = false) async {
+        await Performance.measure("Reschedule reminders") { await plan(now: now, asking: asking) }
+    }
+
+    private func plan(now: Date, asking: Bool) async {
         var planner = planner
         if remindsDailyBrief, let appleCalendar, let today = GregorianDate.today(now: now, timeZone: settings.timeZone) {
             planner.appleEvents = appleCalendar.events(from: today, days: ReminderPlanner.briefDays, timeZone: settings.timeZone)
@@ -111,16 +115,22 @@ final class RemindersModel {
     /// How often the plan is refreshed with nothing else changing, so new days come into it.
     static let refreshInterval: Duration = .seconds(6 * 3600)
 
+    /// How long after a change the plan waits for more, so a burst of changes
+    /// (an iCloud sync, a calendar import) is planned once.
+    static let settleInterval: Duration = .milliseconds(500)
+
     /// Reschedules now, and again whenever events, followed festivals or the
     /// settings change, or the refresh interval passes, until cancelled.
-    func keepScheduled(refreshEvery interval: Duration = refreshInterval) async {
+    func keepScheduled(refreshEvery interval: Duration = refreshInterval, settle: Duration = settleInterval) async {
+        var changedLastTime = false
         while !Task.isCancelled {
+            if changedLastTime { try? await Task.sleep(for: settle) }
             let changed = AsyncStream<Void> { continuation in
                 withObservationTracking {
                     _ = personalEvents?.events
                     _ = festivals?.followed
                     _ = family?.members
-                    _ = appleCalendar?.eventsByDay
+                    _ = appleCalendar?.revision
                     _ = settings.settings
                     _ = settings.timeReference
                 } onChange: {
@@ -129,11 +139,12 @@ final class RemindersModel {
                 }
             }
             await reschedule()
-            await withTaskGroup(of: Void.self) { group in
-                group.addTask { for await _ in changed { return } }
-                group.addTask { try? await Task.sleep(for: interval) }
-                await group.next()
+            changedLastTime = await withTaskGroup(of: Bool.self) { group in
+                group.addTask { for await _ in changed { return true }; return false }
+                group.addTask { try? await Task.sleep(for: interval); return false }
+                let changed = await group.next() ?? false
                 group.cancelAll()
+                return changed
             }
         }
     }

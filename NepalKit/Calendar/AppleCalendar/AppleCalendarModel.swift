@@ -14,6 +14,10 @@ final class AppleCalendarModel {
     private(set) var calendars: [AppleCalendarInfo] = []
     private(set) var hiddenCalendarIDs: Set<String>
     private(set) var eventsByDay: [GregorianDate: [AppleCalendarEvent]] = [:]
+    /// Moves when Apple Calendar's events, the access to them or the calendars
+    /// shown change, but not when another range of days is loaded, so what
+    /// follows the calendar itself (the reminders) isn't redone on every page.
+    private(set) var revision = 0
 
     /// An event shows on at most this many days.
     static let longestSpan = 62
@@ -43,6 +47,7 @@ final class AppleCalendarModel {
     func requestAccess() async {
         _ = await source.requestFullAccess()
         access = source.access
+        revision += 1
         reload()
     }
 
@@ -68,6 +73,7 @@ final class AppleCalendarModel {
         } else {
             outcome = .notAllowed
         }
+        revision += 1
         reload()
         announce(Self.message(for: outcome))
         return outcome
@@ -92,6 +98,7 @@ final class AppleCalendarModel {
             hiddenCalendarIDs.insert(calendar.id)
         }
         store?.hiddenCalendarIDs = hiddenCalendarIDs
+        revision += 1
         reload()
     }
 
@@ -109,11 +116,16 @@ final class AppleCalendarModel {
     func watchChanges() async {
         for await _ in notifications.notifications(named: source.changeNotification).map({ _ in () }) {
             access = source.access
+            revision += 1
             reload()
         }
     }
 
     private func reload() {
+        Performance.measure("Apple Calendar reload") { readCalendar() }
+    }
+
+    private func readCalendar() {
         guard canRead else {
             calendars = []
             eventsByDay = [:]

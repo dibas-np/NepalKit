@@ -124,17 +124,56 @@ struct RemindersTests {
         let model = RemindersModel(
             scheduler: scheduler, settings: DisplaySettingsModel(store: store), store: store, festivals: festivals
         )
-        let watcher = Task { await model.keepScheduled(refreshEvery: .seconds(3600)) }
+        let watcher = Task { await model.keepScheduled(refreshEvery: .seconds(3600), settle: .milliseconds(50)) }
         defer { watcher.cancel() }
         for _ in 0 ..< 100 where scheduler.replaced.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
         let before = scheduler.replaced.count
+        let upcoming = festivals.upcoming.prefix(3).map(\.self)
         let maghe = try #require(festivals.upcoming.first { $0.festival.english == "Maghe Sankranti" })
 
+        // A burst of changes is planned once, after it settles.
         festivals.setFollowed(true, maghe)
-        for _ in 0 ..< 100 where scheduler.replaced.count == before { try await Task.sleep(for: .milliseconds(10)) }
+        for festival in upcoming {
+            try await Task.sleep(for: .milliseconds(10))
+            festivals.setFollowed(true, festival)
+        }
+        for _ in 0 ..< 200 where scheduler.replaced.count == before { try await Task.sleep(for: .milliseconds(10)) }
+        try await Task.sleep(for: .milliseconds(300))
 
+        #expect(scheduler.replaced.count == before + 1)
+        #expect(model.planner.followedFestivals.contains("Maghe Sankranti"))
+    }
+
+    @Test func pagingTheCalendarDoesNotReplanReminders() async throws {
+        let scheduler = FakeReminderScheduler()
+        scheduler.answered = true
+        let store = SettingsStore(defaults: try scratch.make())
+        let center = NotificationCenter()
+        let appleCalendar = AppleCalendarModel(source: FakeCalendarSource(), notifications: center)
+        let calendarWatcher = Task { await appleCalendar.watchChanges() }
+        defer { calendarWatcher.cancel() }
+        let model = RemindersModel(
+            scheduler: scheduler, settings: DisplaySettingsModel(store: store), store: store, appleCalendar: appleCalendar
+        )
+        let watcher = Task { await model.keepScheduled(refreshEvery: .seconds(3600), settle: .milliseconds(10)) }
+        defer { watcher.cancel() }
+        for _ in 0 ..< 100 where scheduler.replaced.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        let before = scheduler.replaced.count
+
+        // The calendar window loads each month it shows; the reminders don't follow that.
+        for month in 1 ... 12 {
+            appleCalendar.load(
+                from: GregorianDate(year: 2027, month: month, day: 1), through: GregorianDate(year: 2027, month: month, day: 28),
+                timeZone: .nepal
+            )
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(scheduler.replaced.count == before)
+
+        // A change in Apple Calendar itself does replan them.
+        center.post(name: FakeCalendarSource.changed, object: nil)
+        for _ in 0 ..< 100 where scheduler.replaced.count == before { try await Task.sleep(for: .milliseconds(10)) }
         #expect(scheduler.replaced.count > before)
-        #expect(model.planner.followedFestivals == ["Maghe Sankranti"])
     }
 
     @Test func linksRoundTrip() throws {
