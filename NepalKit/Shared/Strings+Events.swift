@@ -78,6 +78,7 @@ nonisolated extension Strings {
     static let timeLabel = "Time"
     static let locationLabel = "Location"
     static let joinCallLabel = "Join"
+    static func eventCount(_ count: Int) -> String { count == 1 ? "1 event" : "\(count) events" }
     static let peopleLabel = "People"
     static let notesLabel = "Notes"
     static func repeats(_ recurrence: EventRecurrence) -> String {

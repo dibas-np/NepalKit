@@ -57,6 +57,20 @@ final class PersonalEventsModel {
         eventsByDay[day] ?? []
     }
 
+    /// Where the events fall from `first` through `last`, without changing the
+    /// days this model has loaded for the calendar window.
+    func byDay(from first: BikramSambatDate, through last: BikramSambatDate) -> [BikramSambatDate: [PersonalEvent]] {
+        let range = first ... last
+        var byDay: [BikramSambatDate: [PersonalEvent]] = [:]
+        for event in events {
+            // A monthly date can fall twice in the six weeks a month grid shows.
+            for date in event.nextDates(from: first, count: 3, in: dataset) where range.contains(date) {
+                byDay[date, default: []].append(event)
+            }
+        }
+        return byDay
+    }
+
     private func reload() {
         events = Performance.measure("Fetch own events") {
             (try? context.fetch(FetchDescriptor<PersonalEvent>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
@@ -68,13 +82,6 @@ final class PersonalEventsModel {
         guard let loaded else { return }
         let interval = Performance.signposter.beginInterval("Place own events")
         defer { Performance.signposter.endInterval("Place own events", interval) }
-        var byDay: [BikramSambatDate: [PersonalEvent]] = [:]
-        for event in events {
-            // A monthly date can fall twice in the six weeks a month grid shows.
-            for date in event.nextDates(from: loaded.lowerBound, count: 3, in: dataset) where loaded.contains(date) {
-                byDay[date, default: []].append(event)
-            }
-        }
-        eventsByDay = byDay
+        eventsByDay = byDay(from: loaded.lowerBound, through: loaded.upperBound)
     }
 }

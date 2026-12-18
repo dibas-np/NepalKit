@@ -61,7 +61,7 @@ struct PopoverView: View {
 
                 MonthGridView(
                     model: monthGrid, settings: settings.settings, clock: clock, appleCalendar: appleCalendar,
-                    isActive: destination == .month
+                    isActive: destination == .month, personalEvents: calendarWindow?.personalEvents
                 )
                 .destinationLayer(isShowing: destination == .month)
 

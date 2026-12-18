@@ -5,6 +5,7 @@ import NepalKitCore
 
 struct MonthGridDayDetailCard: View {
     let detail: MonthGridDayDetail
+    var events: [MonthGridEvent] = []
     let copy: () -> Void
     let addToCalendar: () -> Void
     var calendarMessage: String?
@@ -50,6 +51,14 @@ struct MonthGridDayDetailCard: View {
                 }
             }
 
+            if !events.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(events) { event in
+                        DayCardEvent(event: event)
+                    }
+                }
+            }
+
             HStack {
                 Button(Strings.copyDateLabel, action: copy)
                     .accessibilityHint(Strings.copyDateHelp)
@@ -67,6 +76,21 @@ struct MonthGridDayDetailCard: View {
         .padding(10)
         .glassEffect(in: .rect(cornerRadius: 8))
         .accessibilityElement(children: .contain)
+    }
+}
+
+/// One of the day's events: its calendar's colour, title and time.
+private struct DayCardEvent: View {
+    let event: MonthGridEvent
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Capsule().fill(event.color).frame(width: 3, height: 12).accessibilityHidden(true)
+            Text(event.title).font(.callout).lineLimit(2)
+            Spacer(minLength: 4)
+            Text(event.time ?? Strings.allDay).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
