@@ -23,11 +23,11 @@ final class WatchAppDelegate: NSObject, WKApplicationDelegate, UNUserNotificatio
         Self.saveEventDays()
     }
 
-    /// Saves the week's event days for the complications, reloading them
+    /// Saves the coming event days for the complications, reloading them
     /// only when the days change.
     static func saveEventDays() {
         guard let today = GregorianDate.today() else { return }
-        let days = WatchEventRow.days(of: WatchSyncedData.shared.events, from: today)
+        let days = WatchEventRow.days(of: WatchSyncedData.shared.events, from: today, within: WatchReminder.horizon)
         if WatchSettings.setEventDays(days, in: WatchSettings.store) { WidgetCenter.shared.reloadAllTimelines() }
     }
 

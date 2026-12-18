@@ -19,6 +19,7 @@ struct NepalKitWatchApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
+                WatchSyncedData.shared.reload()
                 WatchAppDelegate.saveEventDays()
                 Task { await WatchReminderScheduler.reschedule() }
             }

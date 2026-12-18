@@ -59,7 +59,7 @@ public struct WatchEventRow: Hashable, Sendable, Identifiable {
         return Array(rows.sorted { ($0.daysAway, $0.title) < ($1.daysAway, $1.title) }.prefix(count))
     }
 
-    /// The days in the week from `today` with one of `events`, for the complications.
+    /// The days from `today` to `window` days ahead with one of `events`, for the complications.
     public static func days(
         of events: [WatchEvent], from today: GregorianDate, within window: Int = 7, dataset: CalendarDataset = .bundled
     ) -> Set<GregorianDate> {

@@ -41,12 +41,14 @@ struct FestivalsPage: View {
                         .listRowBackground(Color.clear)
                 }
             }
-            Section(WatchDayCopy.moreFestivalsHeader) {
-                ForEach(rows.dropFirst()) { row in
-                    NavigationLink {
-                        FestivalDetailView(row: row)
-                    } label: {
-                        FestivalRowView(row: row)
+            if rows.count > 1 {
+                Section(WatchDayCopy.moreFestivalsHeader) {
+                    ForEach(rows.dropFirst()) { row in
+                        NavigationLink {
+                            FestivalDetailView(row: row)
+                        } label: {
+                            FestivalRowView(row: row)
+                        }
                     }
                 }
             }
