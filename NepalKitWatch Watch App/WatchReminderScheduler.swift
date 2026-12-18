@@ -22,16 +22,25 @@ enum WatchReminderScheduler {
         _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
     }
 
+    /// The fingerprint of the plan last set, under this key.
+    static let planKey = "watchReminderPlan"
+
     /// Replaces the pending Watch reminders with the coming weeks', when allowed.
+    /// Most times the app comes forward the same reminders are already set, and
+    /// they're left alone rather than removed and added again one by one.
     static func reschedule(now: Date = .now) async {
         let center = UNUserNotificationCenter.current()
         guard await center.notificationSettings().authorizationStatus == .authorized else { return }
+        let plan = WatchSettings.remindsMonthsAndHolidays(in: .standard)
+            ? WatchReminder.plan(now: now, settings: WatchSettings.display(in: .standard)) : []
+        let fingerprint = WatchReminder.fingerprint(of: plan)
         let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(WatchReminder.idPrefix) }
+        if Set(pending) == Set(plan.map(\.id)), UserDefaults.standard.string(forKey: planKey) == fingerprint { return }
         center.removePendingNotificationRequests(withIdentifiers: pending)
-        guard WatchSettings.remindsMonthsAndHolidays(in: .standard) else { return }
-        for reminder in WatchReminder.plan(now: now, settings: WatchSettings.display(in: .standard)) {
+        for reminder in plan {
             await add(reminder)
         }
+        UserDefaults.standard.set(fingerprint, forKey: planKey)
     }
 
     /// Sets a reminder before `row`, asking first if needed; says what happened.

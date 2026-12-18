@@ -59,6 +59,13 @@ public struct WatchReminder: Hashable, Sendable {
         return Array(reminders.filter { $0.fireDate > now }.sorted { $0.fireDate < $1.fireDate }.prefix(limit))
     }
 
+    /// Everything about `plan` that a pending reminder shows, so a plan that
+    /// is already set can be left alone rather than replaced.
+    public static func fingerprint(of plan: [WatchReminder]) -> String {
+        plan.map { "\($0.id)|\($0.title)|\($0.body)|\($0.category.identifier)|\(Int($0.fireDate.timeIntervalSince1970))" }
+            .joined(separator: "\n")
+    }
+
     /// Reminders the wearer asked for, kept when the evening ones are replaced.
     public static let followedPrefix = "followed-"
     public static let morningHour = 9

@@ -37,8 +37,8 @@ struct TodayScreen: View {
 
     var body: some View {
         // Always On does not re-render ordinary content, so the dimmed screen
-        // reads its day from the timeline's date.
-        TimelineView(.everyMinute) { context in
+        // reads its day from the timeline's date, which need only change at midnight.
+        TimelineView(NepalMidnightSchedule()) { context in
             TodayStateView(display: isLuminanceReduced ? model.display(at: context.date) : model.display)
         }
         .task { model.activate() }
