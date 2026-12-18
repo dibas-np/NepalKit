@@ -46,7 +46,7 @@ final class PaperImportModel {
         self.slowAfter = slowAfter
     }
 
-    /// Readies the reader once, so a first picture doesn't wait on it.
+    /// Readies the reader once, when the first picture is dragged over the window.
     func prepare() async {
         guard !isPrepared else { return }
         isPrepared = true

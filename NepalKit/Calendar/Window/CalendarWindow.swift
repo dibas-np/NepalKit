@@ -72,13 +72,15 @@ struct CalendarWindow: View {
             guard let paper = model.paper, model.personalEvents != nil, let picture = pictures.first else { return false }
             Task { await paper.read(picture) }
             return true
+        } isTargeted: { isTargeted in
+            // Vision's first Devanagari read is slow; start it as the picture comes in.
+            if isTargeted, let paper = model.paper { Task { await paper.prepare() } }
         }
         .pasteDestination(for: PaperPicture.self) { pictures in
             guard let paper = model.paper, model.personalEvents != nil, let picture = pictures.first else { return }
             Task { await paper.read(picture) }
         }
         .task { await model.appleCalendar?.watchChanges() }
-        .task { await model.paper?.prepare() }
         .onOpenURL { url in
             if case .calendar(let date) = AppLink(url) { model.open(date) }
         }
