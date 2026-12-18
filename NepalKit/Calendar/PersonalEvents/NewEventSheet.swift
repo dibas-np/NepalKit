@@ -17,7 +17,10 @@ struct NewEventSheet: View {
     var body: some View {
         Form {
             Section(Strings.quickAddSection) {
-                TextField(Strings.quickAddPrompt, text: $quickText)
+                // The example belongs inside the field as a hint; a form would show a
+                // title as the row's label, where it reads like something typed.
+                TextField(Strings.quickAddSection, text: $quickText, prompt: Text(Strings.quickAddPrompt))
+                    .labelsHidden()
                     .onSubmit {
                         if let parsed = QuickAdd.parse(quickText, today: today) {
                             draft = parsed
