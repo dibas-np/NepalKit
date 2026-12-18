@@ -30,9 +30,8 @@ extension GregorianDate {
     public init?(_ bikramSambat: BikramSambatDate, in dataset: CalendarDataset = .bundled) {
         guard let targetIndex = absoluteDayIndex(bikramSambat, in: dataset),
               let anchorIndex = absoluteDayIndex(dataset.anchorBikramSambat, in: dataset),
-              let anchorDate = utcDate(from: dataset.anchorGregorian),
-              let date = utcGregorian.date(byAdding: .day, value: targetIndex - anchorIndex, to: anchorDate),
-              let converted = GregorianDate(utcDate: date)
+              let anchor = dataset.anchorGregorian.dayNumber,
+              let converted = GregorianDate(dayNumber: anchor + targetIndex - anchorIndex)
         else { return nil }
         self = converted
     }
@@ -47,13 +46,16 @@ extension GregorianDate {
     /// The weekday, 1 (Sunday) through 7 (Saturday), or nil if the date does
     /// not exist. Needs no dataset.
     public var weekday: Int? {
-        utcDate(from: self).map { utcGregorian.component(.weekday, from: $0) }
+        // 1 January 1970 was a Thursday.
+        if let number = dayNumber { return ((number % 7 + 7 + 4) % 7) + 1 }
+        return utcDate(from: self).map { utcGregorian.component(.weekday, from: $0) }
     }
 
     /// The date `days` days later (earlier, for a negative value), or nil if
     /// this date does not exist.
     public func advanced(byDays days: Int) -> GregorianDate? {
-        utcDate(from: self)
+        if let number = dayNumber, let later = GregorianDate(dayNumber: number + days) { return later }
+        return utcDate(from: self)
             .flatMap { utcGregorian.date(byAdding: .day, value: days, to: $0) }
             .flatMap(GregorianDate.init(utcDate:))
     }
@@ -63,13 +65,15 @@ extension GregorianDate {
     /// Noon keeps the instant on the named day in zones from UTC−12 through
     /// UTC+11:59.
     public var noonUTC: Date? {
-        utcDate(from: self)?.addingTimeInterval(12 * 60 * 60)
+        if let number = dayNumber { return Date(timeIntervalSince1970: (Double(number) + 0.5) * 86400) }
+        return utcDate(from: self)?.addingTimeInterval(12 * 60 * 60)
     }
 
     /// The number of days in a Gregorian month, or nil if `month` is outside
     /// 1–12.
     public static func daysInMonth(year: Int, month: Int) -> Int? {
         guard (1 ... 12).contains(month) else { return nil }
+        if arithmeticYears.contains(year) { return monthLength(year: year, month: month) }
         var components = DateComponents()
         components.year = year
         components.month = month
@@ -83,5 +87,48 @@ extension GregorianDate {
         let components = utcGregorian.dateComponents([.year, .month, .day], from: date)
         guard let year = components.year, let month = components.month, let day = components.day else { return nil }
         self.init(year: year, month: month, day: day)
+    }
+}
+
+extension GregorianDate {
+    /// From 1583 Foundation's Gregorian calendar is purely Gregorian, so days
+    /// are counted with plain arithmetic there; earlier dates go through it.
+    static let arithmeticYears = 1583...
+
+    /// Days since 1 January 1970, or nil if the date doesn't exist or is before
+    /// 1583. Howard Hinnant's days-from-civil, which needs no Calendar.
+    var dayNumber: Int? {
+        guard Self.arithmeticYears.contains(year), (1 ... 12).contains(month),
+              (1 ... Self.monthLength(year: year, month: month)).contains(day)
+        else { return nil }
+        let shifted = month <= 2 ? year - 1 : year
+        let era = shifted / 400
+        let yearOfEra = shifted - era * 400
+        let dayOfYear = (153 * ((month + 9) % 12) + 2) / 5 + day - 1
+        let dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear
+        return era * 146_097 + dayOfEra - 719_468
+    }
+
+    /// The date `number` days after 1 January 1970, or nil before 1583.
+    init?(dayNumber number: Int) {
+        // 1 March of year 0 is day −719,468; dates before 1583 are refused below,
+        // so the count from there is never negative.
+        guard number >= -719_468 else { return nil }
+        let shifted = number + 719_468
+        let era = shifted / 146_097
+        let dayOfEra = shifted - era * 146_097
+        let yearOfEra = (dayOfEra - dayOfEra / 1460 + dayOfEra / 36524 - dayOfEra / 146_096) / 365
+        let dayOfYear = dayOfEra - (365 * yearOfEra + yearOfEra / 4 - yearOfEra / 100)
+        let monthIndex = (5 * dayOfYear + 2) / 153
+        let day = dayOfYear - (153 * monthIndex + 2) / 5 + 1
+        let month = monthIndex < 10 ? monthIndex + 3 : monthIndex - 9
+        let year = yearOfEra + era * 400 + (month <= 2 ? 1 : 0)
+        guard Self.arithmeticYears.contains(year) else { return nil }
+        self.init(year: year, month: month, day: day)
+    }
+
+    static func monthLength(year: Int, month: Int) -> Int {
+        let leap = year.isMultiple(of: 4) && (!year.isMultiple(of: 100) || year.isMultiple(of: 400))
+        return [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]
     }
 }

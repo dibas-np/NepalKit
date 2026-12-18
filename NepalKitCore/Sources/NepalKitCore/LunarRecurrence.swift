@@ -58,10 +58,12 @@ public enum LunarRecurrence: Hashable, Sendable, Codable {
         var found: [BikramSambatDate] = []
         // A yearly date needs up to 13 lunar months per occurrence.
         for _ in 0 ..< (count + 1) * 14 {
-            guard let occurrence = nextTithi(after: searchFrom, in: dataset) else { break }
+            guard let occurrence = TithiTimeline.shared.next(tithi, after: searchFrom), let day = occurrence.day else { break }
             searchFrom = occurrence.ends
-            guard occurrence.date >= date, matches(occurrence.month) else { continue }
-            found.append(occurrence.date)
+            // Compared before converting: most tithis looked at are another month's.
+            guard day >= first, matches(occurrence.month) else { continue }
+            guard let falls = BikramSambatDate(day, in: dataset) else { break }
+            found.append(falls)
             if found.count == count { break }
         }
         return found
@@ -71,39 +73,6 @@ public enum LunarRecurrence: Hashable, Sendable, Codable {
         switch self {
         case .yearly(let day): month == LunarMonth(month: day.month)
         case .monthly: true
-        }
-    }
-
-    private struct Occurrence {
-        let date: BikramSambatDate
-        let month: LunarMonth
-        let ends: Double
-    }
-
-    /// The next time this tithi is in force after `jd`, and the day it falls on.
-    private func nextTithi(after jd: Double, in dataset: CalendarDataset) -> Occurrence? {
-        let starts = Astronomy.nextElongation(Double(tithi.number - 1) * 12, after: jd)
-        let ends = Astronomy.nextElongation(Double(tithi.number % 30) * 12, after: starts)
-        // The first sunrise inside the tithi, or the day it passes in when none is.
-        guard let before = Self.kathmanduDay(containing: starts),
-              let after = before.advanced(byDays: 1),
-              let date = BikramSambatDate(Self.sunrise(on: after).map { $0 < ends } == true ? after : before, in: dataset)
-        else { return nil }
-        let month = DayPanchang.lunarMonth(at: (starts + ends) / 2, paksha: tithi.paksha)
-        return Occurrence(date: date, month: month, ends: ends)
-    }
-
-    /// The Kathmandu day, sunrise to sunrise, that `jd` falls in.
-    private static func kathmanduDay(containing jd: Double) -> GregorianDate? {
-        GregorianDate.today(now: Astronomy.date(julianDay: jd), timeZone: .nepal).flatMap { civil in
-            sunrise(on: civil).map { jd < $0 } == true ? civil.advanced(byDays: -1) : civil
-        }
-    }
-
-    private static func sunrise(on day: GregorianDate) -> Double? {
-        day.noonUTC.flatMap { noon in
-            let localNoon = Astronomy.julianDay(noon) - Double(TimeZone.nepal.secondsFromGMT()) / 86400
-            return Astronomy.sunriseAndSunset(nearJulianDay: localNoon)?.rise
         }
     }
 }

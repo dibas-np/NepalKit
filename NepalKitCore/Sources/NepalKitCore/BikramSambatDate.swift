@@ -29,11 +29,10 @@ extension BikramSambatDate {
     /// The Bikram Sambat date of a Gregorian date, or nil if the Gregorian
     /// date does not exist or is outside the dataset's supported range.
     public init?(_ gregorian: GregorianDate, in dataset: CalendarDataset = .bundled) {
-        guard let anchorDate = utcDate(from: dataset.anchorGregorian),
-              let targetDate = utcDate(from: gregorian),
+        // Every dataset's anchor is long after 1583, where days are counted without Calendar.
+        guard let target = gregorian.dayNumber, let anchor = dataset.anchorGregorian.dayNumber,
               let anchorIndex = absoluteDayIndex(dataset.anchorBikramSambat, in: dataset),
-              let offset = utcGregorian.dateComponents([.day], from: anchorDate, to: targetDate).day,
-              let converted = bikramSambatDate(at: anchorIndex + offset, in: dataset)
+              let converted = bikramSambatDate(at: anchorIndex + target - anchor, in: dataset)
         else { return nil }
         self = converted
     }
