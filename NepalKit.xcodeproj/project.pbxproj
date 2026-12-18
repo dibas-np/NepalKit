@@ -555,8 +555,6 @@
 			);
 			buildRules = (
 			);
-			dependencies = (
-			);
 			fileSystemSynchronizedGroups = (
 				D0C7111E0000000000000001 /* NepalKitDockTile */,
 			);
@@ -584,9 +582,6 @@
 					2375679E30D2B635006A9425 = {
 						CreatedOnToolsVersion = 27.3;
 					};
-					D0C7111E0000000000000003 = {
-						CreatedOnToolsVersion = 27.3;
-					};
 					4D4350000000000000000010 = {
 						CreatedOnToolsVersion = 27.0;
 					};
@@ -604,6 +599,9 @@
 					};
 					CAFEF00D0000000000000018 = {
 						CreatedOnToolsVersion = 27.0;
+					};
+					D0C7111E0000000000000003 = {
+						CreatedOnToolsVersion = 27.3;
 					};
 				};
 			};
