@@ -16,7 +16,8 @@ final class DisplaySettingsModel {
 
     private let store: SettingsStore
     @ObservationIgnored private var timeReferenceObservers: [@MainActor (TimeReference) -> Void] = []
-    /// Called after any setting is saved, so the widgets can redraw.
+    /// Called after any setting is saved here or arrives from another device,
+    /// so the widgets can redraw.
     @ObservationIgnored var onSave: (@MainActor () -> Void)?
 
     init(store: SettingsStore? = nil) {
@@ -32,7 +33,9 @@ final class DisplaySettingsModel {
     /// Takes the digits and month names saved elsewhere, such as by another Mac.
     func reload() {
         let saved = store.settings
-        if saved != settings { settings = saved }
+        guard saved != settings else { return }
+        settings = saved
+        onSave?()
     }
 
     func save(_ reference: TimeReference) {

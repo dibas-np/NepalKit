@@ -33,4 +33,24 @@ struct SyncedSettingsReloadTests {
         reminders.reload()
         #expect(!reminders.remindsHolidays, "reloading the same values changes nothing")
     }
+
+    @Test func widgetsRedrawOnlyWhenSyncedDigitsOrNamesChange() throws {
+        let defaults = try scratch.make()
+        let settings = DisplaySettingsModel(store: SettingsStore(defaults: defaults))
+        let redraws = Counter()
+        settings.onSave = { redraws.value += 1 }
+
+        settings.reload()
+        #expect(redraws.value == 0, "nothing arrived")
+        defaults.set(settings.settings.digits == .latin ? "devanagari" : "latin", forKey: SharedSettings.digitScriptKey)
+        settings.reload()
+        #expect(redraws.value == 1)
+        settings.reload()
+        #expect(redraws.value == 1, "the same values again")
+    }
+}
+
+@MainActor
+private final class Counter {
+    var value = 0
 }
