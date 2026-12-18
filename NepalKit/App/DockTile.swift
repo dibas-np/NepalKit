@@ -22,6 +22,11 @@ enum DockTile {
     /// 100-unit grid; the page fills the rest.
     static let pageInset: CGFloat = 15
 
+    /// How far DockBackground is raised, in grid units, so its light top band
+    /// still ends at the page's sides just under the month, as in the design
+    /// (whose page sat at 19, 21). Worked out for a `pageInset` of 15.
+    static let bandLift: CGFloat = 4.7
+
     /// The icon with `month` and `day` on its page, at 1024 points, with the
     /// artwork from `bundle`'s asset catalog.
     static func image(month: String, day: String, artwork bundle: Bundle = .main) -> NSImage {
@@ -42,22 +47,31 @@ enum DockTile {
             NSGraphicsContext.restoreGraphicsState()
             NSGraphicsContext.saveGraphicsState()
             square.addClip()
-            bundle.image(forResource: "DockBackground")?.draw(in: frame)
-            // DockPage draws a 62-unit page at (19, 21); scale and move it so
-            // the page sits `pageInset` from every edge.
-            let scale = (100 - 2 * pageInset) / 62
-            let pageTop = frame.minY + pageInset * unit
-            bundle.image(forResource: "DockPage")?.draw(in: NSRect(
-                x: frame.minX + (pageInset - 19 * scale) * unit, y: pageTop - 21 * scale * unit,
-                width: 100 * scale * unit, height: 100 * scale * unit
-            ))
+            drawArtwork(month: month, day: day, in: frame, artwork: bundle)
             NSGraphicsContext.restoreGraphicsState()
-            draw(month, font: "KohinoorDevanagari-Bold", size: 10 * scale * unit, color: .white,
-                 at: CGPoint(x: frame.midX, y: pageTop + 11.5 * scale * unit))
-            draw(day, font: "KohinoorDevanagari-Semibold", size: 36 * scale * unit, color: NSColor(red: 0.114, green: 0.114, blue: 0.122, alpha: 1),
-                 at: CGPoint(x: frame.midX, y: pageTop + 52 * scale * unit))
             return true
         }
+    }
+
+    /// The artwork filling `frame` (the logo's 100-unit grid), in a flipped
+    /// context, unclipped: the Watch and site icons are drawn from it too.
+    static func drawArtwork(month: String, day: String, in frame: NSRect, artwork bundle: Bundle) {
+        let unit = frame.width / 100
+        bundle.image(forResource: "DockBackground")?.draw(in: NSRect(
+            x: frame.minX, y: frame.minY - bandLift * unit, width: frame.width, height: frame.height + bandLift * unit
+        ))
+        // DockPage draws a 62-unit page at (19, 21); scale and move it so
+        // the page sits `pageInset` from every edge.
+        let scale = (100 - 2 * pageInset) / 62
+        let pageTop = frame.minY + pageInset * unit
+        bundle.image(forResource: "DockPage")?.draw(in: NSRect(
+            x: frame.minX + (pageInset - 19 * scale) * unit, y: pageTop - 21 * scale * unit,
+            width: 100 * scale * unit, height: 100 * scale * unit
+        ))
+        draw(month, font: "KohinoorDevanagari-Bold", size: 10 * scale * unit, color: .white,
+             at: CGPoint(x: frame.midX, y: pageTop + 11.5 * scale * unit))
+        draw(day, font: "KohinoorDevanagari-Semibold", size: 36 * scale * unit, color: NSColor(red: 0.114, green: 0.114, blue: 0.122, alpha: 1),
+             at: CGPoint(x: frame.midX, y: pageTop + 52 * scale * unit))
     }
 
     /// Draws `text` centred on `point.x` with its baseline at `point.y`, in a flipped context.
