@@ -3,6 +3,7 @@
 import Foundation
 import NepalKitCore
 import NepalKitStore
+import SwiftUI
 
 /// What a chip in the calendar stands for, to select and show in full.
 enum CalendarItem: Hashable {
@@ -34,6 +35,15 @@ struct CalendarItemDetail: Equatable {
 }
 
 extension CalendarWindowModel {
+    /// The switch that shows an own event in the NepalKit calendar; nil for other items.
+    func appleCalendarSwitch(for item: CalendarItem) -> Binding<Bool>? {
+        guard case let .personal(event) = item, let personalEvents else { return nil }
+        return Binding(
+            get: { event.showsInAppleCalendar },
+            set: { personalEvents.setShowsInAppleCalendar($0, for: event) }
+        )
+    }
+
     /// `item` in full, as it falls on `day`.
     func detail(for item: CalendarItem, on day: MonthGridDay, settings: DisplaySettings) -> CalendarItemDetail {
         let dayDetail = grid.detail(for: day, settings: settings)
@@ -58,7 +68,7 @@ extension CalendarWindowModel {
                 Fact(label: Strings.alertLabel, value: EventAlert(daysBefore: event.alertDaysBefore).title),
             ]
             if !event.phoneNumber.isEmpty { facts.append(Fact(label: Strings.phoneLabel, value: event.phoneNumber)) }
-            if event.calendarEventIdentifier != nil { facts.append(Fact(label: Strings.appleCalendarLabel, value: Strings.addedValue)) }
+            if event.showsInAppleCalendar { facts.append(Fact(label: Strings.appleCalendarLabel, value: Strings.shownValue)) }
             facts.append(Fact(label: Strings.appleWatchLabel, value: event.showsOnWatch ? Strings.shownValue : Strings.hiddenValue))
             return CalendarItemDetail(title: event.title, kind: .personalEvent, date: date, facts: facts)
         case let .apple(event):

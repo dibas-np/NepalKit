@@ -28,7 +28,8 @@ struct CalendarItemView<Content: View>: View {
             .popover(isPresented: $showsDetail, arrowEdge: .trailing) {
                 CalendarItemPopover(
                     detail: model.detail(for: item, on: day, settings: settings),
-                    delete: model.canDelete(item) ? { showsDetail = false; model.deleteSelectedEvent() } : nil
+                    delete: model.canDelete(item) ? { showsDetail = false; model.deleteSelectedEvent() } : nil,
+                    showsInAppleCalendar: model.appleCalendarSwitch(for: item)
                 )
             }
     }
@@ -45,6 +46,8 @@ struct CalendarItemView<Content: View>: View {
 struct CalendarItemPopover: View {
     let detail: CalendarItemDetail
     var delete: (() -> Void)?
+    /// For the person's own events: whether its dates show in the NepalKit calendar.
+    var showsInAppleCalendar: Binding<Bool>?
 
     static let width: CGFloat = 320
     static let maxHeight: CGFloat = 560
@@ -77,6 +80,12 @@ struct CalendarItemPopover: View {
                         Text(EventNotes.linked(notes))
                             .textSelection(.enabled)
                             .accessibilityLabel("\(Strings.notesLabel): \(notes)")
+                    }
+                }
+                if let showsInAppleCalendar {
+                    EventSection {
+                        Toggle(Strings.addToAppleCalendarLabel, isOn: showsInAppleCalendar)
+                            .help(Strings.showInAppleCalendarHelp)
                     }
                 }
                 if let delete {

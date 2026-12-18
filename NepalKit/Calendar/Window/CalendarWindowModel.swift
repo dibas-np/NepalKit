@@ -145,15 +145,10 @@ final class CalendarWindowModel {
         for draft in drafts { await addEvent(draft, settings: settings) }
     }
 
-    /// Saves a new event, and adds its next dates to Apple Calendar when asked.
+    /// Saves a new event. One marked for Apple Calendar reaches the NepalKit
+    /// calendar through AppleCalendarCopies, which keeps its dates there.
     func addEvent(_ draft: EventDraft, settings: DisplaySettings) async {
         personalEvents?.add(draft)
-        guard draft.addsToAppleCalendar, let appleCalendar, let today = grid.today else { return }
-        for date in draft.nextDates(from: today, in: grid.dataset) {
-            guard let gregorian = GregorianDate(date, in: grid.dataset) else { continue }
-            let event = CalendarEvent(title: draft.trimmedTitle, notes: date.formatted(settings), date: gregorian)
-            guard await appleCalendar.add(event, announce: { _ in }) == .added else { break }
-        }
     }
 
     /// Shows `date` in the month view, as a reminder's link asks.

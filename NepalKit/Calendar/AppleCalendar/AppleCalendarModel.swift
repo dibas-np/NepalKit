@@ -3,6 +3,7 @@
 import Accessibility
 import Foundation
 import NepalKitCore
+import NepalKitStore
 import Observation
 
 /// The person's Apple Calendar events for the days the calendar window shows,
@@ -55,6 +56,25 @@ final class AppleCalendarModel {
         case added
         case notAllowed
         case failed
+    }
+
+    /// Brings the NepalKit calendar's copies in line with `wanted`, asking for
+    /// access the first time something is wanted. Returns how many it changed.
+    @discardableResult
+    func syncCopies(_ wanted: [CalendarCopy], marked: [PersonalEvent], today: GregorianDate, timeZone: TimeZone) async -> Int {
+        if access == .notDetermined, !wanted.isEmpty {
+            _ = await source.requestFullAccess()
+            access = source.access
+        }
+        guard canRead,
+              let start = today.advanced(byDays: -CalendarCopies.horizonDays).flatMap({ CalendarTimeLayout.midnight($0, in: timeZone) }),
+              let end = today.advanced(byDays: CalendarCopies.horizonDays + 2).flatMap({ CalendarTimeLayout.midnight($0, in: timeZone) })
+        else { return 0 }
+        let changes = CalendarCopies.changes(wanted: wanted, saved: source.copies(from: start, to: end), today: today, marked: marked)
+        var changed = 0
+        for id in changes.remove where (try? source.removeCopy(id)) != nil { changed += 1 }
+        for copy in changes.add where (try? source.save(copy)) != nil { changed += 1 }
+        return changed
     }
 
     /// Repeat, alerts, people and link for `event`, read when its popover opens.

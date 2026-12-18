@@ -41,6 +41,13 @@ final class PersonalEventsModel {
         return event
     }
 
+    /// Shows or stops showing `event`'s dates in the NepalKit calendar.
+    func setShowsInAppleCalendar(_ shows: Bool, for event: PersonalEvent) {
+        event.showsInAppleCalendar = shows
+        try? context.save()
+        reload()
+    }
+
     func delete(_ event: PersonalEvent) {
         context.delete(event)
         try? context.save()

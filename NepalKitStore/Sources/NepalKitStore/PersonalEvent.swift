@@ -24,14 +24,16 @@ public final class PersonalEvent {
     /// The hour of the alert, in Nepal Time.
     public var alertHour: Int = 9
     public var showsOnWatch: Bool = true
-    /// The Apple Calendar event NepalKit added for it, if any.
+    /// Whether the Mac keeps its dates in the NepalKit calendar in Apple Calendar.
+    public var showsInAppleCalendar: Bool = false
+    /// Unused since the NepalKit calendar keeps the copies; kept so synced stores stay readable.
     public var calendarEventIdentifier: String?
     public var phoneNumber: String = ""
     public var createdAt: Date = Date.now
 
     public init(
         title: String, date: BikramSambatDate, repeats: EventRepeat = .never, lunarDay: LunarDay? = nil,
-        alertDaysBefore: Int? = nil, showsOnWatch: Bool = true
+        alertDaysBefore: Int? = nil, showsOnWatch: Bool = true, showsInAppleCalendar: Bool = false
     ) {
         self.title = title
         year = date.year
@@ -42,6 +44,7 @@ public final class PersonalEvent {
         tithiNumber = lunarDay?.tithi.number ?? 0
         self.alertDaysBefore = alertDaysBefore
         self.showsOnWatch = showsOnWatch
+        self.showsInAppleCalendar = showsInAppleCalendar
     }
 
     public var date: BikramSambatDate {

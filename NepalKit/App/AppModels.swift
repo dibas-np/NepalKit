@@ -69,6 +69,10 @@ final class AppModels {
         loginItem.ensureDefaultOn()
         updates.start()
         Task { await reminders.keepScheduled() }
+        if let personal = calendarWindow.personalEvents {
+            let copies = AppleCalendarCopies(appleCalendar: appleCalendar, personalEvents: personal, settings: settings)
+            Task { await copies.keepSynced() }
+        }
         FollowFestivalIntent.festivals = festivals
         Task { await Self.refreshFestivalsDaily() }
         Task { [settings] in await Self.keepDockDated { settings.timeZone } }

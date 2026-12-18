@@ -96,7 +96,8 @@ struct PersonalEventsTests {
         let day = try grid.shownDay(1)
         #expect(model.allDayChips(for: day, settings: latin).contains { $0.title == "Puja" && $0.kind == .personalEvent })
         #expect(ObservanceKind.personalEvent.color == .purple)
-        #expect(source.added.map(\.title) == ["Puja", "Puja"])
+        #expect(personal.events.first?.showsInAppleCalendar == true, "the NepalKit calendar keeps it from here")
+        #expect(source.added.isEmpty)
     }
 
     @Test func quickAddReadsTheDateAndTheTitle() throws {

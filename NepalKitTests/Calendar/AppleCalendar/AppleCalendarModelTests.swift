@@ -45,6 +45,21 @@ final class FakeCalendarSource: AppleCalendarSource {
     }
 
     func details(of event: AppleCalendarEvent) -> AppleEventDetails? { storedDetails[event.id] }
+
+    var savedCopies: [SavedCopy] = []
+    private(set) var copyWrites = 0
+
+    func copies(from start: Date, to end: Date) -> [SavedCopy] { savedCopies }
+
+    func save(_ copy: CalendarCopy) throws {
+        copyWrites += 1
+        savedCopies.append(SavedCopy(id: "copy \(copyWrites)", copy: copy))
+    }
+
+    func removeCopy(_ id: String) throws {
+        copyWrites += 1
+        savedCopies.removeAll { $0.id == id }
+    }
 }
 
 @MainActor

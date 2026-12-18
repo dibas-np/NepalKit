@@ -65,6 +65,12 @@ protocol AppleCalendarSource: AnyObject {
     func events(from start: Date, to end: Date, calendarIDs: Set<String>) -> [AppleCalendarEvent]
     /// Repeat, alerts, people and link for `event`, or nil when EventKit no longer has it.
     func details(of event: AppleCalendarEvent) -> AppleEventDetails?
+    /// NepalKit's copies in the NepalKit calendar between `start` and `end`; none
+    /// when there is no NepalKit calendar yet.
+    func copies(from start: Date, to end: Date) -> [SavedCopy]
+    /// Saves `copy` in the NepalKit calendar, making the calendar the first time.
+    func save(_ copy: CalendarCopy) throws
+    func removeCopy(_ id: String) throws
     /// Adds an all-day event to the person's default calendar.
     func add(_ event: CalendarEvent) throws
 }

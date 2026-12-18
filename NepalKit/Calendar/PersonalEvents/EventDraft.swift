@@ -47,7 +47,7 @@ struct EventDraft: Equatable {
     func makeEvent() -> PersonalEvent {
         PersonalEvent(
             title: trimmedTitle, date: date, repeats: repeats, lunarDay: repeats.followsTheMoon ? lunarDay : nil,
-            alertDaysBefore: alert.daysBefore, showsOnWatch: showsOnWatch
+            alertDaysBefore: alert.daysBefore, showsOnWatch: showsOnWatch, showsInAppleCalendar: addsToAppleCalendar
         )
     }
 

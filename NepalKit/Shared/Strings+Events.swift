@@ -8,7 +8,7 @@ nonisolated extension Strings {
     static let newEventLabel = "New Event…"
     static let newEventHelp = "Adds a birthday or other date that repeats by the Bikram Sambat date or the tithi"
     static let quickAddSection = "Quick add"
-    static let quickAddPrompt = "Hajurba's birthday Kartik 4"
+    static let quickAddPrompt = "Type an event and its date, like Hajurba's birthday Kartik 4"
     static func understoodAs(_ title: String, _ date: String) -> String {
         title.isEmpty ? "Understood as \(date)" : "Understood as \(title), \(date)"
     }
@@ -31,7 +31,11 @@ nonisolated extension Strings {
     static let alertDayBefore = "1 day before, 9 AM"
     static let alertTwoDaysBefore = "2 days before, 9 AM"
     static let alertWeekBefore = "1 week before, 9 AM"
-    static let addToAppleCalendarLabel = "Add to Apple Calendar"
+    static let addToAppleCalendarLabel = "Show in Apple Calendar"
+    /// The calendar NepalKit keeps in Apple Calendar for the events it shows there.
+    static let nepalKitCalendarTitle = "NepalKit"
+    static let showInAppleCalendarHelp = "Keeps this event's dates for the next two years in the NepalKit calendar, on your other devices through iCloud"
+    static func copyNotes(_ bikramSambat: String) -> String { "\(bikramSambat). Kept by NepalKit: change or delete it there." }
     static let showOnWatchLabel = "Show on Apple Watch"
     static let nextThreeDates = "Next three dates"
     static let lunarDatesFootnote = "Lunar dates move each year. NepalKit works them out from the Sun and the Moon."
@@ -70,7 +74,6 @@ nonisolated extension Strings {
     static let holidayLabel = "Holiday"
     static let phoneLabel = "Phone"
     static let appleCalendarLabel = "Apple Calendar"
-    static let addedValue = "Added"
     static let appleWatchLabel = "Apple Watch"
     static let shownValue = "Shown"
     static let hiddenValue = "Hidden"

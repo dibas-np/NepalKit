@@ -130,6 +130,9 @@ final class PreviewCalendarSource: AppleCalendarSource {
     }
 
     func details(of event: AppleCalendarEvent) -> AppleEventDetails? { nil }
+    func copies(from start: Date, to end: Date) -> [SavedCopy] { [] }
+    func save(_ copy: CalendarCopy) throws {}
+    func removeCopy(_ id: String) throws {}
 }
 
 @MainActor private func previewWindow(_ mode: CalendarViewMode) -> some View {
