@@ -4,7 +4,7 @@ import NepalKitCore
 import SwiftUI
 
 struct SettingsView: View {
-    private static let minimumSize = CGSize(width: 640, height: 440)
+    private static let minimumSize = CGSize(width: 760, height: 560)
 
     @Environment(\.scenePhase) private var scenePhase
     let settings: DisplaySettingsModel
@@ -18,21 +18,20 @@ struct SettingsView: View {
     let dataset: CalendarDataset
 
     @State private var tab: SettingsTab? = SettingsTab.landingTab
+    @State private var search = ""
 
     var body: some View {
-        VStack(spacing: 0) {
-            TabView(selection: $tab) {
-                ForEach(SettingsTab.allCases) { destination in
-                    Tab(destination.title, systemImage: destination.symbol, value: destination) {
-                        content(for: destination)
-                    }
-                }
+        NavigationSplitView {
+            SettingsSidebar(selection: $tab, search: $search)
+                // Without the sidebar button the window keeps one row of title bar, not two.
+                .toolbar(removing: .sidebarToggle)
+        } detail: {
+            if let tab {
+                SettingsPage(title: tab.title) { content(for: tab) }
+                    .id(tab)
             }
-            .tabViewStyle(.sidebarAdaptable)
-            .toolbar(removing: .sidebarToggle)
-
-            SettingsIdentityStrip(metadata: metadataCache.value)
         }
+        .navigationTitle(Strings.settingsWindowTitle)
         .frame(minWidth: Self.minimumSize.width, minHeight: Self.minimumSize.height)
         .task { loginItem.refreshStatus() }
         .onChange(of: scenePhase) { _, phase in
@@ -72,62 +71,36 @@ struct SettingsView: View {
             )
         case .privacy:
             PrivacySettingsView()
+        case .about:
+            AboutSettingsView(metadata: metadataCache.value)
         }
     }
 }
 
-private struct SettingsIdentityStrip: View {
-    let metadata: AppMetadata
+/// The pages under their headings, with a search that narrows them.
+private struct SettingsSidebar: View {
+    @Binding var selection: SettingsTab?
+    @Binding var search: String
 
     var body: some View {
-        HStack(spacing: 8) {
-            if let icon = metadata.applicationIcon {
-                Image(nsImage: icon)
-                    .resizable()
-                    .frame(width: 24, height: 24)
-                    .accessibilityHidden(true)
-            }
-            Text(metadata.name)
-                .font(.callout.weight(.semibold))
-                .lineLimit(1)
-            Text(Strings.versionLabel(metadata.versionDescription))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-
-            Spacer(minLength: 12)
-
-            SourceLink(repository: AppMetadata.repositoryURL)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .background {
-            GlassEffectContainer(spacing: 0) {
-                Rectangle()
-                    .fill(.clear)
-                    .glassEffect(.regular, in: .rect)
+        let groups = SettingsTab.groups(matching: search)
+        List(selection: $selection) {
+            ForEach(groups) { group in
+                Section(group.title) {
+                    ForEach(group.tabs) { tab in
+                        Label(tab.title, systemImage: tab.symbol).tag(tab)
+                    }
+                }
             }
         }
-        .overlay(alignment: .top) { Divider() }
-    }
-}
-
-private struct SourceLink: View {
-    let repository: URL
-
-    var body: some View {
-        Link(destination: repository) {
-            HStack(spacing: 4) {
-                Image(systemName: Symbols.repository.rawValue)
-                    .symbolRenderingMode(.monochrome)
-                Text(Strings.sourceLinkTitle)
+        .searchable(text: $search, placement: .sidebar, prompt: Strings.searchSettingsPrompt)
+        // The first page a search finds opens, so typing then Return lands on it.
+        .onChange(of: search) {
+            if let first = groups.first?.tabs.first, !search.isEmpty, !groups.contains(where: { $0.tabs.contains { $0 == selection } }) {
+                selection = first
             }
-            .font(.caption)
         }
-        .buttonStyle(.glass)
-        .lineLimit(1)
-        .accessibilityLabel(Strings.repositoryLabel)
-        .accessibilityValue(repository.absoluteString)
+        .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 260)
     }
 }
 

@@ -9,52 +9,33 @@ struct UpdatesSettingsView: View {
     let dataset: CalendarDataset
 
     var body: some View {
-        Form {
-            Section {
-                LabeledContent(Strings.versionLabel(metadata.versionDescription)) {
-                    Text(Strings.aboutCurrentBuild)
-                        .foregroundStyle(.secondary)
-                }
-                LabeledContent(Strings.datasetVersionLabel) {
-                    Text(dataset.version)
-                        .monospacedDigit()
-                }
-                LabeledContent(Strings.supportedRangeLabel) {
-                    Text(Strings.supportedRange(dataset.supportedRange))
-                        .monospacedDigit()
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(Strings.supportedRangeLabel)
-                .accessibilityValue(Strings.supportedRangeSpoken(dataset.supportedRange))
-                if let note = Strings.provisionalYearsNote(dataset.provisionalYears) {
-                    Text(note)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-            } header: {
-                Text(metadata.name)
-            }
-
-            Section(Strings.updatesSection) {
+        SettingsCard(title: Strings.updatesSection, footnote: updates.statusText) {
+            SettingsRow(title: Strings.versionLabel(metadata.versionDescription), detail: lastChecked, symbol: Symbols.update) {
                 Button(Strings.checkForUpdatesLabel, action: updates.checkNow)
                     .accessibilityLabel(Strings.checkForUpdatesLabelSpoken)
-
-                Toggle(isOn: $updates.automaticChecksSetting) {
-                    Text(Strings.updateAutomaticallyLabel)
-                }
-
-                Text(updates.statusText)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-
-                if let lastCheck = updates.lastCheckDate {
-                    Text(Strings.updateLastChecked(lastCheck.formatted(date: .abbreviated, time: .shortened)))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
+            }
+            SettingsDivider()
+            SettingsRow(title: Strings.updateAutomaticallyLabel, detail: Strings.automaticUpdatesDetail, symbol: Symbols.automaticUpdates) {
+                SettingsSwitch(title: Strings.updateAutomaticallyLabel, isOn: $updates.automaticChecksSetting)
             }
         }
-        .formStyle(.grouped)
+
+        SettingsCard(title: Strings.datasetVersionLabel, footnote: Strings.provisionalYearsNote(dataset.provisionalYears)) {
+            SettingsRow(title: Strings.datasetVersionLabel, symbol: Symbols.dataset) {
+                Text(dataset.version).monospacedDigit().foregroundStyle(.secondary)
+            }
+            SettingsDivider()
+            SettingsRow(title: Strings.supportedRangeLabel, symbol: Symbols.supportedRange) {
+                Text(Strings.supportedRange(dataset.supportedRange)).monospacedDigit().foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(Strings.supportedRangeLabel)
+            .accessibilityValue(Strings.supportedRangeSpoken(dataset.supportedRange))
+        }
+    }
+
+    private var lastChecked: String? {
+        updates.lastCheckDate.map { Strings.updateLastChecked($0.formatted(date: .abbreviated, time: .shortened)) }
     }
 }
 

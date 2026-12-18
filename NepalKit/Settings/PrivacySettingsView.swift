@@ -4,18 +4,18 @@ import SwiftUI
 
 struct PrivacySettingsView: View {
     var body: some View {
-        Form {
-            Section {
-                Text(Strings.privacySummary)
-                LabeledContent(Strings.privacyNetworkLabel, value: Strings.privacyNetworkValue)
-                LabeledContent(Strings.privacyDataLabel, value: Strings.privacyDataValue)
-            } footer: {
-                Text(Strings.privacyNetworkFootnote)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+        SettingsCard(footnote: Strings.privacyNetworkFootnote) {
+            Text(Strings.privacySummary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 6)
+            SettingsRow(title: Strings.privacyNetworkLabel, symbol: Symbols.network) {
+                Text(Strings.privacyNetworkValue).foregroundStyle(.secondary)
+            }
+            SettingsDivider()
+            SettingsRow(title: Strings.privacyDataLabel, symbol: Symbols.storage) {
+                Text(Strings.privacyDataValue).foregroundStyle(.secondary)
             }
         }
-        .formStyle(.grouped)
     }
 }
 

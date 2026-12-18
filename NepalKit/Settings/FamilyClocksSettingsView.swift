@@ -12,34 +12,45 @@ struct FamilyClocksSettingsView: View {
     let reference: TimeZone
     @State private var isAdding = false
 
+    private static let rowHeight: CGFloat = 40
+
     var body: some View {
-        Form {
-            Section {
-                TimelineView(.everyMinute) { context in
-                    FamilyStrip(family: family, reference: reference, now: context.date)
-                }
-            } header: {
-                Text(Strings.familyClocksSection)
-            } footer: {
-                Text(Strings.familyStripFootnote)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+        SettingsCard(title: Strings.familyClocksSection, footnote: Strings.familyStripFootnote) {
+            TimelineView(.everyMinute) { context in
+                FamilyStrip(family: family, reference: reference, now: context.date)
             }
-            Section {
+            .padding(.vertical, 6)
+        }
+
+        SettingsCard {
+            if !family.members.isEmpty {
+                // A list inside the card, so people still reorder by dragging.
                 List {
                     ForEach(family.members, id: \.persistentModelID) { member in
-                        LabeledContent(member.name, value: member.city)
-                            .contextMenu {
-                                Button(Strings.deleteEventLabel, systemImage: Symbols.delete.rawValue) { family.delete(member) }
-                            }
+                        SettingsRow(title: member.name, detail: member.city, symbol: Symbols.family) {
+                            Button(Strings.deleteEventLabel, systemImage: Symbols.delete.rawValue) { family.delete(member) }
+                                .labelStyle(.iconOnly)
+                                .buttonStyle(.borderless)
+                        }
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                     }
                     .onMove(perform: family.move)
                     .onDelete { offsets in offsets.map { family.members[$0] }.forEach(family.delete) }
                 }
-                Button(Strings.addPersonLabel, systemImage: Symbols.add.rawValue) { isAdding = true }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .scrollDisabled(true)
+                .frame(height: CGFloat(family.members.count) * Self.rowHeight)
+                SettingsDivider()
             }
+            HStack {
+                Spacer()
+                Button(Strings.addPersonLabel, systemImage: Symbols.add.rawValue) { isAdding = true }
+                    .buttonStyle(.glass)
+            }
+            .padding(.top, family.members.isEmpty ? 0 : 6)
         }
-        .formStyle(.grouped)
         .sheet(isPresented: $isAdding) { AddPersonSheet(family: family) }
     }
 }
