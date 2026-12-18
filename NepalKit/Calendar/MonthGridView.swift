@@ -5,7 +5,8 @@ import SwiftUI
 import NepalKitCore
 
 struct MonthGridView: View {
-    static let gridSpacing: CGFloat = 2
+    static let gridSpacing: CGFloat = 4
+    static let cellCorner: CGFloat = 10
 
     let model: MonthGridModel
     let settings: DisplaySettings
@@ -31,6 +32,7 @@ struct MonthGridView: View {
             }
 
             MonthGridDays(model: model, settings: settings, selected: $selected)
+            MonthGridLegend()
             MonthGridYearNotes(model: model, settings: settings)
 
             if let day = selected {
@@ -119,10 +121,10 @@ private struct MonthGridHeader: View {
     let clock: ClockModel
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 6) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(model.title(settings: settings))
-                    .font(.headline)
+                    .font(.title3.bold())
                     .accessibilityLabel(model.spokenTitle(settings: settings))
                     .accessibilityAddTraits(.isHeader)
                 if let span = model.gregorianSpan(settings: settings) {
@@ -135,23 +137,41 @@ private struct MonthGridHeader: View {
 
             Spacer(minLength: 4)
 
-            Button(Strings.todayLabel) {
-                model.showToday(now: clock.now)
+            GlassEffectContainer(spacing: 6) {
+                HStack(spacing: 6) {
+                    Button(Strings.previousMonthLabel, systemImage: Symbols.previousMonth.rawValue, action: model.showPreviousMonth)
+                        .labelStyle(.iconOnly)
+                        .buttonBorderShape(.circle)
+                        .disabled(!model.canShowPreviousMonth)
+
+                    Button(Strings.todayLabel) {
+                        model.showToday(now: clock.now)
+                    }
+                    .buttonBorderShape(.capsule)
+                    .disabled(model.isShowingTodayMonth)
+                    .accessibilityHint(Strings.showTodayHelp)
+
+                    Button(Strings.nextMonthLabel, systemImage: Symbols.nextMonth.rawValue, action: model.showNextMonth)
+                        .labelStyle(.iconOnly)
+                        .buttonBorderShape(.circle)
+                        .disabled(!model.canShowNextMonth)
+                }
+                .buttonStyle(.glass)
             }
-            .disabled(model.isShowingTodayMonth)
-            .opacity(model.isShowingTodayMonth ? 0 : 1)
-            .accessibilityHidden(model.isShowingTodayMonth)
-            .accessibilityHint(Strings.showTodayHelp)
-
-            Button(Strings.previousMonthLabel, systemImage: Symbols.previousMonth.rawValue, action: model.showPreviousMonth)
-                .labelStyle(.iconOnly)
-                .disabled(!model.canShowPreviousMonth)
-
-            Button(Strings.nextMonthLabel, systemImage: Symbols.nextMonth.rawValue, action: model.showNextMonth)
-                .labelStyle(.iconOnly)
-                .disabled(!model.canShowNextMonth)
         }
         .symbolRenderingMode(.monochrome)
+    }
+}
+
+/// What red means, and that the month pages with a scroll.
+private struct MonthGridLegend: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(Strings.monthGridHolidayLegend).foregroundStyle(.holiday)
+            Text(Strings.monthGridScrollLegend)
+        }
+        .font(.caption2)
+        .foregroundStyle(.secondary)
     }
 }
 
@@ -255,37 +275,42 @@ private struct MonthGridCell: View {
 
     private var dayStyle: AnyShapeStyle {
         if !day.isInShownMonth { return AnyShapeStyle(.tertiary) }
-        // Red on today's red-tinted glass doesn't read, and the tint marks the day.
-        return day.isMarkedAsHoliday && !day.isToday ? AnyShapeStyle(.holiday) : AnyShapeStyle(.primary)
+        if day.isToday { return AnyShapeStyle(.white) }
+        return day.isMarkedAsHoliday ? AnyShapeStyle(.holiday) : AnyShapeStyle(.primary)
     }
 
     private var gregorianStyle: AnyShapeStyle {
         if !day.isInShownMonth { return AnyShapeStyle(.tertiary) }
-        return day.isToday ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary)
+        return day.isToday ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(.secondary)
     }
+
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: MonthGridView.cellCorner) }
 
     var body: some View {
         VStack(spacing: 0) {
             Text(model.dayText(day, settings: settings))
-                .font(.body.weight(day.isToday ? .semibold : .regular))
+                .font(.title3.weight(.semibold))
                 .foregroundStyle(dayStyle)
             Text(model.gregorianDayText(day, settings: settings))
                 .font(.caption2)
                 .foregroundStyle(gregorianStyle)
             Circle()
-                .fill(.tint)
+                .fill(day.isToday ? AnyShapeStyle(.white) : AnyShapeStyle(.tint))
                 .frame(width: Self.festivalMarkSize, height: Self.festivalMarkSize)
                 .padding(.top, 1)
                 .opacity(day.showsFestivalMark ? 1 : 0)
         }
         .monospacedDigit()
-        .padding(.vertical, 2)
+        .padding(.vertical, 4)
         .frame(maxWidth: .infinity)
-        .glassEffect(day.isToday ? .regular.tint(.today.opacity(0.35)) : .identity, in: .rect(cornerRadius: 6))
+        .background {
+            if day.isInShownMonth, !day.isToday { shape.fill(Color(nsColor: .quaternarySystemFill)) }
+        }
+        // Today is the one crimson day, as on the date card.
+        .glassEffect(day.isToday ? .regular.tint(.todayFill) : .identity, in: shape)
         .overlay {
             if isSelected {
-                RoundedRectangle(cornerRadius: 6)
-                    .strokeBorder(.tint, lineWidth: 1.5)
+                shape.strokeBorder(.tint, lineWidth: 1.5)
             }
         }
         .accessibilityElement(children: .ignore)
