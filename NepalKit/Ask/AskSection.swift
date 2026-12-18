@@ -28,8 +28,6 @@ struct AskSection: View {
                 .padding(.vertical, 8)
                 .glassEffect(in: .capsule)
                 .onSubmit { ask.submit(question) }
-            // The popover sizes to its content, so text that wraps needs its full
-            // height asked for, or it is cut to one line.
             if let note = ask.note(for: question, settings: settings) {
                 Text(note)
                     .font(.caption)

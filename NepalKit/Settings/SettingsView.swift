@@ -25,7 +25,6 @@ struct SettingsView: View {
     var body: some View {
         NavigationSplitView(columnVisibility: $columns) {
             SettingsSidebar(selection: selection, search: $search)
-                // The system's sidebar button sits apart; ours joins back and forward.
                 .toolbar(removing: .sidebarToggle)
                 .navigationSplitViewColumnWidth(min: 220, ideal: 230, max: 280)
         } detail: {
@@ -34,11 +33,11 @@ struct SettingsView: View {
                 .id(history.current)
         }
         .navigationTitle(history.current.title)
-        // The sidebar button, then back and forward, lead the title in one group.
         .toolbar {
             ToolbarItemGroup(placement: .navigation) {
-                Button(Strings.sidebarLabel, systemImage: Symbols.sidebar.rawValue) {
-                    withAnimation { columns = columns == .detailOnly ? .all : .detailOnly }
+                let hidden = columns == .detailOnly
+                Button(hidden ? Strings.showSidebarLabel : Strings.hideSidebarLabel, systemImage: Symbols.sidebar.rawValue) {
+                    withAnimation { columns = hidden ? .all : .detailOnly }
                 }
                 Button(Strings.backLabel, systemImage: Symbols.previousMonth.rawValue) { history.goBack() }
                     .disabled(!history.canGoBack)
@@ -47,8 +46,6 @@ struct SettingsView: View {
             }
         }
         .frame(minWidth: Self.minimumSize.width, minHeight: Self.minimumSize.height)
-        // Like the other full windows it makes NepalKit a regular app, so the
-        // window comes forward active and stays in ⌘-Tab.
         .onAppear { DockPresence.shared.windowOpened() }
         .onDisappear { DockPresence.shared.windowClosed() }
         .task { loginItem.refreshStatus() }
@@ -116,8 +113,6 @@ private struct SettingsSidebar: View {
                 }
             }
         }
-        // Focus starts in the list, so the open page shows in the accent colour
-        // and the arrow keys move between pages.
         .focused($focused)
         .onAppear { focused = true }
         .searchable(text: $search, placement: .sidebar, prompt: Strings.searchSettingsPrompt)

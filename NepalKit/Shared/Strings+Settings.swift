@@ -12,7 +12,8 @@ extension Strings {
     static let settingsWindowTitle = "NepalKit Settings"
     static let aboutTabTitle = "About"
     static let siriTabTitle = "Siri & Shortcuts"
-    static let sidebarLabel = "Show or Hide Sidebar"
+    static let showSidebarLabel = "Show Sidebar"
+    static let hideSidebarLabel = "Hide Sidebar"
     static let backLabel = "Back"
     static let forwardLabel = "Forward"
     // General
@@ -89,6 +90,8 @@ extension Strings {
     static let openUpdatesLabel = "Open Updates"
     static let iCloudForNepalKitLabel = "iCloud for NepalKit"
     static let iCloudSettingsLabel = "iCloud Settings…"
+    static let updateChecksSteps = "In Updates, turn off Check automatically."
+    static let iCloudSteps = "In iCloud, click See All under Saved to iCloud, then turn off NepalKit."
     static let keepOnMacFootnote = "Turn off both to keep NepalKit fully offline."
     // About
     static let aboutTagline = "The Nepali calendar for Mac and Apple Watch."
@@ -120,12 +123,6 @@ extension Strings {
     static let calendarWindowSection = "Calendar Window"
     static let calendarFiltersFootnote = "The same switches are in the calendar window's sidebar."
 
-    static let privacySummary = "NepalKit works offline and has no account of its own, analytics, or telemetry."
-    static let privacyNetworkLabel = "Network"
-    static let privacyNetworkValue = "Update check and iCloud"
-    static let privacyNetworkFootnote = "Your events, family clocks and display settings sync through your own iCloud to your other Macs and your Apple Watch. Turn off automatic checks in Updates, or iCloud for NepalKit in System Settings, to keep it offline."
-    static let privacyDataLabel = "Your data"
-    static let privacyDataValue = "This Mac and your iCloud"
     static let familyClocksTabTitle = "Family Clocks"
     static let familyClocksSection = "Today"
     static let familyStripFootnote = "Shaded hours are 8 AM to 10 PM where each person lives."

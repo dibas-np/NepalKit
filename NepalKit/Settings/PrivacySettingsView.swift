@@ -29,13 +29,19 @@ struct PrivacySettingsView: View {
             }
 
             Section {
-                LabeledContent(Strings.updateChecksLabel) {
+                LabeledContent {
                     Button(Strings.openUpdatesLabel, action: openUpdates)
+                } label: {
+                    Text(Strings.updateChecksLabel)
+                    Text(Strings.updateChecksSteps)
                 }
-                LabeledContent(Strings.iCloudForNepalKitLabel) {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.systempreferences.AppleIDSettings:icloud") {
+                LabeledContent {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.systempreferences.AppleIDSettings?icloud") {
                         Button(Strings.iCloudSettingsLabel) { openURL(url) }
                     }
+                } label: {
+                    Text(Strings.iCloudForNepalKitLabel)
+                    Text(Strings.iCloudSteps)
                 }
             } header: {
                 Text(Strings.keepOnMacSection)
