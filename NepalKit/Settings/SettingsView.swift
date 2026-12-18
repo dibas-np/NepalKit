@@ -20,11 +20,12 @@ struct SettingsView: View {
 
     @State private var history = SettingsHistory()
     @State private var search = ""
+    @State private var columns = NavigationSplitViewVisibility.all
 
     var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columns) {
             SettingsSidebar(selection: selection, search: $search)
-                // Without the sidebar button the window keeps one row of title bar, not two.
+                // The system's sidebar button sits apart; ours joins back and forward.
                 .toolbar(removing: .sidebarToggle)
                 .navigationSplitViewColumnWidth(min: 220, ideal: 230, max: 280)
         } detail: {
@@ -33,9 +34,12 @@ struct SettingsView: View {
                 .id(history.current)
         }
         .navigationTitle(history.current.title)
-        // Back and forward lead the title, as in System Settings.
+        // The sidebar button, then back and forward, lead the title in one group.
         .toolbar {
             ToolbarItemGroup(placement: .navigation) {
+                Button(Strings.sidebarLabel, systemImage: Symbols.sidebar.rawValue) {
+                    withAnimation { columns = columns == .detailOnly ? .all : .detailOnly }
+                }
                 Button(Strings.backLabel, systemImage: Symbols.previousMonth.rawValue) { history.goBack() }
                     .disabled(!history.canGoBack)
                 Button(Strings.forwardLabel, systemImage: Symbols.nextMonth.rawValue) { history.goForward() }
@@ -43,6 +47,10 @@ struct SettingsView: View {
             }
         }
         .frame(minWidth: Self.minimumSize.width, minHeight: Self.minimumSize.height)
+        // Like the other full windows it makes NepalKit a regular app, so the
+        // window comes forward active and stays in ⌘-Tab.
+        .onAppear { DockPresence.shared.windowOpened() }
+        .onDisappear { DockPresence.shared.windowClosed() }
         .task { loginItem.refreshStatus() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
@@ -94,6 +102,7 @@ struct SettingsView: View {
 private struct SettingsSidebar: View {
     @Binding var selection: SettingsTab?
     @Binding var search: String
+    @FocusState private var focused: Bool
 
     var body: some View {
         let groups = SettingsTab.groups(matching: search)
@@ -107,6 +116,10 @@ private struct SettingsSidebar: View {
                 }
             }
         }
+        // Focus starts in the list, so the open page shows in the accent colour
+        // and the arrow keys move between pages.
+        .focused($focused)
+        .onAppear { focused = true }
         .searchable(text: $search, placement: .sidebar, prompt: Strings.searchSettingsPrompt)
         // The first page a search finds opens, so typing then Return lands on it.
         .onChange(of: search) {

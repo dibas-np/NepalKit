@@ -18,6 +18,7 @@ enum Symbols: String, CaseIterable {
     case calendar = "calendar"
     case calendarDot = "circle.fill"
     case inspector = "sidebar.trailing"
+    case sidebar = "sidebar.leading"
     case sunrise = "sunrise"
     case copy = "doc.on.doc"
     case share = "square.and.arrow.up"

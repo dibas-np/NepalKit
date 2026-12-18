@@ -12,6 +12,7 @@ extension Strings {
     static let settingsWindowTitle = "NepalKit Settings"
     static let aboutTabTitle = "About"
     static let siriTabTitle = "Siri & Shortcuts"
+    static let sidebarLabel = "Show or Hide Sidebar"
     static let backLabel = "Back"
     static let forwardLabel = "Forward"
     // General
