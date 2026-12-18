@@ -3,7 +3,7 @@
 import NepalKitWatchSupport
 import SwiftUI
 
-/// The Watch app's five pages, swiped vertically: Today, Month, Convert,
+/// The Watch app's five pages, swiped sideways: Today, Month, Convert,
 /// Festivals and Family.
 struct WatchRootView: View {
     @Bindable private var navigation = WatchNavigation.shared
@@ -22,7 +22,7 @@ struct WatchRootView: View {
                 FestivalsPage().tag(WatchNavigation.Page.festivals)
                 FamilyPage().tag(WatchNavigation.Page.family)
             }
-            .tabViewStyle(.verticalPage)
+            .tabViewStyle(.page)
         }
         .fullScreenCover(isPresented: $showsWelcome) {
             WelcomeView {
