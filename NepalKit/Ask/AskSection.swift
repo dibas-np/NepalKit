@@ -28,7 +28,11 @@ struct AskSection: View {
                 .padding(.vertical, 8)
                 .glassEffect(in: .capsule)
                 .onSubmit { ask.submit(question) }
-            if ask.failed(question, settings: settings) {
+            if let note = ask.note(for: question, settings: settings) {
+                Text(note)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else if ask.failed(question, settings: settings) {
                 Text(Strings.askNoAnswer)
                     .font(.caption)
                     .foregroundStyle(.secondary)

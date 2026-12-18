@@ -64,14 +64,29 @@ public struct CalendarTools: Sendable {
     public func festival(named name: String) throws(ToolFailure) -> DayFacts {
         let query = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty, let start = BikramSambatDate(today, in: dataset) else { throw ToolFailure("Which festival?") }
-        let days = Set(festivals.allEntries.map(\.day)).union(holidays.allEntries.map(\.day)).filter { $0 >= start }.sorted()
-        for date in days {
-            let names = holidays.observances(on: date, festivals: festivals)
-            if names.contains(where: { Self.name($0.english, matches: query) || Self.name($0.nepali, matches: query) }) {
-                return try facts(date)
-            }
-        }
+        if let date = observanceDays().filter({ $0 >= start }).sorted().first(where: { observes($0, query) }) { return try facts(date) }
         throw ToolFailure("NepalKit has no date ahead for \(query); its festival data runs through \(festivals.years.max() ?? 0) BS.")
+    }
+
+    /// The last time before today a festival or holiday matching `name` fell,
+    /// and its name there, so a question about one that has passed can say when it was.
+    public func lastFestival(named name: String) -> (observance: DayFacts.Observance, day: DayFacts)? {
+        let query = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty, let start = BikramSambatDate(today, in: dataset),
+              let date = observanceDays().filter({ $0 < start }).sorted(by: >).first(where: { observes($0, query) }),
+              let day = try? facts(date),
+              let observance = day.observances.first(where: { Self.name($0.english, matches: query) || Self.name($0.nepali, matches: query) })
+        else { return nil }
+        return (observance, day)
+    }
+
+    private func observanceDays() -> Set<BikramSambatDate> {
+        Set(festivals.allEntries.map(\.day)).union(holidays.allEntries.map(\.day))
+    }
+
+    private func observes(_ date: BikramSambatDate, _ query: String) -> Bool {
+        holidays.observances(on: date, festivals: festivals)
+            .contains { Self.name($0.english, matches: query) || Self.name($0.nepali, matches: query) }
     }
 
     /// The English names of the festivals and holidays from today on, once

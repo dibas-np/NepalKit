@@ -30,6 +30,21 @@ struct AskModelTests {
         #expect(ask.rows(for: "nonsense words", settings: latin).isEmpty)
     }
 
+    @Test func aFestivalThatHasPassedSaysWhenItWas() throws {
+        let ask = try model()
+        // This year's Dashain has passed, and the festival data ends with 2083.
+        #expect(ask.rows(for: "दशैं कहिले", settings: latin).isEmpty)
+        #expect(ask.note(for: "दशैं कहिले", settings: latin) == """
+            Dashain holiday has passed for this year; the last day was 6 Kartik 2083. \
+            NepalKit's festival dates run through 2083 BS, so the next isn't known yet.
+            """)
+        let nepali = DisplaySettings(digits: .devanagari, monthNames: .nepali)
+        #expect(ask.note(for: "when is dashain", settings: nepali)?.hasPrefix("दशैं बिदा has passed") == true)
+        #expect(ask.note(for: "festival of lights", settings: latin)?.hasPrefix("Laxmi Puja") == true)
+        #expect(ask.note(for: "when is Maghe Sankranti", settings: latin) == nil)
+        #expect(ask.note(for: "nonsense words", settings: latin) == nil)
+    }
+
     @Test func returnSaysSoWhenNothingAnswers() throws {
         let ask = try model()
         #expect(!ask.failed("nonsense words", settings: latin))

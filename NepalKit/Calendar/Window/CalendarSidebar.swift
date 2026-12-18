@@ -65,7 +65,8 @@ private struct CalendarSearchResults: View {
         let results = model.searchResults(settings: settings)
         Section(Strings.searchResultsSection) {
             if results.isEmpty {
-                Text(Strings.noSearchResults).foregroundStyle(.secondary)
+                Text(model.ask?.note(for: model.searchText, settings: settings) ?? Strings.noSearchResults)
+                    .foregroundStyle(.secondary)
             }
             ForEach(results) { result in
                 Button { model.go(to: result.date) } label: {

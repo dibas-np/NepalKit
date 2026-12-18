@@ -28,6 +28,18 @@ final class AskModel {
         return AskAnswerRows.rows(answer, settings: settings)
     }
 
+    /// Why nothing answers `question`, when NepalKit knows: a festival whose
+    /// date this year has passed, with no later one in its data.
+    func note(for question: String, settings: DisplaySettings) -> String? {
+        guard case let .festival(name)? = AskParser.parse(question), let tools = tools(),
+              (try? tools.festival(named: name)) == nil, let last = tools.lastFestival(named: name),
+              let through = tools.festivals.years.max()
+        else { return nil }
+        let day = last.day.bikramSambat, date = BikramSambatDate(year: day.year, month: day.month, day: day.day)
+        let festival = settings.monthNames == .nepali ? last.observance.nepali : last.observance.english
+        return Strings.askFestivalPassed(festival, on: date.formatted(settings), through: settings.digits.format(through))
+    }
+
     /// On Return: from now on, say so if nothing answers the question.
     func submit(_ question: String) {
         submitted = question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : question

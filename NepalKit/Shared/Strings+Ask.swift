@@ -7,6 +7,11 @@ extension Strings {
     static let askPrompt = "Ask: next Purnima, in 10 days, दशैं कहिले"
     static let askNoAnswer = "NepalKit couldn't read that. Try a date, “in 10 days”, a tithi or a festival's name."
     static let askAnswerSection = "Answer"
+
+    /// A festival asked about that has passed this year, with no later date known.
+    static func askFestivalPassed(_ name: String, on date: String, through year: String) -> String {
+        "\(name) has passed for this year; the last day was \(date). NepalKit's festival dates run through \(year) BS, so the next isn't known yet."
+    }
     static let showInCalendarLabel = "Show in Calendar"
 
     /// "Today", "Tomorrow", "In 30 days", "3 days ago".

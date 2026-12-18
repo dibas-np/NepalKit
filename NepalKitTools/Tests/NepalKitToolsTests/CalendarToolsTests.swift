@@ -46,6 +46,11 @@ struct CalendarToolsTests {
         #expect(throws: ToolFailure.self) { try tools.festival(named: "  ") }
         // This year's Dashain has passed, and the data ends with 2083.
         #expect(throws: ToolFailure.self) { try tools.festival(named: "Vijaya Dashami") }
+        let dashami = try #require(tools.lastFestival(named: "Vijaya Dashami"))
+        #expect(dashami.observance.english.hasPrefix("Vijaya Dashami"))
+        #expect(dashami.day.bikramSambat.year == 2083 && (dashami.day.daysFromToday ?? 0) < 0)
+        #expect(tools.lastFestival(named: "दशैं") != nil)
+        #expect(tools.lastFestival(named: "No such festival") == nil)
         let upcoming = tools.upcoming(3)
         #expect(upcoming.count == 3)
         #expect(upcoming.first?.daysFromToday == 8)
