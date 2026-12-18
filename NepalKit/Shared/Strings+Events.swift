@@ -50,6 +50,7 @@ nonisolated extension Strings {
     static let remindDailyBriefLabel = "Morning brief"
     static let paperTitle = "Dates from the Picture"
     static let paperReading = "Reading the picture…"
+    static let paperReadingSlowly = "When macOS hasn't read Devanagari for a while, the first picture can take up to a minute. After that, pictures read in a moment."
     static let paperFoundNothing = "NepalKit found no dates in this picture. Try a clearer photo of the invitation or patro page."
     static let paperPickLabel = "Add from Picture"
     static let paperPickHelp = "Find the dates on an invitation or a patro page. You can also drop or paste a picture on the calendar."

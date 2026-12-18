@@ -9,6 +9,7 @@ struct CalendarWindow: View {
 
     @Bindable var model: CalendarWindowModel
     let settings: DisplaySettingsModel
+    @FocusState private var calendarIsFocused: Bool
 
     var body: some View {
         NavigationSplitView {
@@ -16,6 +17,12 @@ struct CalendarWindow: View {
                 .navigationSplitViewColumnWidth(min: 200, ideal: 230, max: 300)
         } detail: {
             CalendarDetail(model: model, settings: settings.settings)
+                // Focused when the window opens, so ⌘V can paste a picture
+                // before anything is clicked; `.edit` works without Full Keyboard Access.
+                .focusable(interactions: .edit)
+                .focusEffectDisabled()
+                .focused($calendarIsFocused)
+                .defaultFocus($calendarIsFocused, true)
                 .navigationTitle(model.title(settings: settings.settings))
                 .navigationSubtitle(model.subtitle(settings: settings.settings))
                 .toolbar { CalendarToolbar(model: model) }
@@ -60,6 +67,7 @@ struct CalendarWindow: View {
             Task { await paper.read(picture) }
         }
         .task { await model.appleCalendar?.watchChanges() }
+        .task { await model.paper?.prepare() }
         .onOpenURL { url in
             if case .calendar(let date) = AppLink(url) { model.open(date) }
         }

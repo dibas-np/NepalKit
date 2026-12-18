@@ -17,6 +17,12 @@ struct PaperImportSheet: View {
                 .bold()
             if model.isReading {
                 ProgressView(Strings.paperReading)
+                if model.isSlow {
+                    Text(Strings.paperReadingSlowly)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             } else if model.foundNothing {
                 Text(Strings.paperFoundNothing)
                     .foregroundStyle(.secondary)

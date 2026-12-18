@@ -14,6 +14,15 @@ private struct FakePaperReader: PaperReader {
     func lines(in image: CGImage) async throws -> [String] { lines }
 }
 
+/// A reader that reads nothing until the test lets it finish.
+private struct HeldPaperReader: PaperReader {
+    let release: AsyncStream<Void>
+    func lines(in image: CGImage) async throws -> [String] {
+        for await _ in release { break }
+        return []
+    }
+}
+
 @MainActor
 struct PaperImportTests {
     /// Wednesday, 1 Poush 2083.
@@ -50,6 +59,23 @@ struct PaperImportTests {
         #expect(drafts.map(\.trimmedTitle) == ["शुभ विवाह"] && drafts.allSatisfy(\.addsToAppleCalendar))
         paper.dismiss()
         #expect(!paper.isShowing && paper.candidates.isEmpty)
+    }
+
+    @Test func aSlowReadSaysWhyUntilItEnds() async throws {
+        let now = try TestDates.utc(2026, 12, 16, 6, 0)
+        let (release, finish) = AsyncStream<Void>.makeStream()
+        let paper = PaperImportModel(reader: HeldPaperReader(release: release), timeZone: { .nepal }, now: { now }, slowAfter: .milliseconds(20))
+        let picture = try picture(["any"])
+        let reading = Task { await paper.read(picture) }
+        for _ in 0 ..< 500 where !paper.isSlow { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(paper.isReading && paper.isSlow)
+        finish.yield()
+        finish.finish()
+        await reading.value
+        #expect(!paper.isReading && !paper.isSlow)
+        let quick = try model(["Dear friends"])
+        await quick.read(picture)
+        #expect(!quick.isSlow)
     }
 
     @Test func aPictureWithNoDatesSaysSo() async throws {

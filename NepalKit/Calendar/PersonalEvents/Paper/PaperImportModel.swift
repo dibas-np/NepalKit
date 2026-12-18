@@ -24,6 +24,8 @@ final class PaperImportModel {
     var candidates: [PaperCandidate] = []
     var addsToAppleCalendar = false
     private(set) var isReading = false
+    /// The read in progress has taken longer than `slowAfter`.
+    private(set) var isSlow = false
     /// The last picture had no date NepalKit could read.
     private(set) var foundNothing = false
     var isShowing = false
@@ -31,18 +33,39 @@ final class PaperImportModel {
     @ObservationIgnored private let reader: any PaperReader
     @ObservationIgnored private let timeZone: () -> TimeZone
     @ObservationIgnored private let now: () -> Date
+    @ObservationIgnored private let slowAfter: Duration
+    @ObservationIgnored private var isPrepared = false
 
-    init(reader: any PaperReader, timeZone: @escaping () -> TimeZone, now: @escaping () -> Date = { .now }) {
+    init(
+        reader: any PaperReader, timeZone: @escaping () -> TimeZone, now: @escaping () -> Date = { .now },
+        slowAfter: Duration = .seconds(3)
+    ) {
         self.reader = reader
         self.timeZone = timeZone
         self.now = now
+        self.slowAfter = slowAfter
+    }
+
+    /// Readies the reader once, so a first picture doesn't wait on it.
+    func prepare() async {
+        guard !isPrepared else { return }
+        isPrepared = true
+        await reader.prepare()
     }
 
     /// Reads `picture` and shows what it found.
     func read(_ picture: PaperPicture?) async {
         isShowing = true
         isReading = true
-        defer { isReading = false }
+        let slow = Task { [slowAfter] in
+            try? await Task.sleep(for: slowAfter)
+            if !Task.isCancelled { isSlow = true }
+        }
+        defer {
+            slow.cancel()
+            isReading = false
+            isSlow = false
+        }
         var lines: [String] = []
         if let image = picture?.image { lines = (try? await reader.lines(in: image)) ?? [] }
         candidates = Self.candidates(in: lines, tools: tools())
