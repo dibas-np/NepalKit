@@ -79,12 +79,18 @@ final class AppModels {
         )
     }
 
+    private static let spotlightLog = Logger(subsystem: Performance.subsystem, category: "Spotlight")
+
     /// Keeps Siri's festival names and Spotlight's festivals to the ones ahead,
     /// refreshed after each Nepal midnight, since the app runs for weeks.
     private static func refreshFestivalsDaily() async {
         while !Task.isCancelled {
             NepalKitShortcuts.updateAppShortcutParameters()
-            try? await CSSearchableIndex.default().indexAppEntities(FestivalEntity.upcoming())
+            do {
+                try await CSSearchableIndex.default().indexAppEntities(FestivalEntity.upcoming())
+            } catch {
+                Self.spotlightLog.error("Spotlight couldn't index festivals: \(error, privacy: .public)")
+            }
             guard let midnight = TimeZone.nepal.nextMidnight(after: .now) else { return }
             try? await Task.sleep(for: .seconds(midnight.timeIntervalSinceNow + 60))
         }
