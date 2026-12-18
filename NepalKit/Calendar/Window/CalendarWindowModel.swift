@@ -3,6 +3,7 @@
 import Foundation
 import NepalKitCore
 import NepalKitStore
+import os
 
 struct CalendarChip: Hashable {
     let title: String
@@ -116,6 +117,10 @@ final class CalendarWindowModel {
     /// What the sidebar's search finds.
     /// An answer to the search as a question comes first.
     func searchResults(settings: DisplaySettings) -> [CalendarSearchResult] {
+        Performance.measure("Search") { findResults(settings: settings) }
+    }
+
+    private func findResults(settings: DisplaySettings) -> [CalendarSearchResult] {
         let answers = ask?.rows(for: searchText, settings: settings) ?? []
         let found = CalendarSearch.results(
             for: searchText, today: grid.today, settings: settings, dataset: grid.dataset,
@@ -241,6 +246,7 @@ final class CalendarWindowModel {
 
     /// The chips a cell shows, at most `chipLimit`, and how many more there are.
     func chips(for day: MonthGridDay, settings: DisplaySettings) -> (shown: [CalendarChip], more: Int) {
+        Performance.signposter.emitEvent("Day chips")
         let chips = observanceChips(for: day, settings: settings) + eventChips(for: day) { _ in true }
         return (Array(chips.prefix(Self.chipLimit)), max(0, chips.count - Self.chipLimit))
     }

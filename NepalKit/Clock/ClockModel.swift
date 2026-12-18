@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
 import Foundation
-import Observation
 import NepalKitCore
+import Observation
+import os
 
 @MainActor
 @Observable
@@ -43,6 +44,7 @@ final class ClockModel {
     func refreshWhileVisible() async {
         guard refreshes else { return }
         while !Task.isCancelled {
+            Performance.signposter.emitEvent("Clock tick")
             now = currentTime()
             refreshToday()
             do {

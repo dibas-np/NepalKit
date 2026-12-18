@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Dibas Sigdel
 import AppKit
 import NepalKitCore
+import os
 import SwiftUI
 
 /// The menu bar item: the label, the popover on click, and the menu on
@@ -74,6 +75,7 @@ final class StatusItemController: NSObject {
 
     private func showPopover() {
         guard let button = statusItem?.button else { return }
+        Performance.signposter.emitEvent("Show popover")
         WindowPresentation.present(open: { [popover] in
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey()
@@ -84,6 +86,8 @@ final class StatusItemController: NSObject {
     private func updateLabel() {
         withObservationTracking {
             guard let button = statusItem?.button else { return }
+            let interval = Performance.signposter.beginInterval("Menu bar label")
+            defer { Performance.signposter.endInterval("Menu bar label", interval) }
             let display = settings.settings
             let showsReminder = updates.isShowingReminder
             button.title = menuBar.title(settings: display, updateAvailable: showsReminder)

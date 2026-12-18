@@ -4,6 +4,7 @@ import Foundation
 import NepalKitCore
 import NepalKitStore
 import Observation
+import os
 import SwiftData
 
 /// The person's saved events and where they fall on the days the calendar shows.
@@ -57,12 +58,16 @@ final class PersonalEventsModel {
     }
 
     private func reload() {
-        events = (try? context.fetch(FetchDescriptor<PersonalEvent>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
+        events = Performance.measure("Fetch own events") {
+            (try? context.fetch(FetchDescriptor<PersonalEvent>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
+        }
         place()
     }
 
     private func place() {
         guard let loaded else { return }
+        let interval = Performance.signposter.beginInterval("Place own events")
+        defer { Performance.signposter.endInterval("Place own events", interval) }
         var byDay: [BikramSambatDate: [PersonalEvent]] = [:]
         for event in events {
             // A monthly date can fall twice in the six weeks a month grid shows.

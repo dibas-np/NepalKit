@@ -25,7 +25,7 @@ nonisolated struct VisionPaperReader: PaperReader {
         request.recognitionLanguages = [Locale.Language(identifier: "hi-IN"), Locale.Language(identifier: "en-US")]
         request.usesLanguageCorrection = true
         request.customWords = MonthNameStyle.allCases.flatMap { BikramSambatDate.monthNames(style: $0) } + ["गते", "साल", "मिति"]
-        let observations = try await request.perform(on: image)
+        let observations = try await Performance.measure("Read picture") { try await request.perform(on: image) }
         return observations
             .sorted { ($0.boundingBox.origin.y, -$0.boundingBox.origin.x) > ($1.boundingBox.origin.y, -$1.boundingBox.origin.x) }
             .compactMap { $0.topCandidates(1).first?.string }

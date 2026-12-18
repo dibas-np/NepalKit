@@ -147,6 +147,10 @@ final class MonthGridModel {
     static let weekCount = 6
 
     var weeks: [[MonthGridDay?]] {
+        Performance.measure("Month weeks") { makeWeeks() }
+    }
+
+    private func makeWeeks() -> [[MonthGridDay?]] {
         let length = monthLength(shown)
         let firstBS = BikramSambatDate(year: shown.year, month: shown.month, day: 1)
         guard let firstAD = GregorianDate(firstBS, in: dataset), let firstWeekday = firstAD.weekday else {

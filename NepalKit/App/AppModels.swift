@@ -5,6 +5,7 @@ import AppKit
 import CoreSpotlight
 import NepalKitCore
 import NepalKitStore
+import os
 import WidgetKit
 
 /// Every model the app's scenes and its menu bar item share, made once at launch.
@@ -28,12 +29,14 @@ final class AppModels {
     let metadataCache = DeferredAppMetadata()
 
     init() {
+        let launch = Performance.signposter.beginInterval("Make models")
+        defer { Performance.signposter.endInterval("Make models", launch) }
         let zone = settings.timeReference.timeZone
         menuBar = MenuBarModel(store: SettingsStore(), timeZone: zone)
         clock = ClockModel(timeReference: settings.timeReference)
         converter = ConverterModel(timeZone: zone)
         monthGrid = MonthGridModel(timeZone: zone)
-        let localStore = try? LocalStore.container()
+        let localStore = Performance.measure("Open store") { try? LocalStore.container() }
         family = localStore.map { FamilyClocksModel(container: $0) }
         calendarWindow = CalendarWindowModel(
             grid: MonthGridModel(timeZone: zone), store: SettingsStore(), appleCalendar: appleCalendar,
