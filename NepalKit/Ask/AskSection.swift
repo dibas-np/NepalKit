@@ -25,6 +25,7 @@ struct AskSection: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
                 .glassEffect(in: .capsule)
+                .accessibilityLabel(Strings.askLabel)
                 .onSubmit { ask.submit(question) }
             if let note = ask.note(for: question, settings: settings) {
                 Text(note)

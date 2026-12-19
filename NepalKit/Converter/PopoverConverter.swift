@@ -20,6 +20,7 @@ struct PopoverConverter: View {
             VStack(alignment: .leading, spacing: 4) {
                 TextField(Strings.typeAnyDateLabel, text: $text, prompt: Text(Strings.typeAnyDatePrompt))
                     .textFieldStyle(.roundedBorder)
+                    .accessibilityLabel(Strings.typeAnyDateLabel)
                     .onChange(of: text) { read() }
                 if isUnreadable {
                     Text(Strings.unreadableDate).font(.caption).foregroundStyle(.secondary)
