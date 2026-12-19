@@ -41,6 +41,11 @@ struct EventDraft: Equatable {
                       count: Self.previewCount, in: dataset)
     }
 
+    /// Whether a repeating event has fewer dates to show because the supported range ends.
+    func datesStopAtRangeEnd(from: BikramSambatDate, in dataset: CalendarDataset = AppData.dataset) -> Bool {
+        repeats != .never && nextDates(from: from, in: dataset).count < Self.previewCount
+    }
+
     func makeEvent() -> PersonalEvent {
         PersonalEvent(
             title: trimmedTitle, date: date, repeats: repeats, lunarDay: repeats.followsTheMoon ? lunarDay : nil,

@@ -36,6 +36,10 @@ struct PersonalEventsTests {
         #expect(dates.first == BikramSambatDate(year: 2083, month: 1, day: 18))
         let once = EventDraft(date: poush6, title: "Exam")
         #expect(once.nextDates(from: BikramSambatDate(year: 2083, month: 9, day: 1)) == [poush6])
+        #expect(!draft.datesStopAtRangeEnd(from: BikramSambatDate(year: 2083, month: 1, day: 18)))
+        #expect(!once.datesStopAtRangeEnd(from: BikramSambatDate(year: 2083, month: 9, day: 1)))
+        let late = EventDraft(date: BikramSambatDate(year: 2084, month: 6, day: 1), title: "Late", repeats: .yearlyOnDate)
+        #expect(late.datesStopAtRangeEnd(from: BikramSambatDate(year: 2084, month: 6, day: 1)))
     }
 
     @Test func aSavedEventKeepsItsRuleAlertAndWatchChoice() throws {

@@ -22,6 +22,10 @@ struct CalendarYearView: View {
                     .foregroundStyle(.secondary)
                     .padding(.bottom)
             }
+            VStack(alignment: .leading) {
+                MonthGridYearNotes(model: model.grid, settings: settings)
+            }
+            .padding(.horizontal)
         }
     }
 }

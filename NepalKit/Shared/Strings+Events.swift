@@ -39,6 +39,9 @@ nonisolated extension Strings {
     static let showOnWatchLabel = "Show on Apple Watch"
     static let showOnWatchHelp = "Lists it under Your events on Apple Watch, with its alert there."
     static let nextThreeDates = "Next three dates"
+    static func nextDatesRangeEnd(_ bsYear: Int, digits: DigitScript) -> String {
+        "NepalKit's calendar ends with \(digits.format(bsYear)) BS, so later dates aren't shown."
+    }
     static let lunarDatesFootnote = "Lunar dates move each year. NepalKit works them out from the Sun and the Moon."
     static let cancelLabel = "Cancel"
     static let addEventLabel = "Add Event"

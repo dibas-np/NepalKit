@@ -62,9 +62,14 @@ struct NewEventSheet: View {
             } header: {
                 Text(Strings.nextThreeDates)
             } footer: {
-                Text(Strings.lunarDatesFootnote)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                VStack(alignment: .leading) {
+                    if draft.datesStopAtRangeEnd(from: today) {
+                        Text(Strings.nextDatesRangeEnd(AppData.dataset.supportedRange.upperBound, digits: settings.digits))
+                    }
+                    Text(Strings.lunarDatesFootnote)
+                }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)

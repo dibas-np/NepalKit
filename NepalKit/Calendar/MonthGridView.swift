@@ -188,23 +188,6 @@ private struct MonthGridLegend: View {
     }
 }
 
-private struct MonthGridYearNotes: View {
-    let model: MonthGridModel
-    let settings: DisplaySettings
-
-    var body: some View {
-        let notes = model.yearNotes(digits: settings.digits)
-        let spoken = model.yearNotes(digits: .latin)
-        ForEach(notes.indices, id: \.self) { index in
-            Text(notes[index])
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityLabel(spoken[index])
-        }
-    }
-}
-
 private struct MonthGridDays: View {
     let model: MonthGridModel
     let settings: DisplaySettings

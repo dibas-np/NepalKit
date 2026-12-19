@@ -83,6 +83,7 @@ struct ReminderPlanner {
     ) -> [ReminderRequest] {
         events.flatMap { event -> [ReminderRequest] in
             guard let lead = event.alertDaysBefore else { return [] }
+            let isBirthday = event.repeats == .yearlyOnDate || event.repeats == .yearlyOnTithi
             return event.nextDates(from: today, count: 3, in: dataset).compactMap { date in
                 guard let gregorian = GregorianDate(date, in: dataset),
                       let fire = moment(gregorian, daysBefore: lead, hour: Self.morningHour)
@@ -90,7 +91,7 @@ struct ReminderPlanner {
                 return ReminderRequest(
                     id: "event-\(CalendarCopies.eventKey(of: event))-\(date.year)-\(date.month)-\(date.day)", title: event.title,
                     body: "\(Strings.countdown(lead, digits: settings.digits)) · \(date.formatted(settings))", fireDate: fire,
-                    category: .birthdays, isTimeSensitive: lead == 0, link: AppLink.calendar(date).url
+                    category: .birthdays, isTimeSensitive: isBirthday && lead == 0, link: AppLink.calendar(date).url
                 )
             }
         }

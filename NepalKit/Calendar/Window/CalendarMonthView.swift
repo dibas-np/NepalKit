@@ -39,6 +39,13 @@ struct CalendarMonthView: View {
             }
             .background(.separator)
             .overlay(alignment: .top) { Divider() }
+            if !model.grid.yearNotes(digits: settings.digits).isEmpty {
+                VStack(alignment: .leading) {
+                    MonthGridYearNotes(model: model.grid, settings: settings)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
+            }
         }
     }
 }

@@ -56,19 +56,19 @@ struct RemindersTests {
         #expect(maghe.fireDate == (try TestDates.utc(2027, 1, 13, 3, 15)))
     }
 
-    @Test func yourEventsAreRemindedAtTheirAlertAndOnTheDayIsTimeSensitive() throws {
+    @Test func yourEventsAreRemindedAtTheirAlertAndABirthdayOnTheDayIsTimeSensitive() throws {
         let container = try LocalStore.container(inMemory: true)
         let birthday = PersonalEvent(title: "Hajurba", date: BikramSambatDate(year: 2083, month: 9, day: 6), repeats: .yearlyOnDate,
                                      alertDaysBefore: 0)
         let exam = PersonalEvent(title: "Exam", date: BikramSambatDate(year: 2083, month: 9, day: 9), alertDaysBefore: 2)
+        let meeting = PersonalEvent(title: "Meeting", date: BikramSambatDate(year: 2083, month: 9, day: 11), alertDaysBefore: 0)
         let quiet = PersonalEvent(title: "No alert", date: BikramSambatDate(year: 2083, month: 9, day: 10))
-        [birthday, exam, quiet].forEach(container.mainContext.insert)
+        [birthday, exam, meeting, quiet].forEach(container.mainContext.insert)
         let plan = ReminderPlanner(remindsHolidays: false, remindsFestivals: false)
-            .plan(events: [birthday, exam, quiet], now: try now(), timeZone: .nepal, settings: latin)
-        #expect(plan.map(\.title) == ["Hajurba", "Exam"])
-        #expect(plan.first?.isTimeSensitive == true)
-        #expect(plan.last?.isTimeSensitive == false)
-        #expect(plan.last?.body == "in 2 days · 9 Poush 2083")
+            .plan(events: [birthday, exam, meeting, quiet], now: try now(), timeZone: .nepal, settings: latin)
+        #expect(plan.map(\.title) == ["Hajurba", "Exam", "Meeting"])
+        #expect(plan.map(\.isTimeSensitive) == [true, false, false])
+        #expect(plan.dropFirst().first?.body == "in 2 days · 9 Poush 2083")
         #expect(plan.allSatisfy { $0.category == .birthdays })
     }
 
