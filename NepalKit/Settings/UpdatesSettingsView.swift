@@ -27,6 +27,7 @@ struct UpdatesSettingsView: View {
                     Text(Strings.checkAutomaticallyLabel)
                     Text(Strings.checkAutomaticallyDetail)
                 }
+                .accessibilityLabel(Strings.checkAutomaticallyLabel)
             }
 
             Section {

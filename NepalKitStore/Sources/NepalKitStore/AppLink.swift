@@ -31,7 +31,9 @@ public enum AppLink: Equatable, Sendable {
         case Self.calendarHost:
             let parts = url.lastPathComponent.split(separator: "-").compactMap { Int($0) }
             guard parts.count == 3 else { return nil }
-            self = .calendar(BikramSambatDate(year: parts[0], month: parts[1], day: parts[2]))
+            let date = BikramSambatDate(year: parts[0], month: parts[1], day: parts[2])
+            guard GregorianDate(date) != nil else { return nil }
+            self = .calendar(date)
         default:
             return nil
         }

@@ -23,6 +23,7 @@ struct MenuBarSettingsView: View {
                         Text(menuBar.title(for: style, settings: settings.settings)).tag(style)
                     }
                 }
+                .accessibilityLabel(Strings.dateStyleLabel)
                 LabeledContent(Strings.alsoShowLabel) {
                     HStack(spacing: 16) {
                         Toggle(Strings.weekdayOption, isOn: $menuBar.showsWeekday)
@@ -66,6 +67,7 @@ struct MenuBarSettingsView: View {
                     Text(Strings.changeAtLabel)
                     Text(Strings.changeAtDetail)
                 }
+                .accessibilityLabel(Strings.changeAtLabel)
             } header: {
                 Text(Strings.tithiAndMoonSection)
             } footer: {

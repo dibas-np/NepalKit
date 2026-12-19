@@ -13,10 +13,12 @@ struct CalendarSettingsView: View {
                     Text(Strings.festivalsLabel)
                     Text(Strings.festivalsShownDetail)
                 }
+                .accessibilityLabel(Strings.festivalsLabel)
                 Toggle(isOn: $calendarWindow.showsHolidays) {
                     Text(Strings.publicHolidaysLabel)
                     Text(Strings.holidaysShownDetail)
                 }
+                .accessibilityLabel(Strings.publicHolidaysLabel)
             } header: {
                 Text(Strings.showInCalendarSection)
             } footer: {
@@ -40,22 +42,27 @@ private struct RemindersSection: View {
                 Text(Strings.remindHolidaysLabel)
                 Text(Strings.holidayRemindersDetail)
             }
+            .accessibilityLabel(Strings.remindHolidaysLabel)
             Toggle(isOn: $reminders.remindsFestivals) {
                 Text(Strings.remindFestivalsLabel)
                 Text(Strings.festivalRemindersDetail)
             }
+            .accessibilityLabel(Strings.remindFestivalsLabel)
             Toggle(isOn: $reminders.remindsBirthdays) {
                 Text(Strings.remindBirthdaysLabel)
                 Text(Strings.birthdayRemindersDetail)
             }
+            .accessibilityLabel(Strings.remindBirthdaysLabel)
             Toggle(isOn: $reminders.remindsCallWindow) {
                 Text(Strings.remindCallWindowLabel)
                 Text(Strings.callWindowDetail)
             }
+            .accessibilityLabel(Strings.remindCallWindowLabel)
             Toggle(isOn: $reminders.remindsDailyBrief) {
                 Text(Strings.remindDailyBriefLabel)
                 Text(Strings.dailyBriefDetail)
             }
+            .accessibilityLabel(Strings.remindDailyBriefLabel)
             if reminders.remindsDailyBrief {
                 DatePicker(Strings.dailyBriefTimeLabel, selection: $reminders.dailyBriefTime, displayedComponents: .hourAndMinute)
                     .padding(.leading, 26)

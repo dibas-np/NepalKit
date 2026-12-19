@@ -46,6 +46,9 @@ struct SharedTests {
         #expect(AppLink(AppLink.calendar(date).url) == .calendar(date))
         #expect(AppLink(try #require(URL(string: "nepalkit://elsewhere/2083-9-6"))) == nil)
         #expect(AppLink(try #require(URL(string: "nepalkit://calendar/2083-9"))) == nil)
+        for date in ["2083-13-1", "2083-0-1", "2083-9-40", "2083-9-0", "3000-1-1"] {
+            #expect(AppLink(try #require(URL(string: "nepalkit://calendar/\(date)"))) == nil)
+        }
         #expect(AppLink(try #require(URL(string: "https://converter"))) == nil)
         #expect(AppLink.converter.url.absoluteString == "nepalkit://converter")
         #expect(AppLink(AppLink.converter.url) == .converter)

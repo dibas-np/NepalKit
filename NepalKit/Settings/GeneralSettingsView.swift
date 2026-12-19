@@ -58,6 +58,7 @@ struct GeneralSettingsView: View {
                     Text(Strings.timeZoneLabel)
                     Text(Strings.timeZoneDetail)
                 }
+                .accessibilityLabel(Strings.timeZoneLabel)
             } header: {
                 Text(Strings.timeZoneSection)
             } footer: {
@@ -69,6 +70,7 @@ struct GeneralSettingsView: View {
                     Text(Strings.openAtLoginLabel)
                     Text(Strings.openAtLoginDetail)
                 }
+                .accessibilityLabel(Strings.openAtLoginLabel)
                 if loginItem.requiresApproval {
                     LabeledContent(Strings.loginItemNeedsApproval) {
                         Button(Strings.openLoginItemsSettings) { loginItem.openLoginItemsSettings() }
