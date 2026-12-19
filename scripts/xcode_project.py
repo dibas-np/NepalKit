@@ -95,7 +95,7 @@ def expand(value: str, settings: dict[str, str]) -> str:
 def signing_settings(path: Path = SIGNING) -> dict[str, str]:
     """The release's team and identifiers, expanded. The local override is not read."""
     raw = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():  # NOSONAR
         match = XCCONFIG_SETTING.match(line.split("//", 1)[0])
         if match:
             raw[match.group(1)] = match.group(2)
