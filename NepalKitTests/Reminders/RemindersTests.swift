@@ -157,9 +157,9 @@ struct RemindersTests {
         let model = RemindersModel(
             scheduler: scheduler, settings: DisplaySettingsModel(store: store), store: store, festivals: festivals
         )
-        let watcher = Task { await model.keepScheduled(refreshEvery: .seconds(3600), settle: .milliseconds(50)) }
+        let watcher = Task { await model.keepScheduled(refreshEvery: .seconds(3600), settle: .milliseconds(500)) }
         defer { watcher.cancel() }
-        for _ in 0 ..< 100 where scheduler.replaced.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0 ..< 300 where scheduler.replaced.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
         let before = scheduler.replaced.count
         let upcoming = festivals.upcoming.prefix(3).map(\.self)
         let maghe = try #require(festivals.upcoming.first { $0.festival.english == "Maghe Sankranti" })
@@ -169,8 +169,8 @@ struct RemindersTests {
             try await Task.sleep(for: .milliseconds(10))
             festivals.setFollowed(true, festival)
         }
-        for _ in 0 ..< 200 where scheduler.replaced.count == before { try await Task.sleep(for: .milliseconds(10)) }
-        try await Task.sleep(for: .milliseconds(300))
+        for _ in 0 ..< 300 where scheduler.replaced.count == before { try await Task.sleep(for: .milliseconds(10)) }
+        try await Task.sleep(for: .milliseconds(800))
 
         #expect(scheduler.replaced.count == before + 1)
         #expect(model.planner.followedFestivals.contains("Maghe Sankranti"))

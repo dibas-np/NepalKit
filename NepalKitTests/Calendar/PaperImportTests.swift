@@ -99,10 +99,15 @@ struct PaperImportTests {
     @Test func visionReadsAnInvitationInBothScripts() async throws {
         let picture = try picture(["Wedding Reception", "Saturday, 15 Magh 2083", "२०८३ साल माघ १६ गते"])
         let image = try #require(picture.image)
-        let lines = try await VisionPaperReader().lines(in: image)
-        #expect(lines.first?.contains("Wedding") == true)
-        #expect(lines.contains { $0.contains("15 Magh 2083") })
-        #expect(lines.contains { $0.contains("माघ") })
+        // A virtual machine without the Neural Engine can fail to compile Vision's model.
+        try await withKnownIssue(isIntermittent: true) {
+            let lines = try await VisionPaperReader().lines(in: image)
+            #expect(lines.first?.contains("Wedding") == true)
+            #expect(lines.contains { $0.contains("15 Magh 2083") })
+            #expect(lines.contains { $0.contains("माघ") })
+        } matching: { issue in
+            issue.error.map { "\($0)".contains("e5rt") } ?? false
+        }
     }
 
     @Test func confirmedEventsAreSaved() async throws {
