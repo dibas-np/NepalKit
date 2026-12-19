@@ -3,6 +3,7 @@ excluded:
   - "**/DerivedData/**"
   - .git
   - .claude
+  - build
   - .scratch
 
 disabled_rules:

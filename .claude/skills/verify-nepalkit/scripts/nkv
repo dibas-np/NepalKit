@@ -31,8 +31,12 @@ die() { echo "nkv: $*" >&2; exit 1; }
 
 usage() {
     cat <<'EOF'
-nkv build                      unsigned Debug build into build/verify, plus the AX helper
-nkv launch                     start a fresh isolated copy; prints the run id when it is ready
+nkv build [--ref <tag>]        unsigned Debug build into build/verify, plus the AX helper;
+                               --ref builds a released version, for an upgrade test
+nkv launch [--ref <tag>] [--keep]
+                               start an isolated copy; prints the run id when it is ready.
+                               --ref runs that version's build; --keep starts on the data
+                               the last stop --keep left, as an update would
 nkv doctor                     read-only: is the current instance ours, isolated and drivable?
 nkv ax <command> [args]        drive the current instance (nkv ax help lists commands)
 nkv open-url <nepalkit://...>  hand a link to the current instance only
@@ -41,7 +45,8 @@ nkv note <name> <text>         write a text artifact into the evidence dir
 nkv prefs                      print the instance's own settings (both plists)
 nkv mcp <json-rpc> [...]       run the copy's nepalkit-mcp with an initialize, then these requests
 nkv paths                      print the run's app, store, settings and evidence paths
-nkv stop [run-id]              quit the instance, unregister and delete the copy; evidence stays
+nkv stop [--keep] [run-id]     quit the instance, unregister and delete the copy; evidence stays.
+                               --keep leaves its settings and data for launch --keep
 EOF
 }
 
@@ -78,21 +83,46 @@ newest_source() {
         -exec stat -f '%m %N' {} + | sort -rn | head -1
 }
 
+# A released version's build: its source is exported from the tag, never checked out here.
+ref_app() { echo "$ROOT/refs/$1/DerivedData/Build/Products/Debug/NepalKit.app"; }
+
 cmd_build() {
+    local ref="" project="$REPO/NepalKit.xcodeproj" derived="$DERIVED" log="$ROOT/build.log"
+    if [[ "${1:-}" == --ref ]]; then
+        ref="${2:?nkv build --ref needs a tag, such as v1.8.1}"
+        git -C "$REPO" rev-parse --verify -q "$ref^{commit}" >/dev/null || die "no tag or commit $ref"
+        local src="$ROOT/refs/$ref/src"
+        if [[ ! -d "$src" ]]; then
+            mkdir -p "$src"
+            git -C "$REPO" archive "$ref" | tar -x -C "$src"
+        fi
+        project="$src/NepalKit.xcodeproj" derived="$ROOT/refs/$ref/DerivedData" log="$ROOT/refs/$ref/build.log"
+    fi
     mkdir -p "$ROOT"
-    echo "==> xcodebuild (unsigned Debug) -> $DERIVED; log: $ROOT/build.log"
-    if ! xcodebuild -project "$REPO/NepalKit.xcodeproj" -scheme NepalKit -configuration Debug \
-        -destination 'platform=macOS,arch=arm64' -derivedDataPath "$DERIVED" \
-        -onlyUsePackageVersionsFromResolvedFile CODE_SIGNING_ALLOWED=NO build >"$ROOT/build.log" 2>&1; then
-        grep -E 'error:' "$ROOT/build.log" | head -20 >&2
-        die "build failed; see $ROOT/build.log"
+    echo "==> xcodebuild (unsigned Debug${ref:+, $ref}) -> $derived; log: $log"
+    if ! xcodebuild -project "$project" -scheme NepalKit -configuration Debug \
+        -destination 'platform=macOS,arch=arm64' -derivedDataPath "$derived" \
+        -onlyUsePackageVersionsFromResolvedFile CODE_SIGNING_ALLOWED=NO build >"$log" 2>&1; then
+        grep -E 'error:' "$log" | head -20 >&2
+        die "build failed; see $log"
     fi
     ensure_ax
-    echo "==> built $BUILT_APP"
+    echo "==> built $derived/Build/Products/Debug/NepalKit.app"
 }
 
 cmd_launch() {
-    [[ -d "$BUILT_APP" ]] || die "no build at $BUILT_APP; run: nkv build"
+    local ref="" keep=0 source_app="$BUILT_APP"
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --ref) ref="${2:?nkv launch --ref needs a tag}"; source_app="$(ref_app "$ref")"; shift 2 ;;
+            --keep) keep=1; shift ;;
+            *) die "unknown launch option $1" ;;
+        esac
+    done
+    [[ -d "$source_app" ]] || die "no build at $source_app; run: nkv build${ref:+ --ref $ref}"
+    if (( keep )); then
+        [[ -f "$ROOT/kept" ]] || die "no data kept; end the earlier run with nkv stop --keep"
+    fi
     ensure_ax
     "$AX" 1 trusted >/dev/null || die "this shell's host app lacks Accessibility; grant it in System Settings > Privacy & Security"
     if [[ -L "$ROOT/current" ]]; then
@@ -111,12 +141,15 @@ cmd_launch() {
     app="$run/NepalKit.app"
     evidence="$ROOT/evidence/$id"
     # macOS keeps the container's own metadata file; Data holds everything the app wrote.
-    forget_prefs
-    rm -rf "$CONTAINER/Data" 2>/dev/null || true
-    [[ ! -e "$CONTAINER/Data" ]] || die "cannot clear $CONTAINER/Data from an earlier run, so this one would not start fresh"
+    if (( ! keep )); then
+        forget_prefs
+        rm -rf "$CONTAINER/Data" 2>/dev/null || true
+        [[ ! -e "$CONTAINER/Data" ]] || die "cannot clear $CONTAINER/Data from an earlier run, so this one would not start fresh"
+    fi
+    rm -f "$ROOT/kept"
     mkdir -p "$run" "$evidence"
 
-    ditto "$BUILT_APP" "$app"
+    ditto "$source_app" "$app"
     # Its own bundle ID keeps the copy's login item, notifications, privacy
     # grants and container apart from the release app's. The widget extension
     # would register under the release ID, so the copy drops it. Sandboxed
@@ -128,7 +161,9 @@ cmd_launch() {
 
     touch "$run/launched-at"
     ln -sfn "runs/$id" "$ROOT/current"
-    { echo "run $id"; echo "built $(stat -f '%Sm' "$BUILT_APP/Contents/MacOS/NepalKit")"; echo "commit $(git -C "$REPO" rev-parse --short HEAD)"; } >"$evidence/run.txt"
+    { echo "run $id"; echo "built $(stat -f '%Sm' "$source_app/Contents/MacOS/NepalKit")"
+      echo "commit ${ref:-$(git -C "$REPO" rev-parse --short HEAD)}"; (( keep )) && echo "data kept from the last run"; } >"$evidence/run.txt"
+    [[ -n "$ref" ]] && echo "$ref" >"$run/ref"
 
     # Argument-domain defaults: launch must not register a login item or start
     # Sparkle's checks. The container is fresh, so the Welcome window shows.
@@ -150,9 +185,12 @@ cmd_launch() {
         sleep 0.5
     done
     [[ -n "$title" ]] || die "pid $pid never showed its status item; nkv stop $id cleans up"
-    # A fresh copy always welcomes; no Welcome means it found an earlier run's settings.
-    "$AX" "$pid" wait AXWindow onboarding 5 >/dev/null 2>&1 ||
-        die "pid $pid started without the Welcome window, so it has an earlier run's settings; nkv stop $id, then launch again"
+    # A fresh copy of this build always welcomes; no Welcome means it found an
+    # earlier run's settings. Kept data and older versions are the caller's to check.
+    if [[ -z "$ref" ]] && (( ! keep )); then
+        "$AX" "$pid" wait AXWindow onboarding 5 >/dev/null 2>&1 ||
+            die "pid $pid started without the Welcome window, so it has an earlier run's settings; nkv stop $id, then launch again"
+    fi
     echo "ready: run $id, pid $pid, menu bar \"$title\""
     echo "evidence: $evidence"
 }
@@ -211,7 +249,9 @@ cmd_doctor() {
     local newest built
     newest="$(newest_source)"
     built="$(stat -f %m "$BUILT_APP/Contents/MacOS/NepalKit")"
-    if [[ "${newest%% *}" -gt "$built" ]]; then
+    if [[ -f "$run/ref" ]]; then
+        echo "build    $(cat "$run/ref"), built from that tag"
+    elif [[ "${newest%% *}" -gt "$built" ]]; then
         echo "build    STALE: ${newest#* } is newer than the build; nkv build, then relaunch"
         ok=0
     else
@@ -303,7 +343,8 @@ cmd_paths() {
 }
 
 cmd_stop() {
-    local run
+    local run keep=0
+    if [[ "${1:-}" == --keep ]]; then keep=1; shift; fi
     if [[ -n "${1:-}" ]]; then run="$ROOT/runs/$1"; else run="$(current_run)"; fi
     [[ -d "$run" ]] || die "no run at $run"
     if [[ -f "$run/pid" ]]; then
@@ -328,9 +369,15 @@ cmd_stop() {
         echo "nkv: LaunchServices still lists $run/NepalKit.app; run $LSREGISTER -u on it" >&2
     fi
     if [[ -L "$ROOT/current" && ! -e "$ROOT/current" ]]; then rm "$ROOT/current"; fi
-    forget_prefs
-    rm -rf "$CONTAINER/Data" 2>/dev/null || true
-    [[ ! -e "$CONTAINER/Data" ]] || echo "nkv: could not remove $CONTAINER/Data; the next launch will refuse until it is gone" >&2
+    if (( keep )); then
+        touch "$ROOT/kept"
+        echo "kept $CONTAINER/Data for nkv launch --keep"
+    else
+        rm -f "$ROOT/kept"
+        forget_prefs
+        rm -rf "$CONTAINER/Data" 2>/dev/null || true
+        [[ ! -e "$CONTAINER/Data" ]] || echo "nkv: could not remove $CONTAINER/Data; the next launch will refuse until it is gone" >&2
+    fi
     echo "stopped $(basename "$run"); evidence kept in $ROOT/evidence/$(basename "$run")"
 }
 

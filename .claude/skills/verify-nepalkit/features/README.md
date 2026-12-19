@@ -43,5 +43,6 @@ A recipe marked *unproven* has handles from code and earlier dumps that no run h
 - [Settings: dates and the menu bar](./settings.md): digits, month names, time zone, pages and search. *Proven 2026-12-19, except Open at login.*
 - [Calendar window](./calendar-window.md): Open Calendar and `nepalkit://calendar/<date>`, Previous, Next and Today, Day Details. *Proven 2026-12-19, except views and filters.*
 - [MCP server](./mcp-server.md): all nine `nepalkit-mcp` tools over stdio. *Proven 2026-12-19.*
+- [Upgrading from an earlier release](./upgrade.md): settings and Welcome after an update from a tagged version, with `build --ref` and `stop --keep`. *Proven 2026-12-19, from v1.8.1.*
 
-Other surfaces are not mapped: the right-click status menu, the Festivals window, the popover's Month and Clocks tabs, the converter's Date Math mode, the Watch app and complications, widgets, Siri and Shortcuts, the Dock tile, Sparkle updates. Neither are store-backed journeys (personal events, family clocks, paper import, Apple Calendar copies). The copy has no store; SKILL.md explains why.
+Other surfaces are not mapped: the right-click status menu, the Festivals window, the popover's Month and Clocks tabs, the converter's Date Math mode, the Watch app and complications, widgets, Siri and Shortcuts, the Dock tile, Sparkle's own update download and install. Neither are store-backed journeys (personal events, family clocks, paper import, Apple Calendar copies). The copy has no store; SKILL.md explains why.
