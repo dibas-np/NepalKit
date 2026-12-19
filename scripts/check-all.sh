@@ -21,6 +21,9 @@ report() {
     if [[ "$status" -ne 0 ]]; then
         printf '  FAIL  %s\n' "$current"
         printf '\n==> FAILED at: %s\n' "$current"
+    elif [[ -n "$current" || "$ran" -lt "$total" ]]; then
+        printf '\n==> stopped at: %s, %d of %d gates run\n' "${current:-before the next gate}" "$ran" "$total"
+        exit 1
     else
         printf '\n==> all %d gates passed\n' "$total"
     fi
