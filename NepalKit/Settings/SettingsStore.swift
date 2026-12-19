@@ -55,12 +55,19 @@ nonisolated struct SettingsStore {
         self.defaults = defaults
     }
 
+    /// Sparkle's mark of a first launch, which every earlier NepalKit left and 2.0
+    /// writes only after this move.
+    private static let earlierLaunchKey = "SUHasLaunchedBefore"
+
     static func moveSettings(from old: UserDefaults, to shared: UserDefaults) {
         guard !shared.bool(forKey: movedToSharedKey) else { return }
         for key in sharedKeys where shared.object(forKey: key) == nil {
             if let value = old.object(forKey: key) {
                 shared.set(value, forKey: key)
             }
+        }
+        if old.object(forKey: earlierLaunchKey) != nil {
+            shared.set(true, forKey: onboardingCompletedKey)
         }
         shared.set(true, forKey: movedToSharedKey)
     }

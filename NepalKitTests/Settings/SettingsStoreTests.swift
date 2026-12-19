@@ -96,4 +96,16 @@ struct SettingsStoreTests {
         #expect(SettingsStore(defaults: shared).settings.digits == .devanagari)
         #expect(SettingsStore.sharedKeys.count == Set(SettingsStore.sharedKeys).count)
     }
+
+    @Test @MainActor func anEarlierVersionWithNoChangedSettingsStillCountsAsWelcomed() throws {
+        let earlier = try scratch.make()
+        earlier.set(true, forKey: "SUHasLaunchedBefore")
+        let shared = try scratch.make()
+        SettingsStore.moveSettings(from: earlier, to: shared)
+        #expect(!OnboardingModel.isNeeded(store: SettingsStore(defaults: shared)))
+
+        let fresh = try scratch.make()
+        SettingsStore.moveSettings(from: try scratch.make(), to: fresh)
+        #expect(OnboardingModel.isNeeded(store: SettingsStore(defaults: fresh)))
+    }
 }
