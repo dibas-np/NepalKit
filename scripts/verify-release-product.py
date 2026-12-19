@@ -87,6 +87,11 @@ def check_entitlements(app, info, entitlements_path, run, signing):
                        ("com.apple.developer.team-identifier", team)):
         if key in actual and team:
             expected.setdefault(key, value)
+    # A Developer ID export signs push and CloudKit for production.
+    if "com.apple.developer.aps-environment" in expected:
+        expected["com.apple.developer.aps-environment"] = "production"
+    if "com.apple.developer.icloud-container-identifiers" in expected:
+        expected["com.apple.developer.icloud-container-environment"] = "Production"
     results = []
     for key in sorted(set(actual) - set(expected)):
         results.append(("FAIL", f"entitlement {key} is in the product and absent from the entitlements file"))

@@ -106,6 +106,11 @@ IDENTITY="$(security find-identity -v -p codesigning \
 }
 echo "signing as: $IDENTITY"
 
+# iCloud needs a Developer ID provisioning profile, installed in Xcode
+# (Settings > Accounts > Download Manual Profiles).
+PROFILE="${PROFILE:-NepalKit}"
+APP_ID="$(python3 "$ROOT/scripts/xcode_project.py" signing NEPALKIT_BUNDLE_ID_PREFIX).$APP"
+
 cat > "$WORK/${APP}-ExportOptions.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -113,7 +118,9 @@ cat > "$WORK/${APP}-ExportOptions.plist" <<EOF
 <dict>
     <key>method</key><string>developer-id</string>
     <key>teamID</key><string>$TEAM_ID</string>
-    <key>signingStyle</key><string>automatic</string>
+    <key>signingStyle</key><string>manual</string>
+    <key>signingCertificate</key><string>Developer ID Application</string>
+    <key>provisioningProfiles</key><dict><key>$APP_ID</key><string>$PROFILE</string></dict>
     <key>hardenedRuntime</key><true/>
 </dict>
 </plist>
@@ -121,7 +128,7 @@ EOF
 
 xcodebuild -project "$ROOT/$APP.xcodeproj" -scheme "$APP" -onlyUsePackageVersionsFromResolvedFile \
     -destination 'generic/platform=macOS' -configuration Release \
-    CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$IDENTITY" DEVELOPMENT_TEAM="$TEAM_ID" \
+    DEVELOPMENT_TEAM="$TEAM_ID" -allowProvisioningUpdates \
     -archivePath "$ARCHIVE" archive
 xcodebuild -exportArchive -archivePath "$ARCHIVE" \
     -exportPath "$EXPORT_DIR" -exportOptionsPlist "$WORK/${APP}-ExportOptions.plist"

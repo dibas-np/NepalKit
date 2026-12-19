@@ -228,6 +228,24 @@ class VerifyReleaseProductTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("com.apple.developer.team-identifier", out)
 
+    def test_a_release_signs_push_and_cloudkit_for_production(self):
+        file = {**FILE_ENTITLEMENTS, "com.apple.developer.aps-environment": "development",
+                "com.apple.developer.icloud-container-identifiers": ["iCloud.com.dibas.NepalKit"]}
+        release = {**GOOD_ENTITLEMENTS, "com.apple.developer.aps-environment": "production",
+                   "com.apple.developer.icloud-container-identifiers": ["iCloud.com.dibas.NepalKit"],
+                   "com.apple.developer.icloud-container-environment": "Production"}
+        code, out = self.run_case(signed=release, expected=file)
+        self.assertEqual(code, 0, out)
+        for key, value in (("com.apple.developer.aps-environment", "development"),
+                           ("com.apple.developer.icloud-container-environment", "Development")):
+            code, out = self.run_case(signed={**release, key: value}, expected=file)
+            self.assertEqual(code, 1)
+            self.assertIn(key, out)
+        unpinned = {k: v for k, v in release.items() if k != "com.apple.developer.icloud-container-environment"}
+        code, out = self.run_case(signed=unpinned, expected=file)
+        self.assertEqual(code, 1)
+        self.assertIn("com.apple.developer.icloud-container-environment", out)
+
     def test_changed_value_fails(self):
         changed = {**GOOD_ENTITLEMENTS, "com.apple.security.app-sandbox": False}
         code, out = self.run_case(signed=changed)
