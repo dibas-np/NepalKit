@@ -36,7 +36,7 @@ final class TodayModel {
         nextMidnight: @escaping @Sendable (Date) -> Date? = { TimeZone.nepal.nextMidnight(after: $0) }
     ) {
         self.init(now: now, clockChanges: clockChanges, nextMidnight: nextMidnight) { instant in
-            watchDayDisplay(now: instant, settings: .watch, in: dataset)
+            watchDayDisplay(now: instant, settings: WatchSettings.current, in: dataset)
         }
     }
 
@@ -55,6 +55,10 @@ final class TodayModel {
         midnightTask = nil
         clockChangeTask?.cancel()
         clockChangeTask = nil
+    }
+
+    func redisplay() {
+        display = displayFor(now())
     }
 
     private func refresh() {

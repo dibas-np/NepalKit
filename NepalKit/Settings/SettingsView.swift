@@ -1,0 +1,160 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Dibas Sigdel
+import NepalKitCore
+import SwiftUI
+
+struct SettingsView: View {
+    static let id = "settings"
+    private static let minimumSize = CGSize(width: 760, height: 560)
+
+    @Environment(\.scenePhase) private var scenePhase
+    let settings: DisplaySettingsModel
+    var reminders: RemindersModel?
+    var family: FamilyClocksModel?
+    let loginItem: LoginItemModel
+    let updates: UpdateCheckModel
+    let menuBar: MenuBarModel
+    let calendarWindow: CalendarWindowModel
+    let metadataCache: DeferredAppMetadata
+    let dataset: CalendarDataset
+
+    @State private var history = SettingsHistory()
+    @State private var search = ""
+    @State private var columns = NavigationSplitViewVisibility.all
+
+    var body: some View {
+        NavigationSplitView(columnVisibility: $columns) {
+            SettingsSidebar(selection: selection, search: $search)
+                .toolbar(removing: .sidebarToggle)
+                .navigationSplitViewColumnWidth(min: 220, ideal: 230, max: 280)
+        } detail: {
+            content(for: history.current)
+                .formStyle(.grouped)
+                .id(history.current)
+        }
+        .navigationTitle(history.current.title)
+        .toolbar {
+            ToolbarItemGroup(placement: .navigation) {
+                let hidden = columns == .detailOnly
+                Button(hidden ? Strings.showSidebarLabel : Strings.hideSidebarLabel, systemImage: Symbols.sidebar.rawValue) {
+                    withAnimation { columns = hidden ? .all : .detailOnly }
+                }
+                Button(Strings.backLabel, systemImage: Symbols.previousMonth.rawValue) { history.goBack() }
+                    .disabled(!history.canGoBack)
+                Button(Strings.forwardLabel, systemImage: Symbols.nextMonth.rawValue) { history.goForward() }
+                    .disabled(!history.canGoForward)
+            }
+        }
+        .frame(minWidth: Self.minimumSize.width, minHeight: Self.minimumSize.height)
+        .onAppear { DockPresence.shared.windowOpened() }
+        .onDisappear { DockPresence.shared.windowClosed() }
+        .task { loginItem.refreshStatus() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                loginItem.refreshStatus()
+            }
+        }
+    }
+
+    private var selection: Binding<SettingsTab?> {
+        Binding(get: { history.current }, set: { if let page = $0 { history.visit(page) } })
+    }
+
+    @ViewBuilder
+    private func content(for destination: SettingsTab) -> some View {
+        switch destination {
+        case .menuBar:
+            MenuBarSettingsView(menuBar: menuBar, settings: settings, updateAvailable: updates.isShowingReminder)
+        case .general:
+            GeneralSettingsView(
+                settings: settings,
+                loginItem: loginItem,
+                dataset: dataset
+            )
+        case .calendar:
+            CalendarSettingsView(calendarWindow: calendarWindow, reminders: reminders)
+        case .siri:
+            SiriSettingsView()
+        case .familyClocks:
+            if let family {
+                FamilyClocksSettingsView(family: family, reference: settings.timeZone)
+            }
+        case .updates:
+            UpdatesSettingsView(
+                updates: updates,
+                metadata: metadataCache.value,
+                dataset: dataset
+            )
+        case .privacy:
+            PrivacySettingsView(openUpdates: { history.visit(.updates) })
+        case .about:
+            AboutSettingsView(metadata: metadataCache.value)
+        }
+    }
+}
+
+private struct SettingsSidebar: View {
+    @Binding var selection: SettingsTab?
+    @Binding var search: String
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        let groups = SettingsTab.groups(matching: search)
+        List(selection: $selection) {
+            ForEach(groups) { group in
+                Section {
+                    ForEach(group.tabs) { tab in
+                        Label { Text(tab.title) } icon: { SettingsTile(tab: tab) }
+                            .tag(tab)
+                    }
+                }
+            }
+        }
+        .focused($focused)
+        .onAppear { focused = true }
+        .searchable(text: $search, placement: .sidebar, prompt: Strings.searchSettingsPrompt)
+        .onChange(of: search) {
+            if let first = groups.first?.tabs.first, !search.isEmpty, !groups.contains(where: { $0.tabs.contains { $0 == selection } }) {
+                selection = first
+            }
+        }
+    }
+}
+
+private struct SettingsTile: View {
+    let tab: SettingsTab
+
+    private var color: Color {
+        switch tab {
+        case .general, .updates, .about: .gray
+        case .menuBar, .privacy: .blue
+        case .calendar: .red
+        case .familyClocks: .green
+        case .siri: .indigo
+        }
+    }
+
+    var body: some View {
+        Image(systemName: tab.symbol)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.white)
+            .frame(width: 20, height: 20)
+            .background(color, in: .rect(cornerRadius: 5))
+            .accessibilityHidden(true)
+    }
+}
+
+#if DEBUG
+#Preview("Settings window") {
+    SettingsView(
+        settings: .preview,
+        loginItem: LoginItemModel(service: PreviewLoginService()),
+        updates: UpdateCheckModel(service: PreviewUpdateService()),
+        menuBar: MenuBarModel(now: AppData.previewInstant, refreshes: false),
+        calendarWindow: CalendarWindowModel(grid: MonthGridModel(now: AppData.previewInstant)),
+        metadataCache: DeferredAppMetadata(),
+        dataset: AppData.dataset
+    )
+    .frame(width: 700, height: 460)
+}
+#endif

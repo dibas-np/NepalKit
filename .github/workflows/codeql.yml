@@ -22,7 +22,7 @@ jobs:
   analyze:
     name: Analyze (${{ matrix.language }})
     runs-on: ${{ (matrix.language == 'swift' && 'macos-26') || 'ubuntu-latest' }}
-    timeout-minutes: 45
+    timeout-minutes: 90
     # Analysis builds pull-request code, so it runs read-only; only the upload job,
     # which runs no repository code, can write code-scanning results.
     permissions:
@@ -49,8 +49,8 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
 
-      # The traced Swift build takes about 20 minutes, so a pull request that
-      # changes no Swift skips it. Pushes to main and the weekly run always analyze.
+      # The traced Swift build took about 20 minutes for 1.8.1 and over 45 for 2.0,
+      # so a pull request that changes no Swift skips it. Pushes to main and the weekly run always analyze.
       - name: Decide whether to analyze
         id: scope
         shell: bash

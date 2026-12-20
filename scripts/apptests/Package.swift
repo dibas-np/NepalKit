@@ -9,17 +9,26 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../../NepalKitCore"),
+        .package(path: "../../NepalKitStore"),
+        .package(path: "../../NepalKitTools"),
     ],
     targets: [
         .target(
             name: "NepalKit",
-            dependencies: [.product(name: "NepalKitCore", package: "NepalKitCore")],
+            dependencies: [
+                .product(name: "NepalKitCore", package: "NepalKitCore"),
+                .product(name: "NepalKitStore", package: "NepalKitStore"),
+                .product(name: "NepalKitTools", package: "NepalKitTools"),
+            ],
             exclude: [
-                "NepalKitApp.swift",
+                "App/AppModels.swift",
+                "App/NepalKitApp.swift",
+                "Calendar/AppleCalendar/EventKitCalendarSource.swift",
+                "Reminders/UserNotificationScheduler.swift",
                 "Assets.xcassets",
                 "Info.plist",
                 "NepalKit.entitlements",
-                "SparkleUpdateService.swift",
+                "Updates/SparkleUpdateService.swift",
             ],
             swiftSettings: [
                 .defaultIsolation(MainActor.self),
@@ -33,6 +42,8 @@ let package = Package(
             dependencies: [
                 "NepalKit",
                 .product(name: "NepalKitCore", package: "NepalKitCore"),
+                .product(name: "NepalKitStore", package: "NepalKitStore"),
+                .product(name: "NepalKitTools", package: "NepalKitTools"),
             ],
             swiftSettings: [
                 .defaultIsolation(MainActor.self),

@@ -13,35 +13,37 @@ struct TodayView: View {
     #endif
 
     var body: some View {
-        NavigationStack {
-            Group {
-                #if NEPALKIT_WATCH_FIXTURES
-                if let fixtureNote {
-                    Text(fixtureNote)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-                #endif
-                TodayScreen(model: model)
+        Group {
+            #if NEPALKIT_WATCH_FIXTURES
+            if let fixtureNote {
+                Text(fixtureNote)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
             }
-            .navigationTitle("NepalKit")
-            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            TodayScreen(model: model)
         }
+        .navigationTitle("NepalKit")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
 struct TodayScreen: View {
     let model: TodayModel
+    @AppStorage(WatchSettings.digitsKey, store: WatchSettings.store) private var digits = ""
+    @AppStorage(WatchSettings.monthNamesKey, store: WatchSettings.store) private var monthNames = ""
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
     var body: some View {
         // Always On does not re-render ordinary content, so the dimmed screen
-        // reads its day from the timeline's date.
-        TimelineView(.everyMinute) { context in
+        // reads its day from the timeline's date, which need only change at midnight.
+        TimelineView(NepalMidnightSchedule()) { context in
             TodayStateView(display: isLuminanceReduced ? model.display(at: context.date) : model.display)
         }
         .task { model.activate() }
+        .onChange(of: digits) { model.redisplay() }
+        .onChange(of: monthNames) { model.redisplay() }
         .onChange(of: scenePhase) { _, phase in
             if shouldStayActive(in: phase) {
                 model.activate()

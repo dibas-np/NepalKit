@@ -1,0 +1,398 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Dibas Sigdel
+# nkv: build, launch, drive and tear down an isolated NepalKit for verification.
+# Run `nkv help` for the commands. Everything lives under build/verify (gitignored).
+
+set -euo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
+SKILL="$REPO/.claude/skills/verify-nepalkit"
+ROOT="$REPO/build/verify"
+DERIVED="$ROOT/DerivedData"
+BUILT_APP="$DERIVED/Build/Products/Debug/NepalKit.app"
+AX="$ROOT/bin/nkv-ax"
+VERIFY_ID="com.dibas.NepalKit.verify"
+CONTAINER="$HOME/Library/Containers/$VERIFY_ID"
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+
+# Data that isn't the copy's: the release app's, and what unsandboxed Debug
+# builds share. The copy must never open or change any of it.
+REAL_PATHS=(
+    "$HOME/Library/Group Containers/CA89X9954L.com.dibas.NepalKit"
+    "$HOME/Library/Containers/com.dibas.NepalKit.NepalKit"
+    "$HOME/Library/Application Support/NepalKit"
+    "$HOME/Library/Preferences/com.dibas.NepalKit.NepalKit.plist"
+    "$HOME/Library/Preferences/CA89X9954L.com.dibas.NepalKit.plist"
+    "$HOME/Library/Preferences/$VERIFY_ID.plist"
+)
+
+die() { echo "nkv: $*" >&2; exit 1; }
+
+usage() {
+    cat <<'EOF'
+nkv build [--ref <tag>]        unsigned Debug build into build/verify, plus the AX helper;
+                               --ref builds a released version, for an upgrade test
+nkv launch [--ref <tag>] [--keep]
+                               start an isolated copy; prints the run id when it is ready.
+                               --ref runs that version's build; --keep starts on the data
+                               the last stop --keep left, as an update would
+nkv doctor                     read-only: is the current instance ours, isolated and drivable?
+nkv ax <command> [args]        drive the current instance (nkv ax help lists commands)
+nkv open-url <nepalkit://...>  hand a link to the current instance only
+nkv shot <name>                AX tree + a PNG of each on-screen window and the menu bar item
+nkv note <name> <text>         write a text artifact into the evidence dir
+nkv prefs                      print the instance's own settings (both plists)
+nkv mcp <json-rpc> [...]       run the copy's nepalkit-mcp with an initialize, then these requests
+nkv paths                      print the run's app, store, settings and evidence paths
+nkv stop [--keep] [run-id]     quit the instance, unregister and delete the copy; evidence stays.
+                               --keep leaves its settings and data for launch --keep
+EOF
+}
+
+current_run() {
+    [[ -L "$ROOT/current" ]] || die "no current run; start one with: nkv launch"
+    local run
+    run="$(cd "$ROOT/current" && pwd -P)"
+    echo "$run"
+}
+
+run_pid() { cat "$1/pid"; }
+
+alive() { kill -0 "$1" 2>/dev/null; }
+
+ensure_ax() {
+    if [[ ! -x "$AX" || "$SKILL/scripts/nkv-ax.swift" -nt "$AX" ]]; then
+        mkdir -p "$ROOT/bin"
+        swiftc -O -o "$AX" "$SKILL/scripts/nkv-ax.swift"
+    fi
+}
+
+# cfprefsd keeps a domain cached after its plist is deleted and hands the old
+# values to the next launch, so clear the copy's settings through it first.
+forget_prefs() {
+    local prefs="$CONTAINER/Data/Library/Preferences" domain
+    for domain in CA89X9954L.com.dibas.NepalKit "$VERIFY_ID"; do
+        defaults delete "$prefs/$domain" >/dev/null 2>&1 || true
+    done
+}
+
+newest_source() {
+    find "$REPO/NepalKit" "$REPO/NepalKitCore/Sources" "$REPO/NepalKitStore/Sources" "$REPO/NepalKitTools/Sources" \
+        "$REPO/NepalKitMCP/Sources" "$REPO/NepalKit.xcodeproj/project.pbxproj" -type f -not -name .DS_Store \
+        -exec stat -f '%m %N' {} + | sort -rn | head -1
+}
+
+# A released version's build: its source is exported from the tag, never checked out here.
+ref_app() { echo "$ROOT/refs/$1/DerivedData/Build/Products/Debug/NepalKit.app"; }
+
+cmd_build() {
+    local ref="" project="$REPO/NepalKit.xcodeproj" derived="$DERIVED" log="$ROOT/build.log"
+    if [[ "${1:-}" == --ref ]]; then
+        ref="${2:?nkv build --ref needs a tag, such as v1.8.1}"
+        git -C "$REPO" rev-parse --verify -q "$ref^{commit}" >/dev/null || die "no tag or commit $ref"
+        local src="$ROOT/refs/$ref/src"
+        if [[ ! -d "$src" ]]; then
+            mkdir -p "$src"
+            git -C "$REPO" archive "$ref" | tar -x -C "$src"
+        fi
+        project="$src/NepalKit.xcodeproj" derived="$ROOT/refs/$ref/DerivedData" log="$ROOT/refs/$ref/build.log"
+    fi
+    mkdir -p "$ROOT"
+    echo "==> xcodebuild (unsigned Debug${ref:+, $ref}) -> $derived; log: $log"
+    if ! xcodebuild -project "$project" -scheme NepalKit -configuration Debug \
+        -destination 'platform=macOS,arch=arm64' -derivedDataPath "$derived" \
+        -onlyUsePackageVersionsFromResolvedFile CODE_SIGNING_ALLOWED=NO build >"$log" 2>&1; then
+        grep -E 'error:' "$log" | head -20 >&2
+        die "build failed; see $log"
+    fi
+    ensure_ax
+    echo "==> built $derived/Build/Products/Debug/NepalKit.app"
+}
+
+cmd_launch() {
+    local ref="" keep=0 source_app="$BUILT_APP"
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --ref) ref="${2:?nkv launch --ref needs a tag}"; source_app="$(ref_app "$ref")"; shift 2 ;;
+            --keep) keep=1; shift ;;
+            *) die "unknown launch option $1" ;;
+        esac
+    done
+    [[ -d "$source_app" ]] || die "no build at $source_app; run: nkv build${ref:+ --ref $ref}"
+    if (( keep )); then
+        [[ -f "$ROOT/kept" ]] || die "no data kept; end the earlier run with nkv stop --keep"
+    fi
+    ensure_ax
+    "$AX" 1 trusted >/dev/null || die "this shell's host app lacks Accessibility; grant it in System Settings > Privacy & Security"
+    if [[ -L "$ROOT/current" ]]; then
+        local old
+        old="$(current_run)"
+        if [[ -f "$old/pid" ]] && alive "$(run_pid "$old")"; then
+            die "run $(basename "$old") (pid $(run_pid "$old")) is still up; drive it, or nkv stop it first"
+        fi
+        echo "nkv: the last run $(basename "$old") is dead; cleaning it up first" >&2
+        cmd_stop "$(basename "$old")"
+    fi
+
+    local id run app evidence
+    id="$(date +%Y%m%d-%H%M%S)"
+    run="$ROOT/runs/$id"
+    app="$run/NepalKit.app"
+    evidence="$ROOT/evidence/$id"
+    # macOS keeps the container's own metadata file; Data holds everything the app wrote.
+    if (( ! keep )); then
+        forget_prefs
+        rm -rf "$CONTAINER/Data" 2>/dev/null || true
+        [[ ! -e "$CONTAINER/Data" ]] || die "cannot clear $CONTAINER/Data from an earlier run, so this one would not start fresh"
+    fi
+    rm -f "$ROOT/kept"
+    mkdir -p "$run" "$evidence"
+
+    ditto "$source_app" "$app"
+    # Its own bundle ID keeps the copy's login item, notifications, privacy
+    # grants and container apart from the release app's. The widget extension
+    # would register under the release ID, so the copy drops it. Sandboxed
+    # without the App Group, everything it writes stays in $CONTAINER.
+    /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $VERIFY_ID" "$app/Contents/Info.plist"
+    rm -rf "$app/Contents/PlugIns/NepalKitWidgetsExtension.appex"
+    codesign --force --deep --sign - "$app" >/dev/null 2>&1
+    codesign --force --sign - --entitlements "$SKILL/scripts/verify.entitlements" "$app" >/dev/null 2>&1
+
+    touch "$run/launched-at"
+    ln -sfn "runs/$id" "$ROOT/current"
+    { echo "run $id"; echo "built $(stat -f '%Sm' "$source_app/Contents/MacOS/NepalKit")"
+      echo "commit ${ref:-$(git -C "$REPO" rev-parse --short HEAD)}"; (( keep )) && echo "data kept from the last run"; } >"$evidence/run.txt"
+    [[ -n "$ref" ]] && echo "$ref" >"$run/ref"
+
+    # Argument-domain defaults: launch must not register a login item or start
+    # Sparkle's checks. The container is fresh, so the Welcome window shows.
+    open -n -g "$app" --args -loginItemConfigured YES -SUEnableAutomaticChecks NO
+
+    local pid=""
+    for _ in $(seq 1 40); do
+        pid="$(pgrep -f "^$app/Contents/MacOS/NepalKit" | head -1 || true)"
+        [[ -n "$pid" ]] && break
+        sleep 0.25
+    done
+    [[ -n "$pid" ]] || die "the copy did not start; nkv stop $id cleans up"
+    echo "$pid" >"$run/pid"
+
+    local title=""
+    for _ in $(seq 1 60); do
+        title="$("$AX" "$pid" statusitem 2>/dev/null || true)"
+        [[ -n "$title" ]] && break
+        sleep 0.5
+    done
+    [[ -n "$title" ]] || die "pid $pid never showed its status item; nkv stop $id cleans up"
+    # A fresh copy of this build always welcomes; no Welcome means it found an
+    # earlier run's settings. Kept data and older versions are the caller's to check.
+    if [[ -z "$ref" ]] && (( ! keep )); then
+        "$AX" "$pid" wait AXWindow onboarding 5 >/dev/null 2>&1 ||
+            die "pid $pid started without the Welcome window, so it has an earlier run's settings; nkv stop $id, then launch again"
+    fi
+    echo "ready: run $id, pid $pid, menu bar \"$title\""
+    echo "evidence: $evidence"
+}
+
+cmd_doctor() {
+    local run pid app ok=1
+    run="$(current_run)"
+    pid="$(run_pid "$run")"
+    app="$run/NepalKit.app"
+    echo "run      $(basename "$run")"
+    if alive "$pid"; then echo "pid      $pid (alive)"; else echo "pid      $pid DEAD"; ok=0; fi
+    local exe
+    exe="$(ps -o comm= -p "$pid" 2>/dev/null || true)"
+    if [[ "$exe" == "$app/Contents/MacOS/NepalKit" ]]; then echo "binary   ours: $exe"; else echo "binary   NOT OURS: '$exe'"; ok=0; fi
+    local bid
+    bid="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")"
+    if [[ "$bid" == "$VERIFY_ID" ]]; then echo "bundle   $bid"; else echo "bundle   WRONG: $bid"; ok=0; fi
+    if codesign -d --entitlements - "$app" 2>/dev/null | grep -q 'app-sandbox'; then
+        echo "sandbox  on, no App Group"
+    else
+        echo "sandbox  OFF: the copy can reach shared data"; ok=0
+    fi
+    if "$AX" "$pid" trusted >/dev/null; then echo "ax       trusted"; else echo "ax       NOT TRUSTED"; ok=0; fi
+    local title
+    title="$("$AX" "$pid" statusitem 2>/dev/null || true)"
+    if [[ -n "$title" ]]; then echo "menu bar \"$title\""; else echo "menu bar no status item"; ok=0; fi
+    echo "windows"; "$AX" "$pid" windows 2>/dev/null | sed 's/^/         /' || true
+
+    local files store
+    files="$(lsof -Fn -p "$pid" 2>/dev/null | sed -n 's/^n//p')"
+    store="$(echo "$files" | grep -m1 'NepalKit\.store$' || true)"
+    if [[ -z "$store" ]]; then
+        echo "store    none: the sandbox refuses the App Group path, so events and family clocks are off in this copy"
+    elif [[ "$store" == "$CONTAINER/"* ]]; then
+        echo "store    $store"
+    else
+        echo "store    OPEN OUTSIDE THE COPY'S CONTAINER: $store"; ok=0
+    fi
+    local leaked=""
+    for p in "${REAL_PATHS[@]}"; do
+        leaked+="$(echo "$files" | grep -F "$p" || true)"
+    done
+    if [[ -n "$leaked" ]]; then echo "open     SHARED DATA OPEN:"; echo "$leaked" | sed 's/^/         /'; ok=0; else echo "open     nothing outside its container"; fi
+    local p touched="" unknown=""
+    for p in "${REAL_PATHS[@]}"; do
+        [[ -e "$p" ]] || continue
+        if ! ls "$p" >/dev/null 2>&1; then unknown+="$p"$'\n'; continue; fi
+        touched+="$(find "$p" -newer "$run/launched-at" -print 2>/dev/null || true)"
+    done
+    if [[ -n "$touched" ]]; then echo "changed  SINCE LAUNCH (the release app may have done it; check before going on):"; echo "$touched" | sed 's/^/         /'; ok=0
+    else echo "changed  no readable shared data changed since launch"; fi
+    if [[ -n "$unknown" ]]; then echo "unknown  macOS won't let this shell read these, so only lsof covers them:"; printf '%s' "$unknown" | sed 's/^/         /'; fi
+    # sfltool dumpbtm can stop to ask for an admin password, so doctor can't check Login Items unattended.
+    echo "login    not checked: launch passes -loginItemConfigured YES, so only turning Open at login on registers one"
+
+    local newest built
+    newest="$(newest_source)"
+    built="$(stat -f %m "$BUILT_APP/Contents/MacOS/NepalKit")"
+    if [[ -f "$run/ref" ]]; then
+        echo "build    $(cat "$run/ref"), built from that tag"
+    elif [[ "${newest%% *}" -gt "$built" ]]; then
+        echo "build    STALE: ${newest#* } is newer than the build; nkv build, then relaunch"
+        ok=0
+    else
+        echo "build    current with the sources"
+    fi
+    local others
+    others="$(pgrep -fl 'NepalKit.app/Contents/MacOS/NepalKit' | grep -v "^$pid " || true)"
+    if [[ -n "$others" ]]; then echo "others   (never drive these)"; echo "$others" | sed 's/^/         /'; fi
+    if [[ "$ok" == 1 ]]; then echo "doctor: OK"; else echo "doctor: PROBLEMS above"; return 1; fi
+}
+
+cmd_ax() {
+    if [[ "${1:-help}" == help ]]; then sed -n '/^\/\/   nkv-ax/s|^//   nkv-ax <pid> |nkv ax |p' "$SKILL/scripts/nkv-ax.swift"; return; fi
+    local run pid
+    run="$(current_run)"
+    pid="$(run_pid "$run")"
+    alive "$pid" || die "pid $pid is gone; nkv stop, then nkv launch"
+    ensure_ax
+    "$AX" "$pid" "$@"
+}
+
+cmd_open_url() {
+    local run
+    run="$(current_run)"
+    [[ "${1:-}" == nepalkit://* ]] || die "usage: nkv open-url nepalkit://calendar/2083-9-3 | nepalkit://converter"
+    alive "$(run_pid "$run")" || die "the instance is gone"
+    open -a "$run/NepalKit.app" "$1"
+}
+
+cmd_shot() {
+    local run pid name evidence
+    run="$(current_run)"
+    pid="$(run_pid "$run")"
+    name="${1:?usage: nkv shot <name>}"
+    evidence="$ROOT/evidence/$(basename "$run")"
+    mkdir -p "$evidence"
+    "$AX" "$pid" tree >"$evidence/$name.ax.txt" 2>&1 || true
+    local count=0
+    while read -r id _; do
+        [[ -n "$id" ]] || continue
+        screencapture -x -o -l "$id" "$evidence/$name-$id.png" && count=$((count + 1))
+    done < <("$AX" "$pid" windowids)
+    # The menu bar text is not exposed over AX (its AX title is the spoken date), so photograph it.
+    local box
+    if box="$("$AX" "$pid" statusframe 2>/dev/null)" && screencapture -x -R"$box" "$evidence/$name-menubar.png"; then
+        count=$((count + 1))
+    fi
+    echo "$evidence/$name.ax.txt and $count PNG(s), the menu bar item included"
+}
+
+cmd_note() {
+    local run evidence
+    run="$(current_run)"
+    evidence="$ROOT/evidence/$(basename "$run")"
+    printf '%s\n' "${2:?usage: nkv note <name> <text>}" >"$evidence/${1}.txt"
+    echo "$evidence/$1.txt"
+}
+
+cmd_prefs() {
+    current_run >/dev/null
+    local plist shown=0
+    for plist in "$CONTAINER/Data/Library/Preferences"/*.plist; do
+        [[ -f "$plist" && ! -L "$plist" && "$(basename "$plist")" != com.apple.* ]] || continue
+        # Through cfprefsd: the file on disk can lag a change by seconds.
+        echo "== $(basename "$plist")"; defaults export "${plist%.plist}" - | plutil -p -; shown=1
+    done
+    if [[ "$shown" == 0 ]]; then echo "no settings written yet"; fi
+}
+
+cmd_mcp() {
+    local run helper
+    run="$(current_run)"
+    helper="$run/NepalKit.app/Contents/Helpers/nepalkit-mcp"
+    [[ "$#" -gt 0 ]] || die 'usage: nkv mcp '\''{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"ad_to_bs","arguments":{"date":"2026-12-18"}}}'\'''
+    {
+        echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"nkv","version":"1"}}}'
+        echo '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+        printf '%s\n' "$@"
+    } | "$helper"
+}
+
+cmd_paths() {
+    local run
+    run="$(current_run)"
+    echo "app      $run/NepalKit.app"
+    echo "store    $CONTAINER/Data/Library/Application Support/NepalKit/NepalKit.store"
+    echo "prefs    $CONTAINER/Data/Library/Preferences/"
+    echo "evidence $ROOT/evidence/$(basename "$run")"
+}
+
+cmd_stop() {
+    local run keep=0
+    if [[ "${1:-}" == --keep ]]; then keep=1; shift; fi
+    if [[ -n "${1:-}" ]]; then run="$ROOT/runs/$1"; else run="$(current_run)"; fi
+    [[ -d "$run" ]] || die "no run at $run"
+    if [[ -f "$run/pid" ]]; then
+        local pid
+        pid="$(run_pid "$run")"
+        if alive "$pid" && [[ "$(ps -o comm= -p "$pid")" == "$run/NepalKit.app/Contents/MacOS/NepalKit" ]]; then
+            kill -TERM "$pid"
+            for _ in $(seq 1 20); do alive "$pid" || break; sleep 0.25; done
+            alive "$pid" && kill -KILL "$pid"
+        fi
+    fi
+    if [[ -d "$run/NepalKit.app" ]]; then
+        "$REPO/scripts/unregister-launchservices.sh" "$run/NepalKit.app" >/dev/null 2>&1 \
+            || "$LSREGISTER" -u "$run/NepalKit.app" >/dev/null 2>&1 || true
+    fi
+    rm -rf "$run"
+    # LaunchServices can record the copy again while it quits; once the files are gone nothing can.
+    "$LSREGISTER" -u "$run/NepalKit.app" >/dev/null 2>&1 || true
+    local dump
+    dump="$("$LSREGISTER" -dump 2>/dev/null || true)"
+    if grep -qF "$run/NepalKit.app" <<<"$dump"; then
+        echo "nkv: LaunchServices still lists $run/NepalKit.app; run $LSREGISTER -u on it" >&2
+    fi
+    if [[ -L "$ROOT/current" && ! -e "$ROOT/current" ]]; then rm "$ROOT/current"; fi
+    if (( keep )); then
+        touch "$ROOT/kept"
+        echo "kept $CONTAINER/Data for nkv launch --keep"
+    else
+        rm -f "$ROOT/kept"
+        forget_prefs
+        rm -rf "$CONTAINER/Data" 2>/dev/null || true
+        [[ ! -e "$CONTAINER/Data" ]] || echo "nkv: could not remove $CONTAINER/Data; the next launch will refuse until it is gone" >&2
+    fi
+    echo "stopped $(basename "$run"); evidence kept in $ROOT/evidence/$(basename "$run")"
+}
+
+case "${1:-help}" in
+    build) shift; cmd_build "$@" ;;
+    launch) shift; cmd_launch "$@" ;;
+    doctor) shift; cmd_doctor "$@" ;;
+    ax) shift; cmd_ax "$@" ;;
+    open-url) shift; cmd_open_url "$@" ;;
+    shot) shift; cmd_shot "$@" ;;
+    note) shift; cmd_note "$@" ;;
+    prefs) shift; cmd_prefs "$@" ;;
+    mcp) shift; cmd_mcp "$@" ;;
+    paths) shift; cmd_paths "$@" ;;
+    stop) shift; cmd_stop "$@" ;;
+    help | -h | --help) usage ;;
+    *) usage >&2; exit 2 ;;
+esac

@@ -33,6 +33,8 @@ public struct CalendarDataset: Sendable {
     /// rows do not convert, and Gregorian→BS stops at the first one. Later
     /// rows' start offsets still include their sums.
     let validYears: Set<Int>
+    let yearEnds: [Int]
+    let convertibleDays: Int
 
     /// Builds a dataset. Traps unless every year in `supportedRange` has a
     /// twelve-month row.
@@ -52,17 +54,22 @@ public struct CalendarDataset: Sendable {
         self.supportedRange = supportedRange
         var starts: [Int: Int] = [:]
         var valid: Set<Int> = []
+        var ends: [Int] = []
+        var convertible: Int?
         var cursor = 0
         for year in supportedRange {
             starts[year] = cursor
             guard let lengths = years[year], lengths.count == 12 else {
                 preconditionFailure("CalendarDataset \(version): supported-range year \(year) does not have a twelve-month row")
             }
-            if lengths.allSatisfy({ $0 >= 1 }) { valid.insert(year) }
+            if lengths.allSatisfy({ $0 >= 1 }) { valid.insert(year) } else if convertible == nil { convertible = cursor }
             cursor += lengths.reduce(0, +)
+            ends.append(cursor)
         }
         self.yearStartIndices = starts
         self.validYears = valid
+        self.yearEnds = ends
+        self.convertibleDays = convertible ?? cursor
     }
 
     /// The twelve month lengths of a Bikram Sambat year, or nil if the table

@@ -4,54 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NepalKit</title>
-<meta name="description" content="Today's Bikram Sambat date in your Mac's menu bar, with a month calendar, festivals and public holidays, Nepal Time, date conversion, and Siri and Shortcuts actions.">
-<meta name="theme-color" content="#DC143C">
+<meta name="description" content="The Bikram Sambat date in your Mac's menu bar and on your Apple Watch, with a calendar, festivals, public holidays, tithi, Nepal Time, family clocks and date conversion.">
+<meta name="theme-color" content="#D70015">
 <meta property="og:type" content="website">
 <meta property="og:title" content="NepalKit">
-<meta property="og:description" content="Today's Bikram Sambat date in your Mac's menu bar. Click it to see the month, with festivals and public holidays marked.">
+<meta property="og:description" content="The Bikram Sambat date in your Mac's menu bar and on your Apple Watch, with festivals, holidays and tithi.">
 <meta property="og:url" content="https://dibas-np.github.io/NepalKit/">
 <meta property="og:image" content="https://dibas-np.github.io/NepalKit/img/popover.png">
 <meta property="og:image:alt" content="NepalKit's Today view with the Bikram Sambat month grid">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' rx='230' fill='%23C71236'/%3E%3Crect x='262' y='252' width='500' height='520' rx='64' fill='%23fff'/%3E%3Crect x='360' y='192' width='44' height='110' rx='22' fill='%23fff'/%3E%3Crect x='620' y='192' width='44' height='110' rx='22' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
+  /* Apple's system colours. Red text and red buttons use the system red's
+     Increase Contrast shade, which reads at 4.5:1 or better with white. */
   :root {
-    --bg: #fbfaf9;
-    --surface: #ffffff;
-    --text: #1d1d1f;
-    --muted: #5f5f66;
-    --line: #e7e3e1;
-    --accent: #c71236;
-    --button: #c71236;
-    --button-ink: #ffffff;
-    --code-bg: #f3efee;
-    --shadow: 0 1px 2px rgb(29 29 31 / .04), 0 8px 24px rgb(29 29 31 / .06);
+    color-scheme: light dark;
+    --bg: #f2f2f7;
+    --text: #000000;
+    --muted: #6c6c70;
+    --muted-solid: #6c6c70;
+    --separator: #3c3c4329;
+    --red: #d70015;
+    --red-text: #d70015;
+    --glass: rgb(255 255 255 / .62);
+    --glass-edge: rgb(255 255 255 / .7);
+    --glass-shadow: 0 1px 1px rgb(0 0 0 / .04), 0 10px 30px rgb(0 0 0 / .08);
+    --code: rgb(118 118 128 / .12);
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #141214;
-      --surface: #1d1a1c;
-      --text: #f2f0f1;
-      --muted: #a8a3a6;
-      --line: #322d30;
-      --accent: #ff6b82;
-      --button: #dc143c;
-      --button-ink: #ffffff;
-      --code-bg: #262124;
-      --shadow: none;
+    :root {
+      --bg: #000000;
+      --text: #ffffff;
+      --muted: #ebebf599;
+      --muted-solid: #aeaeb2;
+      --separator: #54545899;
+      --red-text: #ff6961;
+      --glass: rgb(44 44 46 / .6);
+      --glass-edge: rgb(255 255 255 / .12);
+      --glass-shadow: 0 10px 30px rgb(0 0 0 / .5);
+      --code: rgb(118 118 128 / .24);
     }
-  }
-  :root[data-theme="dark"] {
-    --bg: #141214;
-    --surface: #1d1a1c;
-    --text: #f2f0f1;
-    --muted: #a8a3a6;
-    --line: #322d30;
-    --accent: #ff6b82;
-    --button: #dc143c;
-    --button-ink: #ffffff;
-    --code-bg: #262124;
-    --shadow: none;
   }
 
   * { box-sizing: border-box; }
@@ -60,233 +54,302 @@
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    font: 17px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   }
-  a { color: var(--accent); text-underline-offset: .15em; }
+  a { color: var(--red-text); text-underline-offset: .15em; }
   img { max-width: 100%; height: auto; }
-  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  :focus-visible { outline: 3px solid var(--red-text); outline-offset: 3px; border-radius: 8px; }
   .visually-hidden {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
   }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
 
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+  /* Liquid Glass: translucent, blurred surfaces over the page. */
+  .glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-shadow);
+  }
+
+  .bar { position: sticky; top: 12px; z-index: 10; margin-top: 12px; }
+  .bar nav {
+    display: flex; align-items: center; gap: 20px; padding: 10px 12px 10px 18px;
+    border-radius: 999px; font-size: .95rem;
+  }
+  .bar .name { font-weight: 600; color: var(--text); text-decoration: none; margin-right: auto; }
+  .bar a.link { color: var(--text); text-decoration: none; }
+  .bar a.link:hover { color: var(--red-text); }
+
+  .button {
+    display: inline-block; padding: 12px 22px; border-radius: 999px;
+    background: var(--red); color: #ffffff; font-weight: 600; text-decoration: none;
+  }
+  .button.small { padding: 7px 16px; font-size: .9rem; }
+  .button.glass { background: var(--glass); color: var(--text); }
+  .button:hover { filter: brightness(1.08); }
 
   header.hero {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 56px; align-items: center;
-    padding-top: 80px; padding-bottom: 72px;
+    padding-top: 72px; padding-bottom: 72px;
   }
-  .icon { width: 80px; height: 80px; filter: drop-shadow(0 6px 16px rgb(122 10 38 / .25)); }
-  h1 { font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1.02; letter-spacing: -0.03em; margin: 20px 0 14px; }
+  .icon { width: 84px; height: 84px; }
+  h1 { font-size: clamp(2.6rem, 6vw, 4.2rem); line-height: 1.02; letter-spacing: -0.03em; margin: 20px 0 14px; }
+  .wordmark { margin: -6px 0 14px; color: var(--muted); font-size: 1.05rem; }
   .tagline { font-size: clamp(1.15rem, 2.4vw, 1.4rem); line-height: 1.4; color: var(--muted); max-width: 26em; margin: 0; text-wrap: balance; }
-
   .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 32px 0 14px; }
-  .button {
-    display: inline-block; padding: 12px 22px; border-radius: 999px;
-    background: var(--button); color: var(--button-ink);
-    font-weight: 600; text-decoration: none;
-  }
-  .button:hover { filter: brightness(1.08); }
-  .button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
   .requirements { color: var(--muted); font-size: .9rem; margin: 0; }
-
   .brew {
     display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; max-width: 100%;
-    padding: 10px 14px; border-radius: 10px; background: var(--code-bg);
+    padding: 8px 8px 8px 14px; border-radius: 14px; background: var(--code);
     font: 14px/1.4 ui-monospace, "SF Mono", Menlo, monospace;
   }
   .brew code { white-space: nowrap; min-width: 0; overflow-x: auto; }
   .brew button {
-    flex: none; font: inherit; font-size: 12px; border: 1px solid var(--line); background: var(--surface);
-    color: var(--muted); border-radius: 6px; padding: 3px 8px; cursor: pointer;
+    flex: none; font: inherit; font-size: 12px; border: 0; border-radius: 999px; padding: 5px 12px;
+    background: var(--glass); color: var(--text); cursor: pointer;
   }
+  .shot { display: block; width: 340px; border-radius: 22px; box-shadow: 0 24px 60px rgb(0 0 0 / .25); }
 
-  .shot { display: block; width: 340px; border-radius: 14px; box-shadow: 0 24px 60px rgb(0 0 0 / .22); }
-
-  section { padding: 72px 0; border-top: 1px solid var(--line); }
-  h2 { font-size: clamp(1.6rem, 3.5vw, 2.1rem); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 10px; }
-  .lede { color: var(--muted); margin: 0 0 32px; max-width: 38em; }
-
-  .grid { display: grid; gap: 16px; }
+  section { padding: 64px 0; }
+  h2 { font-size: clamp(1.7rem, 3.6vw, 2.3rem); line-height: 1.12; letter-spacing: -0.02em; margin: 0 0 10px; }
+  .lede { color: var(--muted); margin: 0 0 28px; max-width: 40em; }
+  .grid { display: grid; gap: 14px; }
   .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 22px 24px; box-shadow: var(--shadow); }
+  .card { border-radius: 22px; padding: 22px 22px 24px; }
   .card h3 { font-size: 1.05rem; margin: 0 0 6px; }
   .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .eyebrow { font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--red-text); margin: 0 0 8px; }
 
   .watch { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; }
   .watch-shots { display: flex; gap: 16px; }
-  .watch-shots img { width: 170px; border-radius: 28px; }
+  .watch-shots img { width: 170px; border-radius: 36px; }
+  .phrases { list-style: none; margin: 0 0 24px; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .phrases li { border-radius: 22px 22px 22px 6px; padding: 10px 18px; font-size: 1.1rem; }
+  ul.plain { padding-left: 1.2em; margin: 0; color: var(--muted); }
+  ul.plain li { margin: 4px 0; }
+  .note { margin: 20px 0 0; font-size: .9rem; color: var(--muted); }
+
+  footer { padding: 32px 0 48px; color: var(--muted-solid); font-size: .9rem; border-top: 1px solid var(--separator); }
+  footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 12px; }
+  footer a { color: var(--muted-solid); }
+
   @media (max-width: 860px) {
-    header.hero { grid-template-columns: minmax(0, 1fr); gap: 48px; padding-top: 56px; text-align: center; }
+    header.hero { grid-template-columns: minmax(0, 1fr); gap: 48px; padding-top: 48px; text-align: center; }
     .shot { margin: 0 auto; }
     .tagline { margin: 0 auto; }
     .cta { justify-content: center; }
     .grid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 600px) {
-    .grid.two, .grid.three { grid-template-columns: minmax(0, 1fr); }
+    .bar a.link { display: none; }
   }
   @media (max-width: 720px) {
     .watch { grid-template-columns: 1fr; }
     .watch-shots { justify-content: center; }
     .watch-shots img { width: calc(50% - 8px); max-width: 170px; }
   }
-
-  .phrases { list-style: none; margin: 0 0 24px; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-  .phrases li {
-    background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
-    border-radius: 20px 20px 20px 6px; padding: 10px 18px; font-size: 1.1rem;
+  @media (max-width: 600px) {
+    .grid.two, .grid.three { grid-template-columns: minmax(0, 1fr); }
   }
-  ul.plain { padding-left: 1.2em; margin: 0; color: var(--muted); }
-  ul.plain li { margin: 4px 0; }
-  .note { margin: 20px 0 0; font-size: .9rem; color: var(--muted); }
-
-  footer { padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
-  footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 12px; }
-  footer a { color: var(--muted); }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg); border-color: var(--separator); }
+  }
 </style>
 </head>
 <body>
+<div class="bar wrap">
+  <nav class="glass" aria-label="Site">
+    <a class="name" href="#">NepalKit</a>
+    <a class="link" href="#mac">Mac</a>
+    <a class="link" href="#watch">Apple Watch</a>
+    <a class="link" href="#siri">Siri</a>
+    <a class="link" href="#data">Data</a>
+    <a class="button small" href="https://github.com/dibas-np/NepalKit/releases/latest">Download</a>
+  </nav>
+</div>
+
 <header class="hero wrap">
   <div>
-  <svg class="icon" viewBox="0 0 1024 1024" role="img" aria-label="NepalKit app icon">
-    <defs>
-      <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#DC143C"/>
-        <stop offset="1" stop-color="#7A0A26"/>
-      </linearGradient>
-    </defs>
-    <rect width="1024" height="1024" rx="230" fill="url(#bg)"/>
-    <rect x="262" y="252" width="500" height="520" rx="64" fill="#fff"/>
-    <rect x="360" y="192" width="44" height="110" rx="22" fill="#fff"/>
-    <rect x="620" y="192" width="44" height="110" rx="22" fill="#fff"/>
-    <path fill="#C71236" d="m 417.68004,516.88 c 0,15.12 37.44,57.24 51.84,57.24 13.68,0 19.08,-6.84 19.08,-20.16 v -31.68 h 66.24 V 647.2 h 41.04 V 452.8 h 29.16 v -40.68 h -226.08 v 40.68 h 155.88 v 36.36 h -111.6 c -16.56,0 -25.56,16.2 -25.56,27.72 z M 587.9598,411.76 499.3998,316 l -27.36,21.24 79.56,74.52 z"/>
-  </svg>
-  <h1>NepalKit</h1>
-  <p class="tagline">Today's Bikram Sambat date in your Mac's menu bar. Click it to see the month, with festivals and public holidays marked.</p>
-
-  <div class="cta">
-    <a class="button" href="https://github.com/dibas-np/NepalKit/releases/latest">Download for Mac</a>
-    <a class="button ghost" href="https://github.com/dibas-np/NepalKit">View on GitHub</a>
+    <img class="icon" src="favicon.svg" width="84" height="84" alt="NepalKit app icon: a calendar page showing 1 Poush">
+    <h1>NepalKit</h1>
+    <p class="wordmark" lang="ne">नेपाली पात्रो, म्याक र घडीमा</p>
+    <p class="tagline">The Bikram Sambat date in your Mac's menu bar and on your wrist, with festivals, holidays, tithi and your family's time.</p>
+    <div class="cta">
+      <a class="button" href="https://github.com/dibas-np/NepalKit/releases/latest">Download for Mac</a>
+      <a class="button glass" href="https://github.com/dibas-np/NepalKit">View on GitHub</a>
+    </div>
+    <p class="requirements">Free and open source · macOS 26.6 or later</p>
+    <div class="brew">
+      <code id="brew-cmd">brew install --cask dibas-np/tap/nepalkit</code>
+      <button type="button" id="copy">Copy</button>
+      <span id="copy-status" class="visually-hidden" role="status" aria-live="polite"></span>
+    </div>
   </div>
-  <p class="requirements">Free and open source · macOS 26.6 or later</p>
-
-  <div class="brew">
-    <code id="brew-cmd">brew install --cask dibas-np/tap/nepalkit</code>
-    <button type="button" id="copy">Copy</button>
-    <span id="copy-status" class="visually-hidden" role="status" aria-live="polite"></span>
-  </div>
-  </div>
-
   <img class="shot" src="img/popover.png" width="340" height="440"
-       alt="NepalKit's Today view: 25 Ashoj 2083 in Devanagari, marked as Ghatasthapana and a public holiday, above the month grid with Gregorian dates, festival dots, and Saturdays and holidays in red">
+       alt="NepalKit's Today view: the Bikram Sambat date in Devanagari above the month grid, with festival dots and Saturdays and holidays in red">
 </header>
 
 <main>
-  <section>
+  <section id="mac">
     <div class="wrap">
-      <h2>Click the date to see the month</h2>
-      <p class="lede">Click the menu-bar date for today's Bikram Sambat date above a month grid, with each day's Gregorian date beneath it.</p>
-      <div class="grid two">
-        <div class="card">
-          <h3>Festivals and national days</h3>
-          <p>A dot marks each festival and national day of 2083, taken from Nepal's national Panchanga. The names of today's festivals appear under the date.</p>
-        </div>
-        <div class="card">
-          <h3>Public holidays in red</h3>
-          <p>Nationwide public holidays from the Nepal Gazette are red, like Saturdays. A day's details also name holidays for a community, region, or group.</p>
-        </div>
-        <div class="card">
-          <h3>Details for any day</h3>
-          <p>Click a day to see it in both calendars and how far it is from today. Copy it, or add it to your calendar as an all-day event.</p>
-        </div>
-        <div class="card">
-          <h3>Change months</h3>
-          <p>Click the arrows, press the left and right arrow keys, or scroll over the grid. The title also shows which Gregorian months the Bikram Sambat month overlaps.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap">
-      <h2>More in the Mac app</h2>
-      <p class="lede">NepalKit runs in the menu bar and has no Dock icon.</p>
+      <p class="eyebrow">Menu bar</p>
+      <h2>Today, at a glance</h2>
+      <p class="lede">Click the date in the menu bar for today in both calendars, the tithi, Nepal Time, sunrise and sunset in Kathmandu, and what's coming up.</p>
       <div class="grid three">
-        <div class="card">
-          <h3>Choose the menu-bar format</h3>
-          <p>Add the weekday, the year, and the time, in 12- or 24-hour form, with or without seconds. Settings shows a live preview.</p>
+        <div class="card glass">
+          <h3>Today</h3>
+          <p>The date card names today's festivals and holidays. The tithi, nakshatra and sunrise are computed from the Sun and Moon at Kathmandu.</p>
         </div>
-        <div class="card">
-          <h3>Nepal Time</h3>
-          <p>A live UTC+5:45 clock, with your Mac's time beside it when the two differ. Today follows Nepal Time by default. If you choose your Mac's time zone instead, the two clocks swap places.</p>
+        <div class="card glass">
+          <h3>Month, converter and clocks</h3>
+          <p>Switch to the month grid, convert a date, or see Nepal Time beside your family's clocks, all in the same popover.</p>
         </div>
-        <div class="card">
-          <h3>Date conversion</h3>
-          <p>Convert between Bikram Sambat and Gregorian dates. The day picker offers only the days the chosen month has.</p>
-        </div>
-        <div class="card">
-          <h3>Digits and names</h3>
-          <p>Latin or Devanagari digits, with Nepali or transliterated month and weekday names.</p>
-        </div>
-        <div class="card">
-          <h3>Siri and Shortcuts</h3>
-          <p>Ask Siri for today's, tomorrow's, or yesterday's date, or convert dates in either direction from Shortcuts.</p>
-        </div>
-        <div class="card">
-          <h3>Works offline</h3>
-          <p>NepalKit needs no account and collects no analytics or telemetry. It uses the network only to check for updates.</p>
+        <div class="card glass">
+          <h3>Your format</h3>
+          <p>Add the weekday, year and time to the menu bar, in Latin or Devanagari digits, with Nepali or transliterated names.</p>
         </div>
       </div>
     </div>
   </section>
 
   <section>
+    <div class="wrap">
+      <p class="eyebrow">Calendar</p>
+      <h2>A full calendar window</h2>
+      <p class="lede">Day, week, month and year, in Bikram Sambat first with the Gregorian date beside each day.</p>
+      <div class="grid two">
+        <div class="card glass">
+          <h3>Your Apple Calendar events</h3>
+          <p>See your calendars' events beside festivals and holidays, and add any day to Apple Calendar.</p>
+        </div>
+        <div class="card glass">
+          <h3>Events that follow the tithi</h3>
+          <p>Save a birthday or a shraddha by tithi or by Bikram Sambat date, and NepalKit finds its date each year.</p>
+        </div>
+        <div class="card glass">
+          <h3>Search</h3>
+          <p>Type a date in either calendar or script, or a festival's name, to jump to it.</p>
+        </div>
+        <div class="card glass">
+          <h3>Share a day</h3>
+          <p>Copy a day's details or share it as an image.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="eyebrow">Festivals and reminders</p>
+      <h2>Never miss a festival</h2>
+      <div class="grid three">
+        <div class="card glass">
+          <h3>Festivals window</h3>
+          <p>Every festival and public holiday ahead, with a countdown. Follow the ones you keep.</p>
+        </div>
+        <div class="card glass">
+          <h3>Reminders</h3>
+          <p>The evening before a public holiday, two days before a followed festival, and ahead of your own events.</p>
+        </div>
+        <div class="card glass">
+          <h3>Greeting cards</h3>
+          <p>Make a festival greeting card with your name, and share it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="eyebrow">Far from home</p>
+      <h2>Your family's time</h2>
+      <div class="grid three">
+        <div class="card glass">
+          <h3>Family clocks</h3>
+          <p>Add the cities your family lives in and see their time beside Nepal Time.</p>
+        </div>
+        <div class="card glass">
+          <h3>A good time to call</h3>
+          <p>NepalKit finds the hours when everyone is awake, and can remind you when they begin.</p>
+        </div>
+        <div class="card glass">
+          <h3>Date Converter</h3>
+          <p>Convert in either direction, and count the days between two dates or add days to one.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="eyebrow">Everywhere on your Mac</p>
+      <h2>Widgets, controls and Spotlight</h2>
+      <div class="grid three">
+        <div class="card glass">
+          <h3>Desktop widgets</h3>
+          <p>Today with what's coming up, and a countdown to the festival you choose.</p>
+        </div>
+        <div class="card glass">
+          <h3>Control Center</h3>
+          <p>Copy today's date, see Nepal Time, or open the converter.</p>
+        </div>
+        <div class="card glass">
+          <h3>Spotlight</h3>
+          <p>Search for a festival by name to see when it falls.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="watch">
     <div class="wrap watch">
       <div>
-        <h2>Apple Watch app</h2>
-        <p class="lede">A standalone Apple Watch app shows today's Bikram Sambat date, its weekday, and the Gregorian date. It works offline, without your Mac or iPhone.</p>
+        <p class="eyebrow">Apple Watch</p>
+        <h2>On your wrist</h2>
+        <p class="lede">Swipe through Today, the month, a converter the Digital Crown spins, the next festivals and your family's clocks. It works offline, without your Mac or iPhone.</p>
         <ul class="plain">
-          <li>Rectangular, inline, circular, and corner complications.</li>
+          <li>Complications for the date, the month as a ring, Nepal Time and the next festival.</li>
+          <li>A reminder the evening before a new month or a public holiday.</li>
           <li>Follows Nepal Time in any time zone.</li>
-          <li>Refreshes at Nepal midnight.</li>
         </ul>
         <p class="note">The Watch app is a developer preview for watchOS 26 or later. It isn't on the App Store or in the Mac download. To install it, <a href="https://github.com/dibas-np/NepalKit#apple-watch">build it from source with Xcode</a>.</p>
       </div>
       <div class="watch-shots">
         <img src="img/watch-today.png" width="324" height="394" loading="lazy"
-             alt="NepalKit on Apple Watch showing the weekday, today's Bikram Sambat date, and the Gregorian date under the NepalKit title">
+             alt="NepalKit on Apple Watch showing the weekday, today's Bikram Sambat date, and the Gregorian date">
         <img src="img/watch-complications.png" width="422" height="514" loading="lazy"
-             alt="A watch face with NepalKit complications showing the Bikram Sambat date in its corners">
+             alt="A watch face with NepalKit complications showing the Bikram Sambat date">
       </div>
     </div>
   </section>
 
-  <section>
+  <section id="siri">
     <div class="wrap">
-      <h2>Ask Siri</h2>
-      <p class="lede">NepalKit answers with the Bikram Sambat date and weekday.</p>
+      <p class="eyebrow">Siri and Shortcuts</p>
+      <h2>Just ask</h2>
       <ul class="phrases">
-        <li>“What is today's Nepali date with NepalKit”</li>
-        <li>“What is tomorrow's Nepali date with NepalKit”</li>
-        <li>“What was yesterday's Nepali date with NepalKit”</li>
+        <li class="glass">“What is today's Nepali date with NepalKit”</li>
+        <li class="glass">“When is Maghe Sankranti with NepalKit”</li>
+        <li class="glass">“What is today's tithi with NepalKit”</li>
       </ul>
-      <p class="lede">NepalKit adds four actions to Shortcuts: today's date, tomorrow's or yesterday's date, Gregorian to Bikram Sambat, and Bikram Sambat to Gregorian.</p>
+      <p class="lede">Shortcuts can also convert dates in either direction, count the days between dates, find when a tithi next falls, and follow a festival so NepalKit reminds you before it.</p>
     </div>
   </section>
 
-  <section>
+  <section id="data">
     <div class="wrap">
+      <p class="eyebrow">Privacy and data</p>
       <h2>Calendar data you can check</h2>
-      <p class="lede">NepalKit covers 1975 through 2084 BS (13 April 1918 through 12 April 2028). Month lengths come from a bundled table, and the 2083 lengths match the government's national Panchanga. Festivals come from that Panchanga. Public holidays come from the Home Ministry's notice in the Nepal Gazette. <a href="https://github.com/dibas-np/NepalKit/blob/main/SOURCES.md">SOURCES.md</a> lists every source, correction, and limit. 2084 BS is a provisional projection. For official use, check the published Nepali Patro.</p>
+      <p class="lede">NepalKit needs no account of its own and collects no analytics. It uses the network to check for updates and, through your own iCloud, to sync your events, family and settings between your Macs. Builds made from source, the Watch app included, sync only with other builds you sign with your own Apple team, never with the release. It covers 1975 through 2084 BS (13 April 1918 through 12 April 2028). Month lengths come from a bundled table, and the 2083 lengths match the government's national Panchanga. Festivals come from that Panchanga, and public holidays from the Home Ministry's notice in the Nepal Gazette. Tithi is computed, so it can differ by a day from the printed Panchanga near sunrise. <a href="https://github.com/dibas-np/NepalKit/blob/main/SOURCES.md">SOURCES.md</a> lists every source, correction and limit. 2084 BS is a provisional projection. For official use, check the published Nepali Patro.</p>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <nav>
+    <nav aria-label="Project">
       <a href="https://github.com/dibas-np/NepalKit/releases">Releases</a>
       <a href="https://github.com/dibas-np/NepalKit/blob/main/CHANGELOG.md">Changelog</a>
       <a href="https://github.com/dibas-np/NepalKit/blob/main/docs/release-verification.md">Verify a download</a>

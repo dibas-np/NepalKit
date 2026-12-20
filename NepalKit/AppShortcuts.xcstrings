@@ -67,6 +67,17 @@
         }
       }
     },
+    "Today's tithi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's tithi"
+          }
+        }
+      }
+    },
     "Tomorrow or yesterday": {
       "extractionState": "manual",
       "localizations": {
@@ -155,6 +166,28 @@
         }
       }
     },
+    "What is today's tithi with ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is today's tithi with ${applicationName}"
+          }
+        }
+      }
+    },
+    "What tithi is it in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What tithi is it in ${applicationName}"
+          }
+        }
+      }
+    },
     "What was ${day}'s Nepali date with ${applicationName}": {
       "extractionState": "manual",
       "localizations": {
@@ -162,6 +195,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "What was ${day}'s Nepali date with ${applicationName}"
+          }
+        }
+      }
+    },
+    "When is ${festival} in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When is ${festival} in ${applicationName}"
+          }
+        }
+      }
+    },
+    "When is ${festival} with ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When is ${festival} with ${applicationName}"
+          }
+        }
+      }
+    },
+    "When is a festival": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When is a festival"
           }
         }
       }

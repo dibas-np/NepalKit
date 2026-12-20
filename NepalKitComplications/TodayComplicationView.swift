@@ -52,10 +52,10 @@ struct TodayRectangularComplication: View {
             } else {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(components.weekdayName) · \(components.bikramSambatYear)\(ComplicationFixtureMarker.suffix)")
-                        .font(.caption2.weight(.semibold))
-                        .widgetAccentable()
+                        .font(.caption2.bold())
+                        .crimson()
                     Text("\(components.bikramSambatDay) \(components.bikramSambatMonthName)")
-                        .font(.title3)
+                        .font(.title3.bold())
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(ComplicationAccessibility.supportedLabel(components, weekday: true, gregorian: false))
@@ -129,9 +129,10 @@ struct TodayCircularComplication: View {
         case .day(.supported(let components)):
             VStack {
                 Text(components.bikramSambatDay)
-                    .font(.title3)
+                    .font(.title3.bold())
                 Text(components.bikramSambatMonthName)
                     .font(.caption)
+                    .crimson()
             }
             // Optically centers the stack in the Infograph subdial.
             .padding(.bottom, 4)
@@ -160,9 +161,10 @@ struct TodayCornerComplication: View {
             Text("NepalKit")
         case .day(.supported(let components)):
             Text(components.bikramSambatDay)
-                .font(.title3)
+                .font(.title3.bold())
                 .widgetLabel {
-                    Text("\(components.bikramSambatMonthName) \(components.bikramSambatYear)")
+                    Text("\(components.bikramSambatDay) \(components.bikramSambatMonthName)")
+                        .foregroundStyle(.red)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(ComplicationAccessibility.supportedLabel(components, weekday: false, gregorian: false))

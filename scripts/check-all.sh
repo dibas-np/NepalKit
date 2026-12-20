@@ -21,6 +21,9 @@ report() {
     if [[ "$status" -ne 0 ]]; then
         printf '  FAIL  %s\n' "$current"
         printf '\n==> FAILED at: %s\n' "$current"
+    elif [[ -n "$current" || "$ran" -lt "$total" ]]; then
+        printf '\n==> stopped at: %s, %d of %d gates run\n' "${current:-before the next gate}" "$ran" "$total"
+        exit 1
     else
         printf '\n==> all %d gates passed\n' "$total"
     fi
@@ -78,6 +81,9 @@ gate "deployment floor consistency" bash -c '
 ' _ "$repo_root"
 gate "package release script suite" python3 "$repo_root/scripts/test_release_core.py"
 gate "Watch support tests (NepalKitWatchSupport)" bash -c 'cd "$1" && swift test' _ "$repo_root/NepalKitWatchSupport"
+gate "MCP helper tests (NepalKitMCP)" bash -c 'cd "$1" && swift test' _ "$repo_root/NepalKitMCP"
+gate "store tests (NepalKitStore)" bash -c 'cd "$1" && swift test' _ "$repo_root/NepalKitStore"
+gate "calendar tools tests (NepalKitTools)" bash -c 'cd "$1" && swift test' _ "$repo_root/NepalKitTools"
 gate "Watch suite (watchOS Simulator)" xcodebuild test \
     -project "$repo_root/NepalKit.xcodeproj" \
     -scheme "NepalKitWatch Watch App" \

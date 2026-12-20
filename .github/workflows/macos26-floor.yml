@@ -37,7 +37,6 @@ jobs:
             relevant="$(git diff --name-only HEAD^1 HEAD | grep -vE \
               '^(site|docs/img|assets)/|^(LICENSE|\.coderabbit\.yaml|\.sonarcloud\.properties|\.github/(dependabot\.yml|CODEOWNERS))$|^\.github/workflows/(codeql|data-sources|dco|dependency-review|pages|scripts)\.yml$|\.md$' \
               || true)"
-            # The release-core suite reads this guide.
             relevant+="$(git diff --name-only HEAD^1 HEAD -- docs/release-verification.md)"
             if [[ -z "$relevant" ]]; then
               build=false
@@ -101,6 +100,18 @@ jobs:
 
       - name: Watch support suite
         working-directory: NepalKitWatchSupport
+        run: swift test
+
+      - name: MCP helper suite
+        working-directory: NepalKitMCP
+        run: swift test
+
+      - name: Store suite
+        working-directory: NepalKitStore
+        run: swift test
+
+      - name: Calendar tools suite
+        working-directory: NepalKitTools
         run: swift test
 
       - name: Build the application and the hosted test bundle

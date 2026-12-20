@@ -77,15 +77,19 @@ if [[ "$RELEASE_COMMIT" != "$(git rev-parse "origin/$RELEASE_BRANCH")" ]]; then
 fi
 echo "releasing commit $RELEASE_COMMIT ($RELEASE_BRANCH)"
 
-PROJECT_TEAM="$(grep -o 'DEVELOPMENT_TEAM = [A-Z0-9]*;' "$ROOT/$APP.xcodeproj/project.pbxproj" \
-    | sed 's/DEVELOPMENT_TEAM = //; s/;//' | sort -u || true)"
-if [[ -z "$PROJECT_TEAM" || "$PROJECT_TEAM" == *$'\n'* ]]; then
-    echo "the project must state exactly one DEVELOPMENT_TEAM; found: ${PROJECT_TEAM:-none}"
+SIGNING="$ROOT/Config/Signing.xcconfig"
+if [[ -e "$ROOT/Config/Signing.local.xcconfig" ]]; then
+    echo "Config/Signing.local.xcconfig would sign the release with other identifiers; remove it" >&2
+    exit 2
+fi
+PROJECT_TEAM="$(python3 "$ROOT/scripts/xcode_project.py" signing DEVELOPMENT_TEAM)"
+if [[ -z "$PROJECT_TEAM" ]]; then
+    echo "Config/Signing.xcconfig states no DEVELOPMENT_TEAM"
     exit 2
 fi
 TEAM_ID="${TEAM_ID:-$PROJECT_TEAM}"
 if [[ "$TEAM_ID" != "$PROJECT_TEAM" ]]; then
-    echo "TEAM_ID=$TEAM_ID does not match the project's DEVELOPMENT_TEAM=$PROJECT_TEAM."
+    echo "TEAM_ID=$TEAM_ID does not match Config/Signing.xcconfig's DEVELOPMENT_TEAM=$PROJECT_TEAM."
     exit 2
 fi
 
@@ -102,6 +106,11 @@ IDENTITY="$(security find-identity -v -p codesigning \
 }
 echo "signing as: $IDENTITY"
 
+# iCloud needs a Developer ID provisioning profile, installed in Xcode
+# (Settings > Accounts > Download Manual Profiles).
+PROFILE="${PROFILE:-NepalKit}"
+APP_ID="$(python3 "$ROOT/scripts/xcode_project.py" signing NEPALKIT_BUNDLE_ID_PREFIX).$APP"
+
 cat > "$WORK/${APP}-ExportOptions.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -109,7 +118,9 @@ cat > "$WORK/${APP}-ExportOptions.plist" <<EOF
 <dict>
     <key>method</key><string>developer-id</string>
     <key>teamID</key><string>$TEAM_ID</string>
-    <key>signingStyle</key><string>automatic</string>
+    <key>signingStyle</key><string>manual</string>
+    <key>signingCertificate</key><string>Developer ID Application</string>
+    <key>provisioningProfiles</key><dict><key>$APP_ID</key><string>$PROFILE</string></dict>
     <key>hardenedRuntime</key><true/>
 </dict>
 </plist>
@@ -117,7 +128,7 @@ EOF
 
 xcodebuild -project "$ROOT/$APP.xcodeproj" -scheme "$APP" -onlyUsePackageVersionsFromResolvedFile \
     -destination 'generic/platform=macOS' -configuration Release \
-    CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$IDENTITY" DEVELOPMENT_TEAM="$TEAM_ID" \
+    DEVELOPMENT_TEAM="$TEAM_ID" -allowProvisioningUpdates \
     -archivePath "$ARCHIVE" archive
 xcodebuild -exportArchive -archivePath "$ARCHIVE" \
     -exportPath "$EXPORT_DIR" -exportOptionsPlist "$WORK/${APP}-ExportOptions.plist"
@@ -132,7 +143,9 @@ grep -q "flags=.*runtime" "$WORK/${APP}-codesign.txt" || {
 python3 "$ROOT/scripts/verify-release-product.py" "$APP_PATH" \
     --project "$ROOT/$APP.xcodeproj/project.pbxproj" \
     --entitlements "$ROOT/$APP/$APP.entitlements" \
-    --info-plist "$ROOT/$APP/Info.plist"
+    --info-plist "$ROOT/$APP/Info.plist" \
+    --signing "$SIGNING" \
+    --widget-entitlements "$ROOT/NepalKitWidgets/NepalKitWidgets.entitlements"
 
 ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$NOTARY_ZIP"
 xcrun notarytool submit "$NOTARY_ZIP" "${NOTARY_ARGS[@]}" --wait

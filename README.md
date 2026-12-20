@@ -15,14 +15,16 @@
 ## Features
 
 - Today's Bikram Sambat date in the menu bar, with an optional weekday, year, and time.
-- A month calendar with Gregorian dates, and the festivals and public holidays of 2083.
+- A month calendar with Gregorian dates, and the festivals and public holidays of 2083, in the popover or its own window.
+- Each day's tithi, nakshatra, and Kathmandu sunrise and sunset, computed from the positions of the Sun and the Moon.
 - Nepal Time (UTC+5:45), with your local time beside it when the two differ.
 - Conversion from Bikram Sambat to Gregorian and back.
 - Latin or Devanagari digits, and Nepali or transliterated month and weekday names.
-- Siri and Shortcuts actions for today's, tomorrow's, and yesterday's date, and for conversion.
+- Siri and Shortcuts actions for today's, tomorrow's, and yesterday's date, today's tithi, festivals, conversion, and date math.
 - A standalone Apple Watch app with complications.
+- An MCP server, so Claude and other AI assistants convert dates, count days, and find festivals and tithis with NepalKit's data instead of searching the web.
 
-NepalKit works offline and has no account, analytics, or telemetry. It goes online only to check for updates.
+NepalKit works offline and has no account of its own, analytics, or telemetry. It goes online to check for updates and, through your own iCloud, to sync your events, family clocks and display settings between your Macs. Builds made from source, the Watch app included, sync only with other builds you sign with your own Apple team, never with the release (see [Development](#development)).
 
 ## Install
 
@@ -38,13 +40,40 @@ Each release is signed and notarized. NepalKit updates itself through Sparkle.
 
 Click the date in the menu bar to open NepalKit.
 
-- **Today** shows the month calendar. Click a day to see its details, then click **Copy** or **Add to Calendar**.
+- **Today** shows today's date, Nepal Time, the tithi, Kathmandu sunrise and sunset, and what's coming up.
+- **Month** shows the month calendar. Click a day to see its details, then click **Copy** or **Add to Calendar**.
 - **Converter** converts a date in either direction.
-- The gear button opens Settings, where you choose the digits, the month names, the menu-bar format, and launch at login.
+- **Clocks** shows Nepal Time beside your Mac's time.
+- **Open Calendar** opens the calendar in its own window, with each day's tithi and sun times beside the month.
+- The gear button opens Settings, where you choose the digits, the month names, the menu-bar format, whether the tithi changes at midnight or at sunrise, the calendar's filters, and launch at login.
 
 The date follows Nepal Time by default. To follow your Mac's time zone instead, choose **Settings** > **General** > **Time zone** > **My time zone**.
 
-To ask Siri, say "What is today's Nepali date with NepalKit" or "What is tomorrow's Nepali date with NepalKit". **Settings** > **General** > **Siri & Shortcuts** lists a phrase for each action.
+To ask Siri, say "What is today's Nepali date with NepalKit", "What is tomorrow's Nepali date with NepalKit", "What is today's tithi with NepalKit" or "When is Maghe Sankranti with NepalKit". **Settings** > **General** > **Siri & Shortcuts** lists a phrase for each action.
+
+## Use with AI assistants
+
+NepalKit includes a [Model Context Protocol](https://modelcontextprotocol.io) server. An assistant such as Claude uses it to work with dates from the same data as the menu bar, instead of searching the web. The server works offline and updates with the app, and it shares nothing personal. Its tools convert dates (`ad_to_bs`, `bs_to_ad`, `today_bs`), count and add days (`days_between`, `add_days`), find festivals (`festival_date`, `upcoming_festivals`), and give tithis (`tithi`, `next_tithi`). They cover the dates listed under [Supported dates](#supported-dates).
+
+To add it to Claude Code, run:
+
+```sh
+claude mcp add --scope user nepalkit -- /Applications/NepalKit.app/Contents/Helpers/nepalkit-mcp
+```
+
+To add it to Claude Desktop, put this entry in `claude_desktop_config.json`, then restart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "nepalkit": {
+      "command": "/Applications/NepalKit.app/Contents/Helpers/nepalkit-mcp"
+    }
+  }
+}
+```
+
+If NepalKit isn't in **Applications**, replace `/Applications/NepalKit.app` in the command or the config entry with the app's location.
 
 ## Apple Watch
 
@@ -53,7 +82,7 @@ To ask Siri, say "What is today's Nepali date with NepalKit" or "What is tomorro
   <img src="docs/img/watch-complications.png" alt="A watch face with NepalKit complications" width="200" />
 </p>
 
-The Watch app is not on the App Store. To install it, run the **NepalKitWatch Watch App** scheme in Xcode on a watch or a simulator. It needs watchOS 26 or later and always follows Nepal Time.
+Swipe through Today, the month, a converter, the next festivals and your family's clocks; complications show the date, the month as a ring, Nepal Time and the next festival. The Watch app is not on the App Store. To install it, run the **NepalKitWatch Watch App** scheme in Xcode on a watch or a simulator. It needs watchOS 26 or later and always follows Nepal Time.
 
 ## Supported dates
 
@@ -66,6 +95,8 @@ The calendar engine is [NepalKitCore](https://github.com/dibas-np/NepalKitCore),
 ## Development
 
 See [CONTRIBUTING.md](.github/CONTRIBUTING.md).
+
+To build under your own Apple team, copy `Config/Signing.local.xcconfig.example` to `Config/Signing.local.xcconfig` and set your team ID and a bundle-ID prefix you own. Every target then signs with your identifiers, and your Mac and Watch builds sync with each other through your iCloud. iCloud needs a paid Apple Developer Program membership. Xcode's automatic signing registers the App IDs and App Groups; if it reports the iCloud container missing, create `iCloud.<your prefix>` under Identifiers in your developer account.
 
 ## License
 

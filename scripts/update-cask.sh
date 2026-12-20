@@ -91,26 +91,18 @@ if ! STAPLE_OUT=$(xcrun stapler validate "$DMG_APP" 2>&1); then
     exit 1
 fi
 
-EXPECTED_TEAM=$(grep -o 'DEVELOPMENT_TEAM = [A-Z0-9]*;' "$PBXPROJ" 2>/dev/null \
-    | sed 's/DEVELOPMENT_TEAM = //; s/;//' | sort -u || true)
+EXPECTED_TEAM=$(python3 "$ROOT/scripts/xcode_project.py" signing DEVELOPMENT_TEAM 2>/dev/null || true)
 if [[ -z "$EXPECTED_TEAM" ]]; then
-    echo "no DEVELOPMENT_TEAM in $PBXPROJ, so there is no team to assert against." >&2
-    echo "Not guessing one. Set it in the project and rerun." >&2
-    exit 1
-fi
-TEAM_COUNT=$(printf '%s\n' "$EXPECTED_TEAM" | wc -l | tr -d ' ')
-if [[ "$TEAM_COUNT" -ne 1 ]]; then
-    echo "$PBXPROJ states $TEAM_COUNT different DEVELOPMENT_TEAM values:" >&2
-    printf '%s\n' "$EXPECTED_TEAM" | sed 's/^/  /' >&2
-    echo "Not choosing between them. Resolve the project file, then rerun." >&2
+    echo "no DEVELOPMENT_TEAM in Config/Signing.xcconfig, so there is no team to assert against." >&2
+    echo "Not guessing one. Set it there and rerun." >&2
     exit 1
 fi
 
 if [[ -n "${TEAM_ID:-}" && "$TEAM_ID" != "$EXPECTED_TEAM" ]]; then
-    echo "TEAM_ID=$TEAM_ID does not match the project's DEVELOPMENT_TEAM=$EXPECTED_TEAM." >&2
+    echo "TEAM_ID=$TEAM_ID does not match Config/Signing.xcconfig's DEVELOPMENT_TEAM=$EXPECTED_TEAM." >&2
     echo "The release was signed by \$TEAM_ID, so this script cannot say which" >&2
-    echo "team those bytes should carry. Unset TEAM_ID, or correct the project" >&2
-    echo "file, then rerun." >&2
+    echo "team those bytes should carry. Unset TEAM_ID, or correct Signing.xcconfig," >&2
+    echo "then rerun." >&2
     exit 1
 fi
 
@@ -127,13 +119,16 @@ if [[ "$SIGNED_TEAM" != "$EXPECTED_TEAM" ]]; then
 fi
 echo "==> signed by team $SIGNED_TEAM, Gatekeeper-clean and stapled"
 
-python3 - "$PBXPROJ" "$DMG_APP/Contents/Info.plist" "$APP" "$VERSION" <<'PYTHON'
+python3 - "$PBXPROJ" "$DMG_APP/Contents/Info.plist" "$APP" "$VERSION" "$ROOT/scripts" <<'PYTHON'
 import json
 import plistlib
 import subprocess
 import sys
 
-project_path, plist_path, target_name, version = sys.argv[1:]
+project_path, plist_path, target_name, version, scripts = sys.argv[1:]
+sys.path.insert(0, scripts)
+from xcode_project import expand, signing_settings
+
 try:
     project = json.loads(subprocess.check_output(
         ["plutil", "-convert", "json", "-o", "-", project_path]))
@@ -143,7 +138,8 @@ try:
     if len(targets) != 1:
         raise ValueError("cannot identify the macOS app target")
     configs = objects[targets[0]["buildConfigurationList"]]["buildConfigurations"]
-    identifiers = {objects[key]["buildSettings"].get("PRODUCT_BUNDLE_IDENTIFIER")
+    signing = signing_settings()
+    identifiers = {expand(objects[key]["buildSettings"].get("PRODUCT_BUNDLE_IDENTIFIER", ""), signing)
                    for key in configs}
     if len(identifiers) != 1 or not all(isinstance(value, str) and value
                                         for value in identifiers):

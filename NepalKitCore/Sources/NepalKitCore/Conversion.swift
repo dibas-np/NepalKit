@@ -60,22 +60,18 @@ func absoluteDayIndex(_ date: BikramSambatDate, in dataset: CalendarDataset) -> 
 }
 
 func bikramSambatDate(at index: Int, in dataset: CalendarDataset) -> BikramSambatDate? {
-    guard index >= 0 else { return nil }
-    for year in dataset.supportedRange {
-        guard dataset.validYears.contains(year),
-              let yearStart = dataset.yearStartIndices[year],
-              let months = dataset.monthLengths(for: year)
-        else { return nil }
-        guard index >= yearStart + months.reduce(0, +) else {
-            var remaining = index - yearStart
-            for (offset, length) in months.enumerated() {
-                guard remaining >= length else {
-                    return BikramSambatDate(year: year, month: offset + 1, day: remaining + 1)
-                }
-                remaining -= length
-            }
-            return nil
-        }
+    guard index >= 0, index < dataset.convertibleDays else { return nil }
+    var low = 0, high = dataset.yearEnds.count - 1
+    while low < high {
+        let middle = (low + high) / 2
+        if dataset.yearEnds[middle] > index { high = middle } else { low = middle + 1 }
+    }
+    let year = dataset.supportedRange.lowerBound + low
+    guard let months = dataset.monthLengths(for: year) else { return nil }
+    var remaining = index - (low == 0 ? 0 : dataset.yearEnds[low - 1])
+    for (offset, length) in months.enumerated() {
+        guard remaining >= length else { return BikramSambatDate(year: year, month: offset + 1, day: remaining + 1) }
+        remaining -= length
     }
     return nil
 }

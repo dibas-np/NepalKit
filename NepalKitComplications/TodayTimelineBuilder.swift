@@ -18,6 +18,7 @@ struct TodayTimelineBuilder: Sendable {
     let dataset: CalendarDataset
     var resolveDay: @Sendable (GregorianDate) throws -> ResolvedDay
     var nextMidnight: @Sendable (Date) -> Date?
+    var settings: DisplaySettings = .watch
 
     func build(now: Date) -> BuiltTimeline {
         guard let today = GregorianDate.today(now: now) else {
@@ -55,7 +56,7 @@ struct TodayTimelineBuilder: Sendable {
                 let day = try resolveDay(gregorian)
                 entries.append(TodayComplicationEntry(
                     date: activation,
-                    state: .day(watchDayDisplay(for: day, settings: .watch, in: dataset))
+                    state: .day(watchDayDisplay(for: day, settings: settings, in: dataset))
                 ))
             } catch {
                 return .stopped(prefixRetainingError(at: activation, gregorianDay: gregorian, prefix: entries))
@@ -96,7 +97,7 @@ struct TodayTimelineBuilder: Sendable {
             var entries = prefix
             entries.append(TodayComplicationEntry(
                 date: terminalMidnight,
-                state: .day(watchDayDisplay(for: day, settings: .watch, in: dataset))
+                state: .day(watchDayDisplay(for: day, settings: settings, in: dataset))
             ))
             return BuiltTimeline(entries: entries, policy: .atEnd)
         } catch {
@@ -120,7 +121,7 @@ struct TodayTimelineBuilder: Sendable {
     private func errorEntry(at activation: Date, gregorianDay: GregorianDate?) -> TodayComplicationEntry {
         TodayComplicationEntry(
             date: activation,
-            state: .day(watchCalculationErrorDisplay(gregorianDay: gregorianDay, settings: .watch))
+            state: .day(watchCalculationErrorDisplay(gregorianDay: gregorianDay, settings: settings))
         )
     }
 

@@ -70,6 +70,19 @@ struct TodayTimelineBuilderTests {
         #expect(last.bikramSambatDay == "२४")
     }
 
+    @Test func entriesFollowTheSavedSettings() throws {
+        var latin = builder
+        latin.settings = DisplaySettings(digits: .latin, monthNames: .transliterated)
+        let built = latin.build(now: try supportedNow())
+
+        guard case .day(.supported(let first)) = built.entries[0].state else {
+            Issue.record("Expected a supported entry zero")
+            return
+        }
+        #expect(first.bikramSambatDay == "11")
+        #expect(first.bikramSambatMonthName == "Ashoj")
+    }
+
     @Test func beforeMinimumTodayEntersSupport() throws {
         let now = try UTCWatchFixture.utc(1918, 4, 10, 12, 0)
         let built = builder.build(now: now)

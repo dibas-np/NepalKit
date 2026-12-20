@@ -11,17 +11,22 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../NepalKitCore"),
+        .package(path: "../NepalKitStore"),
     ],
     targets: [
         .target(
             name: "NepalKitWatchSupport",
-            dependencies: [.product(name: "NepalKitCore", package: "NepalKitCore")]
+            dependencies: [
+                .product(name: "NepalKitCore", package: "NepalKitCore"),
+                .product(name: "NepalKitStore", package: "NepalKitStore"),
+            ]
         ),
         .testTarget(
             name: "NepalKitWatchSupportTests",
             dependencies: [
                 "NepalKitWatchSupport",
                 .product(name: "NepalKitCore", package: "NepalKitCore"),
+                .product(name: "NepalKitStore", package: "NepalKitStore"),
             ]
         ),
     ]

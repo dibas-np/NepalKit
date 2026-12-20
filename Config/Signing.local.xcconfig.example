@@ -1,0 +1,6 @@
+// Copy to Signing.local.xcconfig, which git ignores, and set your own team and
+// a bundle-ID prefix you control. The iCloud container and App Groups follow
+// from these two unless you set them here too.
+
+DEVELOPMENT_TEAM = ABCDE12345
+NEPALKIT_BUNDLE_ID_PREFIX = com.example.NepalKit

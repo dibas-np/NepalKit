@@ -170,6 +170,42 @@ The row differs from askbuddie's 2084 row in Jestha, Ashar, Shrawan, and Magh.
 8 September 2027. These tests show that the code matches the row, not that the
 row is accurate.
 
+## Tithi, nakshatra, and sun times
+
+These are computed, not transcribed. `DayPanchang` takes the Sun and Moon from
+the low-precision series in Meeus, *Astronomical Algorithms* (2nd ed.),
+chapters 25 and 47, with ΔT from the Espenak–Meeus polynomials and the Lahiri
+ayanamsa. Sunrise is for Kathmandu (27.7172° N, 85.3240° E), with the Sun's
+upper limb at −0.833°. The tithi, nakshatra, and lunar month are the ones in
+force at that sunrise. Lunar months are purnimanta, and an adhik month runs
+from new moon to new moon.
+
+`PanchangTests` checks the tithi against the 2083 Panchanga dates in
+`Festivals2083.swift`. Twenty-four festivals fall on the day whose sunrise tithi
+is theirs. Six festivals kept at midday, in the evening, or at night, such as
+Laxmi Puja and Maha Shivaratri, fall on the day their tithi begins, so the
+sunrise rule alone cannot place every festival. Ghode Jatra 2083 is left out,
+because its tithi changes about eight minutes after a sunrise, which is inside
+the method's error.
+
+The Panchanga dates carry no lunar-month labels. The tests' labels follow the
+purnimanta names these festivals are known by, such as Bhadra Krishna Pratipada
+for Gai Jatra, so they show the code applies that rule, not that the rule is
+independently verified. The adhik Jestha of 2083 falls on 17 May to 15 June
+2026, with its Krishna paksha from 2 June, as Hindu calendars publish it. The
+new moon of 17 April 2026 and the full moon of 1 May 2026 come out within three
+minutes of the National Astronomical Observatory of Japan's times, and the new
+moon of the 8 April 2024 eclipse within three minutes of 18:21 UTC.
+
+A tithi that ends within a few minutes of sunrise can come out a day off from a
+printed Panchanga, which uses its own ephemeris.
+
+`LunarRecurrence`, used for tithi birthdays, applies the sunrise rule: a
+repeated tithi falls on its first sunrise, a skipped one on the day it passes
+in, and a yearly date in the regular month rather than an adhik month of the
+same name. `LunarRecurrenceTests` finds each of the twenty-four sunrise
+festivals on its Panchanga date from its month and tithi alone.
+
 ## Reproduce the comparison
 
 ```sh
