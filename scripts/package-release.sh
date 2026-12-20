@@ -9,7 +9,7 @@ APP=NepalKit
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/NepalKit-release.XXXXXXXX")"
 ARCHIVE="$WORK/$APP.xcarchive"
 EXPORT_DIR="$WORK/${APP}-export"
-APP_PATH="$EXPORT_DIR/$APP.app"
+APP_PATH="$WORK/$APP.app"
 DMG="$WORK/$APP.dmg"
 NOTARY_ZIP="$WORK/${APP}-for-notary.zip"
 
@@ -25,7 +25,8 @@ LS_CLEANUP_FAILED=0
 
 unregister_launchservices() {
     local bundle unregister_result=0
-    for bundle in "$APP_PATH" "$DMG_LAYOUT_MOUNT/$APP.app" "$MNT/$APP.app" \
+    for bundle in "$WORK/${APP}-export/$APP.app" "$APP_PATH" \
+                  "$DMG_LAYOUT_MOUNT/$APP.app" "$MNT/$APP.app" \
                   "$WORK/${APP}-dist-verify/$APP.app"; do
         [[ -e "$bundle" ]] || continue
         "$ROOT/scripts/unregister-launchservices.sh" "$bundle" || unregister_result=1
@@ -133,22 +134,26 @@ xcodebuild -project "$ROOT/$APP.xcodeproj" -scheme "$APP" -onlyUsePackageVersion
 xcodebuild -exportArchive -archivePath "$ARCHIVE" \
     -exportPath "$EXPORT_DIR" -exportOptionsPlist "$WORK/${APP}-ExportOptions.plist"
 
-codesign --verify --deep --strict --verbose=2 "$APP_PATH"
-codesign -dv --verbose=4 "$APP_PATH" 2>&1 | tee "$WORK/${APP}-codesign.txt"
+codesign --verify --deep --strict --verbose=2 "$EXPORT_DIR/$APP.app"
+codesign -dv --verbose=4 "$EXPORT_DIR/$APP.app" 2>&1 | tee "$WORK/${APP}-codesign.txt"
 grep -q "flags=.*runtime" "$WORK/${APP}-codesign.txt" || {
     echo "hardened runtime flag missing from signature"
     exit 1
 }
 
-python3 "$ROOT/scripts/verify-release-product.py" "$APP_PATH" \
+python3 "$ROOT/scripts/verify-release-product.py" "$EXPORT_DIR/$APP.app" \
     --project "$ROOT/$APP.xcodeproj/project.pbxproj" \
     --entitlements "$ROOT/$APP/$APP.entitlements" \
     --info-plist "$ROOT/$APP/Info.plist" \
     --signing "$SIGNING" \
     --widget-entitlements "$ROOT/NepalKitWidgets/NepalKitWidgets.entitlements"
 
-ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$NOTARY_ZIP"
+ditto -c -k --sequesterRsrc --keepParent "$EXPORT_DIR/$APP.app" "$NOTARY_ZIP"
 xcrun notarytool submit "$NOTARY_ZIP" "${NOTARY_ARGS[@]}" --wait
+# The verifier ran the bundle's MCP helper, and macOS's App Management now
+# refuses writes to that bundle, so stapler fails on it with error 73. A copy
+# that has never run takes the ticket.
+ditto "$EXPORT_DIR/$APP.app" "$APP_PATH"
 xcrun stapler staple "$APP_PATH"
 xcrun stapler validate "$APP_PATH"
 spctl -a -t execute -vv "$APP_PATH"

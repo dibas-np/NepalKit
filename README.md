@@ -9,17 +9,22 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/popover.png" alt="The NepalKit window under the menu bar, showing today's Bikram Sambat date, the time, and a month calendar with Gregorian dates" width="340" />
+  <img src="docs/img/popover.png" alt="NepalKit's popover under the menu bar: today's Bikram Sambat and Gregorian dates, Nepal Time, the tithi, Kathmandu sunrise and sunset, and the next public holidays" width="340" />
 </p>
 
 ## Features
 
 - Today's Bikram Sambat date in the menu bar, with an optional weekday, year, and time.
-- A month calendar with Gregorian dates, and the festivals and public holidays of 2083, in the popover or its own window.
+- A month calendar with Gregorian dates in the popover, and a calendar window with day, week, month and year views, search, and your Apple Calendar events on their Bikram Sambat dates.
+- The festivals and public holidays of 2083, a Festivals window, and greeting cards to share.
+- Your own events and birthdays, repeating on their Bikram Sambat date or their tithi. Add the dates from a picture of an invitation; NepalKit reads it on your Mac.
+- Reminders before public holidays, new months, the festivals you follow, and your events.
 - Each day's tithi, nakshatra, and Kathmandu sunrise and sunset, computed from the positions of the Sun and the Moon.
-- Nepal Time (UTC+5:45), with your local time beside it when the two differ.
-- Conversion from Bikram Sambat to Gregorian and back.
+- Ask NepalKit: type "next Purnima", "in 10 days" or "दशैं कहिले" and get the answer from NepalKit's own calendar, with no AI model and no network.
+- Nepal Time (UTC+5:45), with your local time beside it when the two differ, and Family Clocks with the best time to call home.
+- Conversion from Bikram Sambat to Gregorian and back, and a Date Converter window that also counts and adds days.
 - Latin or Devanagari digits, and Nepali or transliterated month and weekday names.
+- Today and Countdown widgets, Control Center controls, festivals in Spotlight, and today's date on NepalKit's Dock icon if you keep it in the Dock.
 - Siri and Shortcuts actions for today's, tomorrow's, and yesterday's date, today's tithi, festivals, conversion, and date math.
 - A standalone Apple Watch app with complications.
 - An MCP server, so Claude and other AI assistants convert dates, count days, and find festivals and tithis with NepalKit's data instead of searching the web.
@@ -43,9 +48,14 @@ Click the date in the menu bar to open NepalKit.
 - **Today** shows today's date, Nepal Time, the tithi, Kathmandu sunrise and sunset, and what's coming up.
 - **Month** shows the month calendar. Click a day to see its details, then click **Copy** or **Add to Calendar**.
 - **Converter** converts a date in either direction.
-- **Clocks** shows Nepal Time beside your Mac's time.
+- **Clocks** shows Nepal Time beside your Mac's time, and the clocks you add in Family Clocks.
 - **Open Calendar** opens the calendar in its own window, with each day's tithi and sun times beside the month.
-- The gear button opens Settings, where you choose the digits, the month names, the menu-bar format, whether the tithi changes at midnight or at sunrise, the calendar's filters, and launch at login.
+- **Ask** answers questions such as "next Purnima" from the Today tab or the calendar's search.
+- **Settings…** opens Settings, where you choose the digits, the month names, the menu-bar format, whether the tithi changes at midnight or at sunrise, the calendar's filters, reminders, and launch at login.
+
+<p align="center">
+  <img src="docs/img/calendar-window.png" alt="NepalKit's calendar window showing Poush 2083 with Gregorian dates, festivals and holidays on their days, and the selected day's tithi, nakshatra, sunrise and sunset" width="720" />
+</p>
 
 The date follows Nepal Time by default. To follow your Mac's time zone instead, choose **Settings** > **General** > **Time zone** > **My time zone**.
 
