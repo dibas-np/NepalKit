@@ -10,8 +10,8 @@
 <meta property="og:title" content="NepalKit">
 <meta property="og:description" content="The Bikram Sambat date in your Mac's menu bar and on your Apple Watch, with festivals, holidays and tithi.">
 <meta property="og:url" content="https://dibas-np.github.io/NepalKit/">
-<meta property="og:image" content="https://dibas-np.github.io/NepalKit/img/popover.png">
-<meta property="og:image:alt" content="NepalKit's Today view with the Bikram Sambat month grid">
+<meta property="og:image" content="https://dibas-np.github.io/NepalKit/img/calendar-window.png">
+<meta property="og:image:alt" content="NepalKit's calendar window: the Bikram Sambat month with Gregorian dates, festivals and holidays, and the selected day's tithi, nakshatra, sunrise and sunset">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -111,7 +111,8 @@
     flex: none; font: inherit; font-size: 12px; border: 0; border-radius: 999px; padding: 5px 12px;
     background: var(--glass); color: var(--text); cursor: pointer;
   }
-  .shot { display: block; width: 340px; border-radius: 22px; box-shadow: 0 24px 60px rgb(0 0 0 / .25); }
+  .shot { display: block; width: 340px; filter: drop-shadow(0 24px 40px rgb(0 0 0 / .25)); }
+  .window-shot { display: block; width: 100%; margin: 0 0 28px; filter: drop-shadow(0 24px 40px rgb(0 0 0 / .25)); }
 
   section { padding: 64px 0; }
   h2 { font-size: clamp(1.7rem, 3.6vw, 2.3rem); line-height: 1.12; letter-spacing: -0.02em; margin: 0 0 10px; }
@@ -187,8 +188,8 @@
       <span id="copy-status" class="visually-hidden" role="status" aria-live="polite"></span>
     </div>
   </div>
-  <img class="shot" src="img/popover.png" width="340" height="440"
-       alt="NepalKit's Today view: the Bikram Sambat date in Devanagari above the month grid, with festival dots and Saturdays and holidays in red">
+  <img class="shot" src="img/popover.png" width="340" height="588"
+       alt="NepalKit's popover under the menu bar: today's Bikram Sambat and Gregorian dates, Nepal Time, the tithi, Kathmandu sunrise and sunset, and the next public holidays">
 </header>
 
 <main>
@@ -219,6 +220,8 @@
       <p class="eyebrow">Calendar</p>
       <h2>A full calendar window</h2>
       <p class="lede">Day, week, month and year, in Bikram Sambat first with the Gregorian date beside each day.</p>
+      <img class="window-shot" src="img/calendar-window.png" width="1100" height="720" loading="lazy"
+           alt="NepalKit's calendar window showing Poush 2083 with Gregorian dates, festivals and holidays on their days, and the selected day's tithi, nakshatra, sunrise and sunset">
       <div class="grid two">
         <div class="card glass">
           <h3>Your Apple Calendar events</h3>
@@ -317,7 +320,7 @@
         <p class="note">The Watch app is a developer preview for watchOS 26 or later. It isn't on the App Store or in the Mac download. To install it, <a href="https://github.com/dibas-np/NepalKit#apple-watch">build it from source with Xcode</a>.</p>
       </div>
       <div class="watch-shots">
-        <img src="img/watch-today.png" width="324" height="394" loading="lazy"
+        <img src="img/watch-today.png" width="374" height="446" loading="lazy"
              alt="NepalKit on Apple Watch showing the weekday, today's Bikram Sambat date, and the Gregorian date">
         <img src="img/watch-complications.png" width="422" height="514" loading="lazy"
              alt="A watch face with NepalKit complications showing the Bikram Sambat date">
