@@ -147,9 +147,21 @@ python3 "$ROOT/scripts/verify-release-product.py" "$APP_PATH" \
     --signing "$SIGNING" \
     --widget-entitlements "$ROOT/NepalKitWidgets/NepalKitWidgets.entitlements"
 
+# notarytool can report Accepted before the ticket reaches the servers
+# stapler reads, and stapler then fails with error 73 until it does.
+staple() {
+    local attempt
+    for attempt in 1 2 3 4 5; do
+        xcrun stapler staple "$1" && return 0
+        echo "no ticket for ${1:t} yet; trying again in 30 seconds ($attempt of 5)" >&2
+        sleep 30
+    done
+    xcrun stapler staple "$1"
+}
+
 ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$NOTARY_ZIP"
 xcrun notarytool submit "$NOTARY_ZIP" "${NOTARY_ARGS[@]}" --wait
-xcrun stapler staple "$APP_PATH"
+staple "$APP_PATH"
 xcrun stapler validate "$APP_PATH"
 spctl -a -t execute -vv "$APP_PATH"
 echo "app notarized and stapled: $APP_PATH"
@@ -198,7 +210,7 @@ rm -f "$DMG"
 hdiutil_run convert "$DMG_LAYOUT" -format UDZO -o "$DMG"
 
 xcrun notarytool submit "$DMG" "${NOTARY_ARGS[@]}" --wait
-xcrun stapler staple "$DMG"
+staple "$DMG"
 
 xcrun stapler validate "$DMG"
 
