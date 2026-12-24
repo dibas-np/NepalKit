@@ -1,8 +1,8 @@
 {
   "name": "nepalkit",
-  "version": "0.1.0",
-  "description": "Convert dates between Bikram Sambat (Nepali) and Gregorian, offline and with no dependencies.",
-  "keywords": ["nepali", "nepali-date", "bikram-sambat", "bs", "ad", "calendar", "converter", "nepal"],
+  "version": "0.2.0",
+  "description": "Convert, format and calculate with Bikram Sambat (Nepali) dates, and look up Nepal's public holidays.",
+  "keywords": ["nepali", "nepali-date", "bikram-sambat", "bs", "ad", "calendar", "converter", "nepal", "holidays", "fiscal-year"],
   "homepage": "https://github.com/dibas-np/NepalKit/tree/develop/ports/npm",
   "repository": {
     "type": "git",
@@ -16,9 +16,13 @@
     ".": {
       "types": "./index.d.ts",
       "default": "./index.js"
+    },
+    "./holidays": {
+      "types": "./holidays.d.ts",
+      "default": "./holidays.js"
     }
   },
-  "files": ["index.js", "index.d.ts", "table.js"],
+  "files": ["index.js", "index.d.ts", "holidays.js", "holidays.d.ts", "table.js", "observances.js"],
   "sideEffects": false,
   "engines": { "node": ">=22.12" },
   "scripts": { "test": "node --test" }

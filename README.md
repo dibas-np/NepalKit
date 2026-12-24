@@ -104,7 +104,21 @@ The calendar engine is [NepalKitCore](https://github.com/dibas-np/NepalKitCore),
 
 ## Other languages
 
-To write a converter in another language, read the table in [calendar-v2.json](NepalKitCore/Data/calendar-v2.json) and check your results against [conformance.json](NepalKitCore/Data/conformance.json). The [JavaScript](ports/npm/) and [Python](ports/python/) packages do both, and so does an experimental [Blood](ports/blood/nepalkit/) package.
+Packages for other languages convert dates with the same calendar table:
+
+- [JavaScript](ports/npm/): `npm install nepalkit`
+- [Python](ports/python/): `pip install nepalkit`
+- [Blood](ports/blood/nepalkit/), which is experimental
+
+The JavaScript and Python packages also read, write and calculate with dates, and list the 2083 festivals and public holidays.
+
+To write a package for another language, read the table in [calendar-v2.json](NepalKitCore/Data/calendar-v2.json) and check your results against [conformance.json](NepalKitCore/Data/conformance.json). The same folder has the [festivals and holidays](NepalKitCore/Data/observances.json) and the [names](NepalKitCore/Data/names.json):
+
+- `months` and `weekdays` are the names to display. `longWeekdays` and `shortWeekdays` are the full and short forms.
+- `monthSpellings` is only for reading input. Never display it.
+- When you read a name, accept every form in the file. Normalize the text to Unicode NFC, ignore letter case, and refuse anything that does not match exactly.
+
+[cases.json](ports/cases.json) lists input that the JavaScript and Python packages must accept or refuse, with the results.
 
 ## Development
 

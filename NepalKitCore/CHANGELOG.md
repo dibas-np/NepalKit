@@ -14,8 +14,13 @@ its own version numbers and its own
 - `LunarRecurrence` finds the next dates of a tithi, yearly in its lunar month
   (`LunarDay`) or monthly, with documented rules for repeated and skipped
   tithis and adhik months.
-- `Data/calendar-v2.json` and `Data/conformance.json` hold the month-length
-  table and test cases for converters in other languages.
+- `BikramSambatDate.longWeekdayName` gives full weekday names, such as आइतबार.
+- `BikramSambatDate.monthSpellings` lists other common spellings of the month
+  names, such as Ashwin and Asar.
+- Every holiday in `PublicHolidayCalendar.gazette` has an English name.
+- `Data/` holds the month-length table, the month and weekday names, the 2083
+  festivals and public holidays, and test cases as JSON, for packages in other
+  languages.
 
 ## 0.2.0 — 2026-11-22
 

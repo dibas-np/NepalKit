@@ -24,9 +24,10 @@ When the 2084 Nepali Patro is published:
    Do not describe it as confirmed before then.
 6. Bump the dataset version, even if no month length changed. Then run
    `python3 scripts/export-calendar-data.py`.
-7. Bump the versions in `ports/npm/package.json` and
-   `ports/python/pyproject.toml`, and publish both packages. Installed copies
-   keep the old table until their users upgrade.
+7. Set the same new version in `ports/npm/package.json` and
+   `ports/python/pyproject.toml`. After the merge, push a `ports-v<version>` tag
+   on that commit and approve the run, which publishes both packages. Installed
+   copies keep the old table until their users upgrade.
 
 ## Add a supported year
 
@@ -47,8 +48,8 @@ When the 2084 Nepali Patro is published:
    longer supports a year, narrow the supported range.
 6. Read the new Gregorian bounds from `gregorianStart` and `gregorianEnd` on
    `CalendarDataset`. When the supported range changes, update the boundary
-   fixtures, README.md, NepalKitCore/README.md, the package READMEs in
-   `ports/`, site/index.html, and SOURCES.md.
+   fixtures, including `ports/cases.json`, README.md, NepalKitCore/README.md,
+   the package READMEs in `ports/`, site/index.html, and SOURCES.md.
 7. Regenerate the comparison baseline and the exported data in the same change,
    then run the checks:
 
@@ -91,7 +92,8 @@ listed for 2083 BS only."
    describes for 2083.
 3. Add the year to `FestivalCalendar.panchanga` and
    `PublicHolidayCalendar.gazette`. The grid's note then lists the new year
-   with no other change.
+   with no other change. Run `python3 scripts/export-calendar-data.py`, update
+   the package READMEs in `ports/`, and publish the npm and PyPI packages.
 4. Confirm every date and wording with a second, independent read of the page
    images, as for 2083. Then update the counts that
    `PublicHolidayCalendarTests` and `FestivalCalendarTests` check.
