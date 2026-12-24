@@ -4,14 +4,14 @@ build-backend = "hatchling.build"
 
 [project]
 name = "nepalkit"
-version = "0.1.0"
-description = "Convert dates between Bikram Sambat (Nepali) and Gregorian, offline and with no dependencies."
+version = "0.2.0"
+description = "Convert, format and calculate with Bikram Sambat (Nepali) dates, and look up Nepal's public holidays."
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.9"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Dibas Sigdel" }]
-keywords = ["nepali", "nepali-date", "bikram-sambat", "bs", "ad", "calendar", "converter", "nepal"]
+keywords = ["nepali", "nepali-date", "bikram-sambat", "bs", "ad", "calendar", "converter", "nepal", "holidays", "fiscal-year"]
 classifiers = ["Typing :: Typed"]
 
 [project.urls]

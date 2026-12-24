@@ -2,7 +2,7 @@
 
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Dibas Sigdel
-"""Write CalendarDataset.swift's table out for converters in other languages.
+"""Write NepalKitCore's calendar data out for packages in other languages.
 
 Usage: python3 scripts/export-calendar-data.py [--check]
 
@@ -20,6 +20,10 @@ DATA = ROOT / "NepalKitCore" / "Data"
 NOTICE = ("MIT License. Copyright (c) 2026 Dibas Sigdel. "
           "Base table copyright (c) 2023 Ask Buddie, MIT License.")
 EPOCH = datetime.date(1970, 1, 1)
+WEEKDAY_KINDS = {
+    "weekdays": "WEEKDAY_NAMES", "longWeekdays": "LONG_WEEKDAY_NAMES", "shortWeekdays": "SHORT_WEEKDAY_NAMES",
+}
+DEVANAGARI = str.maketrans("0123456789", "०१२३४५६७८९")
 
 INVALID_BS = [
     (2083, 0, 11), (2083, 13, 1), (2083, 6, 0), (2083, 7, 31), (2083, 1, 32), (2083, 3, 33),
@@ -49,6 +53,10 @@ def lines(items):
     return ",\n".join("    " + item for item in items)
 
 
+def quoted(value):
+    return json.dumps(value, ensure_ascii=False)
+
+
 def calendar_json(dataset):
     months = dataset["months"]
     ad = dataset["anchor_ad"]
@@ -68,7 +76,29 @@ def calendar_json(dataset):
        lines('"%d": %s' % (year, json.dumps(months[year])) for year in sorted(months)))
 
 
-def conformance_json(dataset):
+def names_json(names):
+    objects = ['  "%s": {\n%s\n  }' % (kind, lines("%s: %s" % (quoted(style), quoted(values))
+                                                for style, values in names[kind].items()))
+               for kind in ("months", *WEEKDAY_KINDS)]
+    spellings = '  "monthSpellings": [\n%s\n  ]' % lines(map(quoted, names["monthSpellings"]))
+    return "{\n%s\n}\n" % ",\n".join([*objects, spellings])
+
+
+def observances_json(observances):
+    return "{\n%s\n}\n" % ",\n".join(
+        '  "%s": %s' % (key, json.dumps(value) if key.endswith("Years") else "[\n%s\n  ]" % lines(map(quoted, value)))
+        for key, value in observances.items())
+
+
+def format_cases(names):
+    for month in range(12):
+        for style in names["months"]:
+            latin = "11 %s 2083" % names["months"][style][month]
+            for digits, text in (("latin", latin), ("devanagari", latin.translate(DEVANAGARI))):
+                yield {"bs": (2083, month + 1, 11), "digits": digits, "names": style, "text": text}
+
+
+def conformance_json(dataset, names):
     months = dataset["months"]
     starts = year_boundaries(dataset)
     pairs = []
@@ -95,10 +125,14 @@ def conformance_json(dataset):
   ],
   "invalidAD": [
 %s
+  ],
+  "format": [
+%s
   ]
 }
 """ % (json.dumps(dataset["version"]), lines(pairs),
-       lines(map(json.dumps, invalid_bs)), lines(map(json.dumps, invalid_ad)))
+       lines(map(json.dumps, invalid_bs)), lines(map(json.dumps, invalid_ad)),
+       lines(map(quoted, format_cases(names))))
 
 
 HEADER = """// SPDX-License-Identifier: MIT
@@ -108,7 +142,10 @@ HEADER = """// SPDX-License-Identifier: MIT
 """
 
 
-def javascript_table(dataset):
+HOLIDAY_HEADER = HEADER.replace("// Copyright (c) 2023 Ask Buddie (historical base table)\n", "")
+
+
+def javascript_table(dataset, names):
     months = dataset["months"]
     starts = year_boundaries(dataset)
     return HEADER + """
@@ -117,21 +154,50 @@ export const FIRST_YEAR = %d;
 export const LAST_YEAR = %d;
 export const PROVISIONAL_YEARS = %s;
 
-export const YEAR_BOUNDARY_DAYS = [
-%s,
-];
+export const FIRST_EPOCH_DAY = %d;
 
 export const MONTH_LENGTHS = [
 %s,
 ];
+
+%s
+
+export const MONTH_SPELLINGS = [
+%s,
+];
 """ % (json.dumps(dataset["version"]), min(months), max(months), json.dumps(dataset["provisional"]),
-       lines(str((starts[year] - EPOCH).days) for year in sorted(starts)),
-       lines(json.dumps(months[year]) for year in sorted(months)))
+       (starts[min(months)] - EPOCH).days,
+       lines(json.dumps(months[year]) for year in sorted(months)),
+       "\n\n".join("export const %s = Object.freeze({\n%s,\n});" % (
+           constant, lines("%s: Object.freeze(%s)" % (style, quoted(values)) for style, values in names[kind].items()))
+           for kind, constant in {"months": "MONTH_NAMES", **WEEKDAY_KINDS}.items()),
+       lines(map(quoted, names["monthSpellings"])))
 
 
-def python_table(dataset):
+def javascript_observances(observances):
+    def rows(items):
+        return lines("{ date: { year: %d, month: %d, day: %d }, %s }" % (
+            *item["bs"], ", ".join("%s: %s" % (key, quoted(value)) for key, value in item.items() if key != "bs"))
+            for item in items)
+
+    return HOLIDAY_HEADER + """
+export const FESTIVAL_YEARS = Object.freeze(%s);
+export const PUBLIC_HOLIDAY_YEARS = Object.freeze(%s);
+
+export const FESTIVALS = [
+%s,
+];
+
+export const PUBLIC_HOLIDAYS = [
+%s,
+];
+""" % (json.dumps(observances["festivalYears"]), json.dumps(observances["publicHolidayYears"]),
+       rows(observances["festivals"]), rows(observances["publicHolidays"]))
+
+
+def python_table(dataset, names):
     months = dataset["months"]
-    starts = year_boundaries(dataset)
+    first = year_boundaries(dataset)[min(months)]
     return HEADER.replace("//", "#") + """
 from datetime import date
 
@@ -140,17 +206,61 @@ FIRST_YEAR = %d
 LAST_YEAR = %d
 PROVISIONAL_YEARS = frozenset(%s)
 
-YEAR_BOUNDARIES = (
-%s,
-)
+FIRST_DAY = date(%d, %d, %d)
 
 MONTH_LENGTHS = (
 %s,
 )
+
+MONTH_NAMES = {
+%s,
+}
+
+%s
+
+MONTH_SPELLINGS = (
+%s,
+)
 """ % (json.dumps(dataset["version"]), min(months), max(months), json.dumps(dataset["provisional"]),
-       lines("date(%d, %d, %d)" % (starts[year].year, starts[year].month, starts[year].day)
-             for year in sorted(starts)),
-       lines("(%s)" % ", ".join(map(str, months[year])) for year in sorted(months)))
+       first.year, first.month, first.day,
+       lines("(%s)" % ", ".join(map(str, months[year])) for year in sorted(months)),
+       lines("%s: %s" % (quoted(style), python_tuple(values)) for style, values in names["months"].items()),
+       "\n\n".join("%s = {\n%s,\n}" % (
+           constant, lines("%s: %s" % (quoted(style), python_tuple(monday_first(values)))
+                           for style, values in names[kind].items()))
+           for kind, constant in WEEKDAY_KINDS.items()),
+       lines(python_tuple(spellings) for spellings in names["monthSpellings"]))
+
+
+def monday_first(weekdays):
+    return weekdays[1:] + weekdays[:1]
+
+
+def python_tuple(values):
+    values = [quoted(value) for value in values]
+    return "(%s)" % (", ".join(values) if len(values) > 1 else values[0] + ",")
+
+
+def python_observances(observances):
+    def rows(items):
+        return lines("(%s, %s)" % (item["bs"], ", ".join(quoted(value) for key, value in item.items() if key != "bs"))
+                     for item in items)
+
+    return HOLIDAY_HEADER.replace("//", "#") + """
+from typing import Any
+
+FESTIVAL_YEARS = frozenset(%s)
+PUBLIC_HOLIDAY_YEARS = frozenset(%s)
+
+FESTIVALS: tuple[tuple[Any, ...], ...] = (
+%s,
+)
+
+PUBLIC_HOLIDAYS: tuple[tuple[Any, ...], ...] = (
+%s,
+)
+""" % (json.dumps(observances["festivalYears"]), json.dumps(observances["publicHolidayYears"]),
+       rows(observances["festivals"]), rows(observances["publicHolidays"]))
 
 
 def blood_table(dataset):
@@ -182,12 +292,19 @@ def main():
     if sys.argv[1:] not in ([], ["--check"]):
         sys.exit(__doc__)
     dataset = dataset_table.shipped_dataset()
+    names = dataset_table.shipped_names()
+    observances = dataset_table.shipped_observances()
+    python = ROOT / "ports" / "python" / "src" / "nepalkit"
     major = dataset["version"].split(".")[0]
     outputs = {
         DATA / ("calendar-v%s.json" % major): calendar_json(dataset),
-        DATA / "conformance.json": conformance_json(dataset),
-        ROOT / "ports" / "npm" / "table.js": javascript_table(dataset),
-        ROOT / "ports" / "python" / "src" / "nepalkit" / "_table.py": python_table(dataset),
+        DATA / "names.json": names_json(names),
+        DATA / "observances.json": observances_json(observances),
+        DATA / "conformance.json": conformance_json(dataset, names),
+        ROOT / "ports" / "npm" / "table.js": javascript_table(dataset, names),
+        ROOT / "ports" / "npm" / "observances.js": javascript_observances(observances),
+        python / "_table.py": python_table(dataset, names),
+        python / "_observances.py": python_observances(observances),
         ROOT / "ports" / "blood" / "nepalkit" / "table.blood": blood_table(dataset),
     }
     stale = [path for path, text in outputs.items()
@@ -196,7 +313,7 @@ def main():
         if stale:
             sys.exit("out of date, run scripts/export-calendar-data.py: "
                      + ", ".join(str(path.relative_to(ROOT)) for path in stale))
-        print("%d exported files match CalendarDataset.swift" % len(outputs))
+        print("%d exported files match NepalKitCore" % len(outputs))
         return
     for path in stale:
         path.parent.mkdir(parents=True, exist_ok=True)

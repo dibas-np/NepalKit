@@ -124,6 +124,18 @@ struct PublicHolidayCalendarTests {
         #expect(calendar.allEntries.allSatisfy { !$0.holidays.isEmpty })
     }
 
+    @Test func everyRowsEnglishNameMatchesTheDaysFestivals() {
+        func base(_ name: String) -> String { String(name.prefix { $0 != "(" }).trimmingCharacters(in: .whitespaces) }
+        for (day, holidays) in calendar.allEntries {
+            let festivals = FestivalCalendar.panchanga.festivals(on: day).map { base($0.english) }
+            for holiday in holidays where !["दशैं बिदा", "तिहार बिदा"].contains(holiday.nepali) {
+                let english = holiday.english ?? ""
+                #expect(festivals.contains { english.contains($0) }, "\(day): \(holiday.nepali) is \(english)")
+            }
+            #expect(holidays.allSatisfy { $0.english != nil }, "\(day)")
+        }
+    }
+
     @Test func everyHolidayDayHasAFestivalToNameIt() {
         let missing = calendar.allEntries.map(\.day).filter { holidayDay in
             guard FestivalCalendar.panchanga.festivals(on: holidayDay).isEmpty else { return false }

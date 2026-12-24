@@ -89,8 +89,27 @@ private let nepaliMonthNames = [
     "कात्तिक", "मंसिर", "पुस", "माघ", "फागुन", "चैत",
 ]
 
+private let otherMonthSpellings = [
+    ["baishakh", "baishak", "baisak", "vaishakh", "vaisakh", "vaishakha", "बैसाख", "वैशाख"],
+    ["jeth", "jesth", "jyeshtha", "jyestha", "ज्येष्ठ", "जेष्ठ"],
+    ["asar", "asadh", "ashad", "ashadh", "ashadha", "आषाढ", "आषाढ़"],
+    ["saun", "sawan", "shravan", "shravana", "srawan", "श्रावण"],
+    ["bhadau", "bhado", "bhadrapad", "bhadrapada", "भाद्र", "भाद्रपद"],
+    ["asoj", "ashwin", "ashwina", "ashvin", "aswin", "आश्विन", "अश्विन"],
+    ["kattik", "kartika", "कार्तिक"],
+    ["mansir", "manshir", "mangshir", "margashirsha", "मङ्सिर", "मार्ग", "मार्गशीर्ष"],
+    ["push", "paush", "pausha", "pus", "पुष", "पौष"],
+    ["maagh", "magha"],
+    ["fagun", "phagun", "phalgun", "phalguna", "फाल्गुन", "फाल्गुण"],
+    ["chait", "चैत्र"],
+]
+
 private let nepaliWeekdayNames = [
     "आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि",
+]
+
+private let nepaliLongWeekdayNames = [
+    "आइतबार", "सोमबार", "मंगलबार", "बुधबार", "बिहीबार", "शुक्रबार", "शनिबार",
 ]
 
 private let englishWeekdayNames = [
@@ -110,6 +129,10 @@ extension BikramSambatDate {
         case .transliterated: transliteratedMonthNames
         }
     }
+
+    /// Other common spellings of each month name, in lower case, Baisakh
+    /// through Chaitra. They are for reading input, not for display.
+    public static let monthSpellings = otherMonthSpellings
 
     /// The name of month 1 (Baisakh) through 12 (Chaitra). A month outside
     /// 1–12 is returned as its number rather than trapping.
@@ -131,6 +154,12 @@ extension BikramSambatDate {
     public static func weekdayName(_ weekday: Int, style: MonthNameStyle) -> String? {
         guard (1 ... 7).contains(weekday) else { return nil }
         return weekdayNames(style: style)[weekday - 1]
+    }
+
+    /// A full weekday name ("Monday", "सोमबार"), or nil outside 1–7.
+    public static func longWeekdayName(_ weekday: Int, style: MonthNameStyle) -> String? {
+        guard (1 ... 7).contains(weekday) else { return nil }
+        return (style == .nepali ? nepaliLongWeekdayNames : englishWeekdayNames)[weekday - 1]
     }
 
     /// A short weekday name ("Mon"), or nil outside 1–7.

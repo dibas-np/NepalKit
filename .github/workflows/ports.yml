@@ -31,11 +31,11 @@ jobs:
 
   python:
     name: Python ${{ matrix.python }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # the last image with Python 3.9
     timeout-minutes: 5
     strategy:
       matrix:
-        python: ["3.11", "3.15"]
+        python: ["3.9", "3.11", "3.15"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -45,6 +45,22 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: "pip install --only-binary :all: ./ports/python"
       - run: python -m unittest discover -s ports/python/tests
+
+  packages:
+    name: packed packages agree
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "26"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.15"
+      - run: ports/check/check.sh
 
   blood:
     name: Blood
