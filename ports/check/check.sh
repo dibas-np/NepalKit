@@ -19,7 +19,7 @@ python3 -m venv "$work/venv"
 "$work/venv/bin/pip" wheel --quiet --only-binary :all: --no-deps --wheel-dir "$work" "$ports/python"
 "$work/venv/bin/pip" install --quiet --no-index "$work"/nepalkit-*.whl
 
-node "$work/check.mjs" "$work/npm.txt"
-PYTHONUTF8=1 "$work/venv/bin/python" -I "$ports/check/check.py" "$work/python.txt"
+node "$work/check.mjs" >"$work/npm.txt"
+PYTHONUTF8=1 "$work/venv/bin/python" -I "$ports/check/check.py" >"$work/python.txt"
 diff "$work/npm.txt" "$work/python.txt" | head -20
 echo "npm and Python agree on $(wc -l <"$work/npm.txt" | tr -d ' ') lines of results"

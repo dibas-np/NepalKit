@@ -24,7 +24,7 @@ for block in re.findall(r"```python\n(.*?)```", package.get_payload() or package
         assert actual == expected, f"{line}\ngave {actual!r}"
         examples += 1
 assert examples > 10
-print(f"Python README: {examples} examples are right")
+print(f"Python README: {examples} examples are right", file=sys.stderr)
 
 
 def attempt(run):
@@ -59,5 +59,4 @@ for year in range(nepalkit.FIRST_YEAR - 2, nepalkit.LAST_YEAR + 3):
         lines.append(attempt(lambda: " ".join(map(str, nepalkit.fiscal_year_dates(year, quarter)))))
     for month in range(1, 13):
         lines.append(attempt(lambda: json.dumps(nepalkit.month_grid(year, month), separators=(",", ":"))))
-with open(sys.argv[1], "w", encoding="utf-8") as output:
-    output.write("\n".join(lines) + "\n")
+print("\n".join(lines))

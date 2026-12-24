@@ -198,12 +198,15 @@ function resolveStyle({ digits = "latin", names = "en" }) {
   return { number: digits === "latin" ? String : toDevanagariDigits, names };
 }
 
+const WEEKDAY_OPTIONS = new Map([[true, WEEKDAY_NAMES], ["long", LONG_WEEKDAY_NAMES]]);
+
 export function format(date, { year = true, weekday: withWeekday = false, ...style } = {}) {
-  if (![true, false, "long"].includes(withWeekday)) throw new RangeError(`unknown weekday: ${withWeekday}`);
+  const weekdays = WEEKDAY_OPTIONS.get(withWeekday);
+  if (!weekdays && withWeekday !== false) throw new RangeError(`unknown weekday: ${withWeekday}`);
   const { number, names } = resolveStyle(style);
-  const dayOfWeek = (withWeekday === "long" ? LONG_WEEKDAY_NAMES : WEEKDAY_NAMES)[names][weekday(date)];
+  const dayOfWeek = weekday(date);
   const text = `${number(date.day)} ${MONTH_NAMES[names][date.month - 1]}${year ? ` ${number(date.year)}` : ""}`;
-  return withWeekday ? `${dayOfWeek}, ${text}` : text;
+  return weekdays ? `${weekdays[names][dayOfWeek]}, ${text}` : text;
 }
 
 export function formatPattern(date, pattern, style = {}) {

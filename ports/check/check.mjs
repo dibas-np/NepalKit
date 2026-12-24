@@ -18,7 +18,7 @@ const module = new URL("readme.mjs", import.meta.url);
 writeFileSync(module, `import assert from "node:assert/strict";\n${checked}`);
 await import(module);
 assert.ok(examples > 10);
-console.log(`npm README: ${examples} examples are right`);
+console.error(`npm README: ${examples} examples are right`);
 
 const {
   addDays, addMonths, age, daysBetween, fiscalYear, fiscalYearDates, format, formatNumeric, formatPattern, monthGrid,
@@ -61,4 +61,4 @@ for (let year = nepalkit.FIRST_YEAR - 2; year <= nepalkit.LAST_YEAR + 2; year++)
   }
   for (let month = 1; month <= 12; month++) lines.push(attempt(() => JSON.stringify(monthGrid(year, month))));
 }
-writeFileSync(process.argv[2], `${lines.join("\n")}\n`);
+console.log(lines.join("\n"));
