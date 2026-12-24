@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: MIT
+// Copyright (C) 2026 Dibas Sigdel
+namespace nepalkit
+
+@derive(std.Json)
+priv struct Pair { bs: Vec<i64>, ad: Vec<i64> }
+
+@derive(std.Json)
+priv struct Conformance {
+    version: str,
+    convert: Vec<Pair>,
+    @std.Json(rename: "invalidBS") invalid_bs: Vec<Vec<i64>>,
+    @std.Json(rename: "invalidAD") invalid_ad: Vec<Vec<i64>>,
+}
+
+priv fn load() -> Conformance needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    std.json.decode<Conformance>(std.sys.Fs.read_text("../../../NepalKitCore/Data/conformance.json")?)?
+}
+
+priv fn unvalidated_bs(parts: Vec<i64>) -> Option<Date> {
+    if parts[1] < 0 || parts[1] > 255 || parts[2] < 0 || parts[2] > 255 { return .None }
+    .Some(Date { year: parts[0].to_i32(), month: parts[1].to_u8(), day: parts[2].to_u8() })
+}
+
+priv fn unvalidated_ad(parts: Vec<i64>) -> Option<std.time.Date> {
+    if parts[1] < 1 || parts[1] > 12 || parts[2] < 1 || parts[2] > 31 { return .None }
+    .Some(std.time.Date {
+        year: parts[0].to_i32(),
+        month: std.time.Month(parts[1].to_u8()),
+        day: std.time.Day(parts[2].to_u8()),
+    })
+}
+
+test "converts every conformance pair both ways" {
+    provide { std.sys.Host } {
+        let cases = load()?
+        assert cases.version == DATASET_VERSION
+        assert cases.convert.len() > MONTH_LENGTHS.len() * 24
+        for pair in cases.convert {
+            let .Some(from) = unvalidated_bs(pair.bs) else { assert false; return }
+            let .Some(to) = unvalidated_ad(pair.ad) else { assert false; return }
+            assert from.to_gregorian()? == to
+            assert Date.from_gregorian(to)? == from
+        }
+    }
+}
+
+test "refuses every invalid conformance date" {
+    provide { std.sys.Host } {
+        let cases = load()?
+        assert cases.invalid_bs.len() > 0 && cases.invalid_ad.len() > 0
+        for parts in cases.invalid_bs {
+            if unvalidated_bs(parts) is .Some(date) { assert (try date.to_gregorian()).is_err() }
+        }
+        for parts in cases.invalid_ad {
+            if unvalidated_ad(parts) is .Some(date) { assert (try Date.from_gregorian(date)).is_err() }
+        }
+    }
+}
+
+test "round-trips every day in the table" {
+    let previous = Date { year: 0, month: 0, day: 0 }
+    for day in YEAR_BOUNDARY_DAYS[0]..YEAR_BOUNDARY_DAYS[MONTH_LENGTHS.len()] {
+        let gregorian = std.time.civil_from_days(day)
+        let date = Date.from_gregorian(gregorian)?
+        assert date > previous
+        assert date.to_gregorian()? == gregorian
+        previous = date
+    }
+}
+
+test "never traps on extreme dates" {
+    for year in [-2147483648i32, -1, 0, FIRST_YEAR - 1, FIRST_YEAR, LAST_YEAR, LAST_YEAR + 1, 2147483647] {
+        for month in [0u8, 1, 12, 13, 255] {
+            for day in [0u8, 1, 32, 33, 255] {
+                let real = (year == FIRST_YEAR || year == LAST_YEAR) && (month == 1 || month == 12) && day == 1
+                assert (try Date { year, month, day }.to_gregorian()).is_ok() == real
+            }
+        }
+        let february_31 = std.time.Date { year, month: std.time.Month(2), day: std.time.Day(31) }
+        assert (try Date.from_gregorian(february_31)) == .Err(.NoSuchDate)
+    }
+}
+
+test "says why a date was refused" {
+    assert (try Date { year: 2083, month: 7, day: 31 }.to_gregorian()) == .Err(.NoSuchDate)
+    assert (try Date { year: LAST_YEAR + 1, month: 1, day: 1 }.to_gregorian()) == .Err(.OutsideTable)
+}
+
+test "marks only the listed years provisional" {
+    for year in FIRST_YEAR - 1..=LAST_YEAR + 1 {
+        let listed = false
+        for provisional in PROVISIONAL_YEARS { if provisional == year { listed = true } }
+        assert is_provisional(year) == listed
+    }
+}

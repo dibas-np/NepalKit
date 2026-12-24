@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Dibas Sigdel
 
+import datetime
 import pathlib
 import re
 import sys
@@ -21,3 +22,33 @@ def shipped_table(dataset_path=DATASET):
     if not rows:
         sys.exit("no rows parsed from %s — the format changed?" % dataset_path)
     return rows
+
+
+def shipped_dataset(dataset_path=DATASET):
+    rows = shipped_table(dataset_path)
+    text = pathlib.Path(dataset_path).read_text(encoding="utf-8")
+    text = text[text.index("static let v2 = CalendarDataset("):]
+
+    def field(pattern):
+        match = re.search(pattern, text)
+        if not match:
+            sys.exit("%r not found in %s — the format changed?" % (pattern, dataset_path))
+        return match.groups()
+
+    def date(name, kind):
+        return tuple(int(part) for part in
+                     field(name + r": " + kind + r"\(year: (\d+), month: (\d+), day: (\d+)\)"))
+
+    first, last = (int(year) for year in field(r"supportedRange: (\d+) \.\.\. (\d+)"))
+    if sorted(rows) != list(range(first, last + 1)):
+        sys.exit("the table's years are not the supported range %d to %d" % (first, last))
+    for year, months in rows.items():
+        if len(months) != 12 or not all(29 <= days <= 32 for days in months):
+            sys.exit("%d is not twelve months of 29 to 32 days" % year)
+    return {
+        "version": field(r'version: "([^"]+)"')[0],
+        "months": rows,
+        "anchor_bs": date("anchorBikramSambat", "BikramSambatDate"),
+        "anchor_ad": datetime.date(*date("anchorGregorian", "GregorianDate")),
+        "provisional": [int(year) for year in field(r"provisionalYears: \[([\d, ]*)\]")[0].split(",") if year.strip()],
+    }

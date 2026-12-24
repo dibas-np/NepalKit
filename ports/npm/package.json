@@ -1,0 +1,25 @@
+{
+  "name": "nepalkit",
+  "version": "0.1.0",
+  "description": "Convert dates between Bikram Sambat (Nepali) and Gregorian, offline and with no dependencies.",
+  "keywords": ["nepali", "nepali-date", "bikram-sambat", "bs", "ad", "calendar", "converter", "nepal"],
+  "homepage": "https://github.com/dibas-np/NepalKit/tree/develop/ports/npm",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dibas-np/NepalKit.git",
+    "directory": "ports/npm"
+  },
+  "license": "MIT",
+  "author": "Dibas Sigdel",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "files": ["index.js", "index.d.ts", "table.js"],
+  "sideEffects": false,
+  "engines": { "node": ">=22.12" },
+  "scripts": { "test": "node --test" }
+}

@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import datetime
 import hashlib
 import importlib.util
 import os
@@ -48,7 +49,10 @@ public struct CalendarDataset {
             1976: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
             1977: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
         ],
-        anchorBikramSambat: BikramSambatDate(year: 1975, month: 1, day: 1)
+        anchorBikramSambat: BikramSambatDate(year: 1975, month: 1, day: 1),
+        anchorGregorian: GregorianDate(year: 1918, month: 4, day: 13),
+        supportedRange: 1975 ... 1977,
+        provisionalYears: [1977]
     )
 }
 """
@@ -96,6 +100,36 @@ class ShippedTableTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(SystemExit, "format changed"):
             self.parse(text)
+
+
+class ShippedDatasetTests(unittest.TestCase):
+    def parse(self, text):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "CalendarDataset.swift"
+            path.write_text(text, encoding="utf-8")
+            return dataset_table.shipped_dataset(path)
+
+    def test_reads_every_field(self):
+        self.assertEqual(self.parse(DATASET_HEADER), {
+            "version": "2.0.0",
+            "months": SHIPPED_ROWS,
+            "anchor_bs": (1975, 1, 1),
+            "anchor_ad": datetime.date(1918, 4, 13),
+            "provisional": [1977],
+        })
+
+    def test_reads_no_provisional_years(self):
+        self.assertEqual(self.parse(DATASET_HEADER.replace("[1977]", "[]"))["provisional"], [])
+
+    def test_exits_on_a_broken_table(self):
+        for old, new, message in (
+            ("1975 ... 1977", "1975 ... 1978", "supported range"),
+            ("1976: [31, 32,", "1976: [31, 33,", "1976 is not twelve"),
+            ("1976: [31, 32,", "1976: [31,", "1976 is not twelve"),
+            ("anchorGregorian:", "anchor:", "format changed"),
+        ):
+            with self.subTest(new=new), self.assertRaisesRegex(SystemExit, message):
+                self.parse(DATASET_HEADER.replace(old, new))
 
 
 class SourceParserTests(unittest.TestCase):

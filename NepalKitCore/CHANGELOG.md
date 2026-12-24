@@ -14,6 +14,8 @@ its own version numbers and its own
 - `LunarRecurrence` finds the next dates of a tithi, yearly in its lunar month
   (`LunarDay`) or monthly, with documented rules for repeated and skipped
   tithis and adhik months.
+- `Data/calendar-v2.json` and `Data/conformance.json` hold the month-length
+  table and test cases for converters in other languages.
 
 ## 0.2.0 — 2026-11-22
 

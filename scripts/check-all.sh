@@ -67,6 +67,7 @@ gate "SwiftLint" bash -c '
 gate "core tests (NepalKitCore)" bash -c 'cd "$1" && swift test' _ "$repo_root/NepalKitCore"
 gate "app-layer tests (scripts/apptests)" "$repo_root/scripts/run-app-tests.sh"
 gate "dataset parser suite" python3 "$repo_root/scripts/test_dataset_parsers.py"
+gate "exported calendar data" python3 "$repo_root/scripts/export-calendar-data.py" --check
 gate "cask updater suite" python3 "$repo_root/scripts/test_update_cask.py"
 gate "changelog suite" python3 "$repo_root/scripts/test_update_changelog.py"
 gate "Patro reminder suite" python3 "$repo_root/scripts/test_check_patro_reminder.py"

@@ -102,6 +102,10 @@ NepalKit converts 1975 through 2084 BS, which is 13 April 1918 through 12 April 
 
 The calendar engine is [NepalKitCore](https://github.com/dibas-np/NepalKitCore), an MIT-licensed Swift package mirrored from [NepalKitCore/](NepalKitCore/).
 
+## Other languages
+
+To write a converter in another language, read the table in [calendar-v2.json](NepalKitCore/Data/calendar-v2.json) and check your results against [conformance.json](NepalKitCore/Data/conformance.json). The [JavaScript](ports/npm/) and [Python](ports/python/) packages do both, and so does an experimental [Blood](ports/blood/nepalkit/) package.
+
 ## Development
 
 See [CONTRIBUTING.md](.github/CONTRIBUTING.md).
@@ -110,4 +114,4 @@ To build under your own Apple team, copy `Config/Signing.local.xcconfig.example`
 
 ## License
 
-NepalKit is [GPL-3.0-or-later](LICENSE), except [NepalKitCore/](NepalKitCore/), which is [MIT](NepalKitCore/LICENSE). The calendar table's base is MIT-licensed, copyright (c) 2023 Ask Buddie. See [its notice](NepalKitCore/Sources/NepalKitCore/Resources/AskBuddie-LICENSE.txt).
+NepalKit is [GPL-3.0-or-later](LICENSE), except [NepalKitCore/](NepalKitCore/), which is [MIT](NepalKitCore/LICENSE), and the packages in [ports/](ports/), which are MIT too. The calendar table's base is MIT-licensed, copyright (c) 2023 Ask Buddie. See [its notice](NepalKitCore/Sources/NepalKitCore/Resources/AskBuddie-LICENSE.txt).

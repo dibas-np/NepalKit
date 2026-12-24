@@ -21,3 +21,4 @@ jobs:
       - run: python3 scripts/test_verify_release_product.py
       - run: python3 scripts/test_measure_coverage.py
       - run: python3 scripts/test_check_signing_key.py
+      - run: python3 scripts/export-calendar-data.py --check
