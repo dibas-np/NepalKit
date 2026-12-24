@@ -19,6 +19,8 @@ BikramSambatDate.from_gregorian(date(2026, 4, 14))     # BikramSambatDate(year=2
 BikramSambatDate.from_gregorian(datetime.now(ZoneInfo("Asia/Kathmandu")))
 ```
 
+If `ZoneInfo` raises `ZoneInfoNotFoundError`, which is common on Windows, run `pip install tzdata`. The converter itself does not need it.
+
 A date that does not exist, or is outside 1975 to 2084 BS (13 April 1918 to 12 April 2028), raises `ValueError`. The month lengths for 2084 are a projection, so `is_provisional(2084)` is true.
 
 [SOURCES.md](https://github.com/dibas-np/NepalKit/blob/develop/SOURCES.md) says where the calendar data comes from. For official use, check the published Nepali Patro.

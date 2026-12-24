@@ -22,7 +22,11 @@ When the 2084 Nepali Patro is published:
    notes. Update `Projected2084Tests` and `ConverterModelTests` to match, and
    describe 2084 as confirmed in SOURCES.md and the package READMEs in `ports/`.
    Do not describe it as confirmed before then.
-6. Run `python3 scripts/export-calendar-data.py`.
+6. Bump the dataset version, even if no month length changed. Then run
+   `python3 scripts/export-calendar-data.py`.
+7. Bump the versions in `ports/npm/package.json` and
+   `ports/python/pyproject.toml`, and publish both packages. Installed copies
+   keep the old table until their users upgrade.
 
 ## Add a supported year
 
@@ -65,6 +69,7 @@ When the 2084 Nepali Patro is published:
 10. In the notes of any release that changes calendar data, say that the Watch app gets the correction only when
     someone rebuilds it from source. Sparkle updates the Mac app, but nothing
     updates a Watch install.
+11. Bump and publish the npm and PyPI packages, as for 2084.
 
 Ship the new year before the dataset's last supported day.
 
