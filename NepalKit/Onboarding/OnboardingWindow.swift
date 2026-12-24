@@ -60,7 +60,10 @@ struct OnboardingWindow: View {
         .padding(28)
         .frame(width: 520)
         .fixedSize(horizontal: false, vertical: true)
-        .onAppear { DockPresence.shared.windowOpened() }
+        .onAppear {
+            model.showCurrentChoices()
+            DockPresence.shared.windowOpened()
+        }
         .onDisappear { DockPresence.shared.windowClosed() }
     }
 }

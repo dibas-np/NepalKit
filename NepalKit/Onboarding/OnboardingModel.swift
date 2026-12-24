@@ -16,7 +16,7 @@ final class OnboardingModel {
     }
 
     var digits: DigitScript
-    private let initialDigits: DigitScript
+    private var initialDigits: DigitScript
     private(set) var chosenCities: Set<String> = []
     var remindsMe = true
 
@@ -37,6 +37,20 @@ final class OnboardingModel {
         self.reminders = reminders
         digits = settings.digits
         initialDigits = settings.digits
+        showCurrentChoices()
+    }
+
+    /// The Window menu can reopen the welcome after its choices changed in Settings.
+    func showCurrentChoices() {
+        digits = settings.digits
+        initialDigits = settings.digits
+        let known = Set(family?.members.map(\.timeZoneIdentifier) ?? [])
+        chosenCities = known.intersection(Self.suggestedCities)
+        remindsMe = reminders.map(Self.sendsAny) ?? true
+    }
+
+    private static func sendsAny(_ reminders: RemindersModel) -> Bool {
+        reminders.remindsHolidays || reminders.remindsFestivals || reminders.remindsBirthdays
     }
 
     /// Whether to welcome someone. Saved settings mean they've used NepalKit
@@ -75,12 +89,13 @@ final class OnboardingModel {
             family?.add(name: city, city: city, timeZone: zone)
         }
         store?.onboardingCompleted = true
-        if remindsMe {
-            await reminders?.reschedule(asking: true)
+        guard let reminders else { return }
+        if remindsMe, Self.sendsAny(reminders) {
+            await reminders.reschedule(asking: true)
         } else {
-            reminders?.remindsHolidays = false
-            reminders?.remindsFestivals = false
-            reminders?.remindsBirthdays = false
+            reminders.remindsHolidays = remindsMe
+            reminders.remindsFestivals = remindsMe
+            reminders.remindsBirthdays = remindsMe
         }
     }
 

@@ -69,6 +69,43 @@ struct OnboardingModelTests {
         #expect(!store.remindsHolidays && !store.remindsFestivals && !store.remindsBirthdays)
     }
 
+    @Test func reopeningShowsWhatSettingsSayNow() async throws {
+        let store = SettingsStore(defaults: try scratch.make())
+        let settings = DisplaySettingsModel(store: store)
+        let family = FamilyClocksModel(container: try LocalStore.container(inMemory: true))
+        let reminders = RemindersModel(scheduler: FakeReminderScheduler(), settings: settings, store: store)
+        let model = OnboardingModel(settings: settings, store: store, family: family, reminders: reminders)
+        model.toggle("Asia/Tokyo")
+        await model.finish()
+
+        let mixed = DisplaySettings(digits: .devanagari, monthNames: .transliterated)
+        settings.save(mixed)
+        family.delete(try #require(family.members.first))
+        reminders.remindsHolidays = false
+        reminders.remindsBirthdays = false
+        model.showCurrentChoices()
+        #expect(model.digits == .devanagari && !model.isChosen("Asia/Tokyo") && model.remindsMe)
+
+        await model.finish()
+        #expect(settings.settings == mixed && family.members.isEmpty)
+        #expect(!store.remindsHolidays && store.remindsFestivals && !store.remindsBirthdays)
+    }
+
+    @Test func turningRemindersBackOnTurnsAllThreeOn() async throws {
+        let store = SettingsStore(defaults: try scratch.make())
+        store.remindsHolidays = false
+        store.remindsFestivals = false
+        store.remindsBirthdays = false
+        let settings = DisplaySettingsModel(store: store)
+        let reminders = RemindersModel(scheduler: FakeReminderScheduler(), settings: settings, store: store)
+        let model = OnboardingModel(settings: settings, store: store, reminders: reminders)
+        #expect(!model.remindsMe)
+
+        model.remindsMe = true
+        await model.finish()
+        #expect(store.remindsHolidays && store.remindsFestivals && store.remindsBirthdays)
+    }
+
     @Test func eachDateStyleShowsTodayAsItWouldLook() async throws {
         let source = FakeCalendarSource(access: .notDetermined)
         let model = OnboardingModel(
