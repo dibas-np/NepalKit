@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: MIT
+// Copyright (C) 2026 Dibas Sigdel
+
+/// Converts dates between Bikram Sambat and Gregorian, offline.
+namespace nepalkit
+
+/// A Bikram Sambat date, with months 1 (Baisakh) through 12 (Chaitra).
+/// The parts are unchecked until the date is converted.
+@derive(Copy, Eq, std.Ord, std.Hash, Show)
+pub struct Date { pub year: i32, pub month: u8, pub day: u8 }
+
+@derive(Copy, Eq, Show)
+pub enum Error {
+    /// The calendar has no such day, such as 30 February or 33 Ashar.
+    NoSuchDate,
+    /// The day is outside the table, which is never extrapolated.
+    OutsideTable,
+}
+
+pub fn Date.from_gregorian(date: std.time.Date) -> Date fails { Error } {
+    if date.day > std.time.days_in_month(date.year, date.month) { fail .NoSuchDate }
+    let target = std.time.days_from_civil(date)
+    if target < YEAR_BOUNDARY_DAYS[0] { fail .OutsideTable }
+    for row in 0..MONTH_LENGTHS.len() {
+        if target < YEAR_BOUNDARY_DAYS[row + 1] {
+            let rest = target - YEAR_BOUNDARY_DAYS[row]
+            for month in 0..12 {
+                let length = MONTH_LENGTHS[row][month].to_i64()
+                if rest < length {
+                    return Date { year: FIRST_YEAR + row.to_i32(), month: month.to_u8() + 1, day: rest.to_u8() + 1 }
+                }
+                rest -= length
+            }
+        }
+    }
+    fail .OutsideTable
+}
+
+pub fn Date.to_gregorian(date: Date) -> std.time.Date fails { Error } {
+    if date.year < FIRST_YEAR || date.year > LAST_YEAR { fail .OutsideTable }
+    let row = (date.year - FIRST_YEAR).to_u64()
+    if date.month < 1 || date.month > 12 { fail .NoSuchDate }
+    let month = date.month.to_u64() - 1
+    if date.day < 1 || date.day > MONTH_LENGTHS[row][month] { fail .NoSuchDate }
+    let day = YEAR_BOUNDARY_DAYS[row] + date.day.to_i64() - 1
+    for earlier in 0..month { day += MONTH_LENGTHS[row][earlier].to_i64() }
+    std.time.civil_from_days(day)
+}
+
+/// Whether a year's month lengths are a projection, not a published calendar. False outside the table.
+pub fn is_provisional(year: i32) -> bool {
+    for provisional in PROVISIONAL_YEARS {
+        if provisional == year { return true }
+    }
+    false
+}

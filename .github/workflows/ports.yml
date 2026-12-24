@@ -1,0 +1,72 @@
+name: Ports
+
+on:
+  push:
+    branches: [main]
+    paths: [ports/**, NepalKitCore/Data/**, .github/workflows/ports.yml]
+  pull_request:
+    paths: [ports/**, NepalKitCore/Data/**, .github/workflows/ports.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    name: npm on Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        node: ["22.12", "26"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+        working-directory: ports/npm
+
+  python:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        python: ["3.11", "3.15"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: "pip install --only-binary :all: ./ports/python"
+      - run: python -m unittest discover -s ports/python/tests
+
+  blood:
+    name: Blood
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BLOOD_SHA256: f2189452575967f00d754e8a9c67dc6a915f9d8e8110b65514dcf52547e20b7b
+      BLOOD_TOOLCHAIN_AUTO: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned compiler
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/.*toolchain: "\([0-9.]*\)".*/\1/p' ports/blood/nepalkit/package.blood)"
+          archive="$RUNNER_TEMP/blood.tar.gz"
+          curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 --retry 3 --output "$archive" \
+            "https://github.com/anomalyco/blood/releases/download/v$version/blood-$version-linux-x86_64.tar.gz"
+          echo "$BLOOD_SHA256  $archive" | sha256sum --check
+          mkdir "$RUNNER_TEMP/blood"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/blood"
+          echo "$RUNNER_TEMP/blood" >> "$GITHUB_PATH"
+      - run: blood check && blood lint && blood test
+        working-directory: ports/blood/nepalkit

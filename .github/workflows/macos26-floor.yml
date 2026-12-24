@@ -34,8 +34,8 @@ jobs:
           set -euo pipefail
           build=true
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            relevant="$(git diff --name-only HEAD^1 HEAD | grep -vE \
-              '^(site|docs/img|assets)/|^(LICENSE|\.coderabbit\.yaml|\.sonarcloud\.properties|\.github/(dependabot\.yml|CODEOWNERS))$|^\.github/workflows/(codeql|data-sources|dco|dependency-review|pages|scripts)\.yml$|\.md$' \
+            relevant="$(git diff --name-only --no-renames HEAD^1 HEAD | grep -vE \
+              '^(site|docs/img|assets|ports)/|^(LICENSE|\.coderabbit\.yaml|\.sonarcloud\.properties|\.github/(dependabot\.yml|CODEOWNERS))$|^\.github/workflows/(codeql|data-sources|dco|dependency-review|pages|ports|scripts)\.yml$|\.md$' \
               || true)"
             relevant+="$(git diff --name-only HEAD^1 HEAD -- docs/release-verification.md)"
             if [[ -z "$relevant" ]]; then

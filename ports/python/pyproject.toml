@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nepalkit"
+version = "0.1.0"
+description = "Convert dates between Bikram Sambat (Nepali) and Gregorian, offline and with no dependencies."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Dibas Sigdel" }]
+keywords = ["nepali", "nepali-date", "bikram-sambat", "bs", "ad", "calendar", "converter", "nepal"]
+classifiers = ["Typing :: Typed"]
+
+[project.urls]
+Homepage = "https://github.com/dibas-np/NepalKit/tree/develop/ports/python"
+Issues = "https://github.com/dibas-np/NepalKit/issues"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/README.md", "/LICENSE"]

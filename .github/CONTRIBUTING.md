@@ -12,7 +12,7 @@ Before you open a pull request, run:
 ./scripts/check-all.sh
 ```
 
-The script builds the app and runs SwiftLint, the Swift test suites, and the Python script tests. Its last step runs the Watch tests on the Apple Watch SE 3 (40mm) simulator with watchOS 27.0. CI runs the appcast and signing-key tests on Linux, because they need OpenSSL 3.
+The script builds the app and runs SwiftLint, the Swift test suites, and the Python script tests. Its last step runs the Watch tests on the Apple Watch SE 3 (40mm) simulator with watchOS 27.0. CI runs the appcast and signing-key tests on Linux, because they need OpenSSL 3. CI also tests the packages in `ports/`.
 
 ## Change the calendar data
 
