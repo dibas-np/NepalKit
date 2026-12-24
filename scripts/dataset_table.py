@@ -10,7 +10,7 @@ import sys
 SOURCES = pathlib.Path(__file__).resolve().parent.parent / "NepalKitCore" / "Sources" / "NepalKitCore"
 DATASET = SOURCES / "CalendarDataset.swift"
 
-DAY = re.compile(r"BikramSambatDate\(year: (\d+), month: (\d+), day: (\d+)\): \[\n(.*?)\n    \],", re.S)
+DAY = re.compile(r"BikramSambatDate\(year: (\d+), month: (\d+), day: (\d+)\): \[\n((?:(?!BikramSambatDate\().)*?)\n    \],", re.S)
 FESTIVAL = re.compile(r'Festival\(nepali: "([^"\\]+)", english: "([^"\\]+)"(?:, kind: \.(\w+))?(?:, source: \.(\w+))?\)')
 HOLIDAY = re.compile(r'PublicHoliday\(scope: \.(\w+), nepali: "([^"\\]+)", english: "([^"\\]+)"\)')
 

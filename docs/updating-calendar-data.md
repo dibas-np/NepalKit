@@ -26,8 +26,9 @@ When the 2084 Nepali Patro is published:
    `python3 scripts/export-calendar-data.py`.
 7. Set the same new version in `ports/npm/package.json` and
    `ports/python/pyproject.toml`. After the merge, push a `ports-v<version>` tag
-   on that commit and approve the run, which publishes both packages. Installed
-   copies keep the old table until their users upgrade.
+   on that commit and approve the run, which publishes both packages. If only
+   one is published, choose **Re-run failed jobs** on that run. Installed copies
+   keep the old table until their users upgrade.
 
 ## Add a supported year
 

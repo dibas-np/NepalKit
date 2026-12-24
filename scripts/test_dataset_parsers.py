@@ -147,6 +147,9 @@ class ObservanceTests(unittest.TestCase):
         Festival(nepali: "क", english: "A"),
         Festival(nepali: "ख", english: "B's (C)", kind: .nationalDay, source: .gazette),
     ],
+    BikramSambatDate(year: 2083, month: 1, day: 18): [
+        Festival(nepali: "ग", english: "D"),
+    ],
 """,
     }
 
@@ -162,6 +165,7 @@ class ObservanceTests(unittest.TestCase):
             "festivals": [
                 {"bs": (2083, 1, 1), "ne": "क", "en": "A", "kind": "festival", "source": "panchanga"},
                 {"bs": (2083, 1, 1), "ne": "ख", "en": "B's (C)", "kind": "nationalDay", "source": "gazette"},
+                {"bs": (2083, 1, 18), "ne": "ग", "en": "D", "kind": "festival", "source": "panchanga"},
             ],
             "publicHolidayYears": [2083],
             "publicHolidays": [
@@ -190,6 +194,7 @@ class ObservanceTests(unittest.TestCase):
             (', english: "K"', ""),
             ("year: 2083, month: 7", "year: 2084, month: 7"),
             ("    ],\n", "  ],\n"),
+            (".gazette),\n    ],\n", ".gazette),\n  ],\n"),
         ):
             with self.subTest(new=new), self.assertRaisesRegex(SystemExit, "could not read every entry"):
                 self.parse(old, new)
