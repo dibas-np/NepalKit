@@ -1,6 +1,6 @@
 # MCP server
 
-`nepalkit-mcp` is a stdio Model Context Protocol server bundled at `Contents/Helpers/nepalkit-mcp`. Assistants call its tools to convert dates, count and add days, find festivals and holidays, and get tithis, from the same data as the app. It needs no running app and reads no user data, so the store-less copy answers as the release does. *Proven 2026-12-19.*
+`nepalkit-mcp` is a stdio Model Context Protocol server bundled at `Contents/Helpers/nepalkit-mcp`. Assistants call its tools to convert dates, count and add days, find festivals and holidays, and get tithis, from the same data as the app. It needs no running app and reads no user data, so the store-less copy answers as the release does. *Proven 2026-12-24.*
 
 ## Sub-features
 
@@ -24,6 +24,7 @@ Preconditions:
 - **List.** Run `$N mcp '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'`. Line 1 has `protocolVersion` "2025-06-18" and `serverInfo` `{"name":"nepalkit","version":"1.0.0"}`; line 2 lists the nine tools in the order above.
 - **AD to BS.** Run `$N mcp '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"ad_to_bs","arguments":{"date":"2027-01-15"}}}'`. The `content[0].text` JSON has `bs.formatted` "1 Magh 2083" and `weekday` "Friday".
 - **BS to AD.** Run the same with `"name":"bs_to_ad","arguments":{"date":"2083-10-01"}`. `ad.formatted` is "15 January 2027".
+- **Today.** `today_bs` `{}` gives today with `time_zone` "Nepal Time (UTC+05:45)". On a day with observances, conversions add `festivals` and `public_holidays`. A 2084 date adds `provisional` true and a `note`.
 - **Calendar tools.** Send several requests in one call, one JSON argument each:
   - `days_between` `{"from":"2026-12-16","to":"2027-01-15","calendar":"ad"}` gives `{"days" : 30}`.
   - `add_days` `{"date":"2083-09-04","days":10}` gives `bikramSambatText` "14 Poush 2083".
