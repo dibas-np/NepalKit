@@ -114,7 +114,10 @@ jobs:
         working-directory: NepalKitTools
         run: swift test
 
+      # Pull requests build only the architecture the tests run on; main and release tags build both.
       - name: Build the application and the hosted test bundle
+        env:
+          BUILD_ARCHS: ${{ github.event_name == 'pull_request' && 'arm64' || '$(ARCHS_STANDARD)' }}
         run: |
           set -euo pipefail
           xcodebuild \
@@ -123,6 +126,7 @@ jobs:
             -configuration Debug \
             -derivedDataPath "$RUNNER_TEMP/NepalKitDerivedData" \
             -destination 'generic/platform=macOS' \
+            ARCHS="$BUILD_ARCHS" \
             CODE_SIGNING_ALLOWED=NO \
             build-for-testing
           echo "NEPAKIT_BUILT_PLIST=$RUNNER_TEMP/NepalKitDerivedData/Build/Products/Debug/NepalKit.app/Contents/Info.plist" >> "$GITHUB_ENV"
