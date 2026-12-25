@@ -94,25 +94,35 @@ jobs:
           fi
           printf '%s\n' "$version_output"
 
-      - name: Core suite
-        working-directory: NepalKitCore
-        run: swift test
-
-      - name: Watch support suite
-        working-directory: NepalKitWatchSupport
-        run: swift test
-
-      - name: MCP helper suite
-        working-directory: NepalKitMCP
-        run: swift test
-
-      - name: Store suite
-        working-directory: NepalKitStore
-        run: swift test
-
-      - name: Calendar tools suite
-        working-directory: NepalKitTools
-        run: swift test
+      # Three at a time matches the runner's three cores. Each log prints whole once all have finished.
+      - name: Package and script suites
+        run: |
+          set -uo pipefail
+          export LOGS="$RUNNER_TEMP/suites"
+          mkdir -p "$LOGS"
+          suite() {
+            local name="$1" started=$SECONDS status=0
+            bash -c "$2" > "$LOGS/$name.log" 2>&1 || status=$?
+            echo "$name: exit $status after $((SECONDS - started))s"
+            return "$status"
+          }
+          export -f suite
+          failed=0
+          xargs -P 3 -L 1 bash -c 'suite "$1" "${*:2}"' _ <<'SUITES' || failed=1
+          core cd NepalKitCore && swift test
+          release-core python3 scripts/test_release_core.py
+          watch-support cd NepalKitWatchSupport && swift test
+          mcp cd NepalKitMCP && swift test
+          tools cd NepalKitTools && swift test
+          store cd NepalKitStore && swift test
+          cask python3 scripts/test_update_cask.py
+          SUITES
+          for log in "$LOGS"/*.log; do
+            echo "::group::$(basename "$log" .log)"
+            cat "$log"
+            echo "::endgroup::"
+          done
+          exit "$failed"
 
       - name: Build the application and the hosted test bundle
         run: |
@@ -138,12 +148,6 @@ jobs:
           set -euo pipefail
           python3 scripts/test_verify_deployment_floor.py
           python3 scripts/verify-deployment-floor.py
-
-      - name: Cask updater suite
-        run: python3 scripts/test_update_cask.py
-
-      - name: Package release script suite
-        run: python3 scripts/test_release_core.py
 
       - name: App-layer suite
         run: ./scripts/run-app-tests.sh
