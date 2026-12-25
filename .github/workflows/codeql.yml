@@ -19,10 +19,8 @@ env:
   XCODE_READABLE_OBJECT_VERSION: "100"
 
 jobs:
-  # The traced Swift build is the slowest job here, so a pull request skips it unless it changes
-  # code that build compiles. It never compiles tests or the Watch app, so those changes only get
-  # SwiftLint. Deciding on Linux keeps the rest from queueing for a Mac. Pushes to main and the
-  # weekly run always analyze.
+  # The Swift build is slow and never compiles tests or the Watch app, so a pull request that
+  # changes only those gets SwiftLint alone. Pull requests without Swift never wait for a Mac.
   scope:
     name: decide what Swift needs
     runs-on: ubuntu-latest
@@ -45,7 +43,7 @@ jobs:
           lint=true
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             changed="$(git diff --name-only --no-renames HEAD^1 HEAD)"
-            relevant="$(grep -E '\.swift$|\.xcodeproj/|^\.swiftlint|^scripts/swiftlint\.sh$|^\.github/workflows/codeql\.yml$' <<< "$changed" || true)"
+            relevant="$(grep -E '\.swift"?$|\.xcodeproj/|^\.swiftlint|^scripts/swiftlint\.sh$|^\.github/workflows/codeql\.yml$' <<< "$changed" || true)"
             if [[ -z "$relevant" ]]; then
               lint=false
               analyze=false
