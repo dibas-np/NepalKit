@@ -19,9 +19,51 @@ env:
   XCODE_READABLE_OBJECT_VERSION: "100"
 
 jobs:
+  # The traced Swift build is the slowest job here, so a pull request skips it unless it changes
+  # code that build compiles. It never compiles tests or the Watch app, so those changes only get
+  # SwiftLint. Deciding on Linux keeps the rest from queueing for a Mac. Pushes to main and the
+  # weekly run always analyze.
+  scope:
+    name: decide what Swift needs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      lint: ${{ steps.scope.outputs.lint }}
+      analyze: ${{ steps.scope.outputs.analyze }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          analyze=true
+          lint=true
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            changed="$(git diff --name-only --no-renames HEAD^1 HEAD)"
+            relevant="$(grep -E '\.swift$|\.xcodeproj/|^\.swiftlint|^scripts/swiftlint\.sh$|^\.github/workflows/codeql\.yml$' <<< "$changed" || true)"
+            if [[ -z "$relevant" ]]; then
+              lint=false
+              analyze=false
+              echo "::notice::No Swift, Xcode project, SwiftLint, or CodeQL workflow change; skipping the Swift analysis."
+            elif ! grep -qvE 'Tests/|^NepalKitWatch|^NepalKitComplications/|^scripts/|^\.swiftlint' <<< "$relevant"; then
+              analyze=false
+              echo "::notice::Only tests, the Watch app, scripts, or SwiftLint changed; linting without the Swift analysis."
+            fi
+          fi
+          echo "analyze=$analyze" >> "$GITHUB_OUTPUT"
+          echo "lint=$lint" >> "$GITHUB_OUTPUT"
+
   analyze:
     name: Analyze (${{ matrix.language }})
-    runs-on: ${{ (matrix.language == 'swift' && 'macos-26') || 'ubuntu-latest' }}
+    needs: scope
+    # If the scope job fails, its outputs are empty and everything runs.
+    if: ${{ !cancelled() }}
+    runs-on: ${{ (matrix.language == 'swift' && needs.scope.outputs.lint != 'false' && 'macos-26') || 'ubuntu-latest' }}
     timeout-minutes: 90
     # Analysis builds pull-request code, so it runs read-only; only the upload job,
     # which runs no repository code, can write code-scanning results.
@@ -46,38 +88,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          fetch-depth: 2
           persist-credentials: false
 
-      # The traced Swift build is the slowest job here, so a pull request skips it unless it changes
-      # code that build compiles. It never compiles tests or the Watch app, so those changes only get
-      # SwiftLint. Pushes to main and the weekly run always analyze.
-      - name: Decide whether to analyze
-        id: scope
-        shell: bash
-        env:
-          LANGUAGE: ${{ matrix.language }}
-        run: |
-          set -euo pipefail
-          analyze=true
-          lint=true
-          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$LANGUAGE" == swift ]]; then
-            changed="$(git diff --name-only --no-renames HEAD^1 HEAD)"
-            relevant="$(grep -E '\.swift$|\.xcodeproj/|^\.swiftlint|^scripts/swiftlint\.sh$|^\.github/workflows/codeql\.yml$' <<< "$changed" || true)"
-            if [[ -z "$relevant" ]]; then
-              lint=false
-              analyze=false
-              echo "::notice::No Swift, Xcode project, SwiftLint, or CodeQL workflow change; skipping the Swift analysis."
-            elif ! grep -qvE 'Tests/|^NepalKitWatch|^NepalKitComplications/|^scripts/|^\.swiftlint' <<< "$relevant"; then
-              analyze=false
-              echo "::notice::Only tests, the Watch app, scripts, or SwiftLint changed; linting without the Swift analysis."
-            fi
-          fi
-          echo "analyze=$analyze" >> "$GITHUB_OUTPUT"
-          echo "lint=$lint" >> "$GITHUB_OUTPUT"
-
       - name: Select the pinned Xcode explicitly
-        if: matrix.language == 'swift' && steps.scope.outputs.lint == 'true'
+        if: matrix.language == 'swift' && needs.scope.outputs.lint != 'false'
         shell: bash
         run: |
           set -euo pipefail
@@ -92,11 +106,11 @@ jobs:
           xcodebuild -version
 
       - name: SwiftLint
-        if: matrix.language == 'swift' && steps.scope.outputs.lint == 'true'
+        if: matrix.language == 'swift' && needs.scope.outputs.lint != 'false'
         run: ./scripts/swiftlint.sh lint --strict
 
       - name: Make the project readable by the pinned Xcode
-        if: matrix.language == 'swift' && steps.scope.outputs.analyze == 'true'
+        if: matrix.language == 'swift' && needs.scope.outputs.analyze != 'false'
         shell: bash
         run: |
           set -euo pipefail
@@ -114,14 +128,14 @@ jobs:
           fi
 
       - name: Initialize CodeQL
-        if: steps.scope.outputs.analyze == 'true'
+        if: matrix.language != 'swift' || needs.scope.outputs.analyze != 'false'
         uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066  # v4.39.3
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
 
       - name: Build the app (traced)
-        if: matrix.language == 'swift' && steps.scope.outputs.analyze == 'true'
+        if: matrix.language == 'swift' && needs.scope.outputs.analyze != 'false'
         shell: bash
         run: |
           set -euo pipefail
@@ -134,7 +148,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO
 
       - name: Perform CodeQL Analysis
-        if: steps.scope.outputs.analyze == 'true'
+        if: matrix.language != 'swift' || needs.scope.outputs.analyze != 'false'
         uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066  # v4.39.3
         with:
           category: "/language:${{ matrix.language }}"
@@ -142,7 +156,7 @@ jobs:
           output: sarif-results
 
       - name: Keep the results for the upload job
-        if: ${{ !cancelled() && steps.scope.outputs.analyze == 'true' }}
+        if: ${{ !cancelled() && (matrix.language != 'swift' || needs.scope.outputs.analyze != 'false') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: codeql-sarif-${{ matrix.language }}
