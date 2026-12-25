@@ -114,10 +114,11 @@ jobs:
         working-directory: NepalKitTools
         run: swift test
 
-      # Pull requests build only the architecture the tests run on; main and release tags build both.
+      # Pull requests build only the architecture the tests run on. Pull requests into main, main
+      # itself, and release tags build both.
       - name: Build the application and the hosted test bundle
         env:
-          BUILD_ARCHS: ${{ github.event_name == 'pull_request' && 'arm64' || '$(ARCHS_STANDARD)' }}
+          BUILD_ARCHS: ${{ github.event_name == 'pull_request' && github.base_ref != 'main' && 'arm64' || '$(ARCHS_STANDARD)' }}
         run: |
           set -euo pipefail
           xcodebuild \
