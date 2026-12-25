@@ -112,6 +112,7 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
 
+      # CodeQL re-reads every import for each compiler run it traces, so compile a module in one run.
       - name: Build the app (traced)
         if: matrix.language == 'swift' && steps.scope.outputs.analyze == 'true'
         shell: bash
@@ -123,6 +124,9 @@ jobs:
             -configuration Debug \
             -destination 'generic/platform=macOS' \
             ARCHS=arm64 \
+            SWIFT_COMPILATION_MODE=wholemodule \
+            SWIFT_ENABLE_EXPLICIT_MODULES=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO \
             CODE_SIGNING_ALLOWED=NO
 
       - name: Perform CodeQL Analysis
