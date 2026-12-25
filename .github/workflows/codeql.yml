@@ -133,11 +133,25 @@ jobs:
           build-mode: ${{ matrix.build-mode }}
 
       # CodeQL re-reads every import for each compiler run it traces, so compile a module in one run.
+      # Tracing Xcode as well costs ten minutes, mostly on package manifests, so Xcode runs untraced
+      # and the shim turns tracing back on for swiftc.
       - name: Build the app (traced)
         if: matrix.language == 'swift' && needs.scope.outputs.analyze != 'false'
         shell: bash
+        env:
+          DYLD_INSERT_LIBRARIES: ""
         run: |
           set -euo pipefail
+          : "${CODEQL_RUNNER:?}" "${SEMMLE_PRELOAD_libtrace:?}"
+          swiftc="$(xcrun --find swiftc)"
+          shim="$RUNNER_TEMP/traced-swiftc"
+          {
+            echo '#!/bin/bash'
+            export -p | grep -E '^declare -x (CODEQL|SEMMLE)_'
+            echo 'export DYLD_INSERT_LIBRARIES="$SEMMLE_PRELOAD_libtrace"'
+            echo "exec \"\$CODEQL_RUNNER\" \"$swiftc\" \"\$@\""
+          } > "$shim"
+          chmod +x "$shim"
           xcodebuild build \
             -project NepalKit.xcodeproj \
             -scheme NepalKit \
@@ -147,6 +161,8 @@ jobs:
             SWIFT_COMPILATION_MODE=wholemodule \
             SWIFT_ENABLE_EXPLICIT_MODULES=NO \
             COMPILER_INDEX_STORE_ENABLE=NO \
+            SWIFT_USE_INTEGRATED_DRIVER=NO \
+            SWIFT_EXEC="$shim" \
             CODE_SIGNING_ALLOWED=NO
 
       - name: Perform CodeQL Analysis
