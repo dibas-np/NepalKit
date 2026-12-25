@@ -263,7 +263,7 @@ jobs:
               -scheme "NepalKitWatch Watch App" \
               -configuration Debug \
               -destination "platform=watchOS Simulator,id=$DEVICE" \
-              CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$1"
+              ARCHS=arm64 CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$1"
           }
           run_suite "$RUNNER_TEMP/watch-1.log" && exit 0
           if ! grep -qE "Application has termination assertions|test runner hung before establishing connection" "$RUNNER_TEMP/watch-1.log"; then
