@@ -251,16 +251,6 @@ jobs:
             echo "::warning::No watchOS simulator runtime at or above the project's floor ($floor) is installed on this runner. The Watch suite did not run; device compilation is checked separately."
           fi
 
-      # Before the simulator boots: a booted simulator starves every later compile on this image.
-      - name: The Watch targets at least build for device architecture
-        run: |
-          set -euo pipefail
-          xcodebuild build \
-            -project NepalKit.xcodeproj \
-            -scheme "NepalKitWatch Watch App" \
-            -destination 'generic/platform=watchOS' \
-            CODE_SIGNING_ALLOWED=NO
-
       - name: Watch suite
         if: steps.watchos.outputs.available == 'true'
         env:
@@ -273,7 +263,6 @@ jobs:
               -scheme "NepalKitWatch Watch App" \
               -configuration Debug \
               -destination "platform=watchOS Simulator,id=$DEVICE" \
-              -collect-test-diagnostics never \
               ARCHS=arm64 CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$1"
           }
           run_suite "$RUNNER_TEMP/watch-1.log" && exit 0
@@ -284,3 +273,12 @@ jobs:
           xcrun simctl shutdown "$DEVICE" || true
           xcrun simctl erase "$DEVICE"
           run_suite "$RUNNER_TEMP/watch-2.log"
+
+      - name: The Watch targets at least build for device architecture
+        run: |
+          set -euo pipefail
+          xcodebuild build \
+            -project NepalKit.xcodeproj \
+            -scheme "NepalKitWatch Watch App" \
+            -destination 'generic/platform=watchOS' \
+            CODE_SIGNING_ALLOWED=NO
