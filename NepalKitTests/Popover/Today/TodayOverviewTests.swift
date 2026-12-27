@@ -18,11 +18,11 @@ struct TodayOverviewTests {
         #expect(overview.title(settings: nepali) == "२९ मंसिर")
     }
 
-    @Test func theTithiTileSaysWaxingOrWaningWithTheLunarMonth() throws {
+    @Test func theTithiTileNamesTheLunarMonth() throws {
         let overview = try #require(TodayOverview(mangsir29, settings: latin))
-        #expect(overview.tithiDetail(settings: latin) == "Mangsir · waxing")
+        #expect(overview.tithiDetail(settings: latin) == "Mangsir")
         let gaiJatra = try #require(TodayOverview(BikramSambatDate(year: 2083, month: 5, day: 13), settings: nepali))
-        #expect(gaiJatra.tithiDetail(settings: nepali) == "भदौ · waning")
+        #expect(gaiJatra.tithiDetail(settings: nepali) == "भदौ")
     }
 
     @Test func theTithiCanComeFromTheDayBeforeWhileTheDateStays() throws {

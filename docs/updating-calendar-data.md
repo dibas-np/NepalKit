@@ -20,8 +20,15 @@ When the 2084 Nepali Patro is published:
 5. When the comparison is complete, remove 2084 from
    `CalendarDataset.v2.provisionalYears`, which drops the app's provisional
    notes. Update `Projected2084Tests` and `ConverterModelTests` to match, and
-   describe 2084 as confirmed in SOURCES.md. Do not describe it as confirmed
-   before then.
+   describe 2084 as confirmed in SOURCES.md and the package READMEs in `ports/`.
+   Do not describe it as confirmed before then.
+6. Bump the dataset version, even if no month length changed. Then run
+   `python3 scripts/export-calendar-data.py`.
+7. Set the same new version in `ports/npm/package.json` and
+   `ports/python/pyproject.toml`. After the merge, push a `ports-v<version>` tag
+   on that commit and approve the run, which publishes both packages. If only
+   one is published, choose **Re-run failed jobs** on that run. Installed copies
+   keep the old table until their users upgrade.
 
 ## Add a supported year
 
@@ -42,11 +49,13 @@ When the 2084 Nepali Patro is published:
    longer supports a year, narrow the supported range.
 6. Read the new Gregorian bounds from `gregorianStart` and `gregorianEnd` on
    `CalendarDataset`. When the supported range changes, update the boundary
-   fixtures, README.md, NepalKitCore/README.md, site/index.html, and
-   SOURCES.md.
-7. Regenerate the comparison baseline in the same change, then run the checks:
+   fixtures, including `ports/cases.json`, README.md, NepalKitCore/README.md,
+   the package READMEs in `ports/`, site/index.html, and SOURCES.md.
+7. Regenerate the comparison baseline and the exported data in the same change,
+   then run the checks:
 
    ```sh
+   python3 scripts/export-calendar-data.py
    python3 scripts/verify-data-sources.py --update-baseline
    python3 scripts/verify-data-sources.py --baseline scripts/data-sources-baseline.json
    python3 scripts/test_dataset_parsers.py
@@ -62,6 +71,7 @@ When the 2084 Nepali Patro is published:
 10. In the notes of any release that changes calendar data, say that the Watch app gets the correction only when
     someone rebuilds it from source. Sparkle updates the Mac app, but nothing
     updates a Watch install.
+11. Bump and publish the npm and PyPI packages, as for 2084.
 
 Ship the new year before the dataset's last supported day.
 
@@ -83,7 +93,8 @@ listed for 2083 BS only."
    describes for 2083.
 3. Add the year to `FestivalCalendar.panchanga` and
    `PublicHolidayCalendar.gazette`. The grid's note then lists the new year
-   with no other change.
+   with no other change. Run `python3 scripts/export-calendar-data.py`, update
+   the package READMEs in `ports/`, and publish the npm and PyPI packages.
 4. Confirm every date and wording with a second, independent read of the page
    images, as for 2083. Then update the counts that
    `PublicHolidayCalendarTests` and `FestivalCalendarTests` check.

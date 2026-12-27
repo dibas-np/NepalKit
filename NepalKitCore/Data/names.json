@@ -1,0 +1,32 @@
+{
+  "months": {
+    "en": ["Baisakh", "Jestha", "Ashar", "Shrawan", "Bhadra", "Ashoj", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra"],
+    "ne": ["बैशाख", "जेठ", "असार", "साउन", "भदौ", "असोज", "कात्तिक", "मंसिर", "पुस", "माघ", "फागुन", "चैत"]
+  },
+  "weekdays": {
+    "en": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    "ne": ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"]
+  },
+  "longWeekdays": {
+    "en": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    "ne": ["आइतबार", "सोमबार", "मंगलबार", "बुधबार", "बिहीबार", "शुक्रबार", "शनिबार"]
+  },
+  "shortWeekdays": {
+    "en": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    "ne": ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"]
+  },
+  "monthSpellings": [
+    ["baishakh", "baishak", "baisak", "vaishakh", "vaisakh", "vaishakha", "बैसाख", "वैशाख"],
+    ["jeth", "jesth", "jyeshtha", "jyestha", "ज्येष्ठ", "जेष्ठ"],
+    ["asar", "asadh", "ashad", "ashadh", "ashadha", "आषाढ", "आषाढ़"],
+    ["saun", "sawan", "shravan", "shravana", "srawan", "श्रावण"],
+    ["bhadau", "bhado", "bhadrapad", "bhadrapada", "भाद्र", "भाद्रपद"],
+    ["asoj", "ashwin", "ashwina", "ashvin", "aswin", "आश्विन", "अश्विन"],
+    ["kattik", "kartika", "कार्तिक"],
+    ["mansir", "manshir", "mangshir", "margashirsha", "मङ्सिर", "मार्ग", "मार्गशीर्ष"],
+    ["push", "paush", "pausha", "pus", "पुष", "पौष"],
+    ["maagh", "magha"],
+    ["fagun", "phagun", "phalgun", "phalguna", "फाल्गुन", "फाल्गुण"],
+    ["chait", "चैत्र"]
+  ]
+}

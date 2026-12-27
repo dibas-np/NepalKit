@@ -16,6 +16,13 @@ struct WeekdayNameTests {
         }
     }
 
+    @Test func longWeekdayNames() {
+        let nepali = (1 ... 7).map { BikramSambatDate.longWeekdayName($0, style: .nepali) }
+        #expect(nepali == BikramSambatDate.weekdayNames(style: .nepali).map { $0 + "बार" })
+        let english = (1 ... 7).map { BikramSambatDate.longWeekdayName($0, style: .transliterated) }
+        #expect(english == BikramSambatDate.weekdayNames(style: .transliterated))
+    }
+
     @Test("All seven days resolve end-to-end through weekday()")
     func allSevenDaysEndToEnd() {
         let expected = ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"]
@@ -30,5 +37,6 @@ struct WeekdayNameTests {
     func outOfRangeWeekdayReturnsNil(weekday: Int) {
         #expect(BikramSambatDate.weekdayName(weekday, style: .nepali) == nil)
         #expect(BikramSambatDate.weekdayName(weekday, style: .transliterated) == nil)
+        #expect(BikramSambatDate.longWeekdayName(weekday, style: .nepali) == nil)
     }
 }

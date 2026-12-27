@@ -1,6 +1,6 @@
 # Settings: dates and the menu bar
 
-The Settings window has a sidebar of pages: General, Menu Bar, Calendar, Family Clocks, Siri & Shortcuts, Updates, Privacy, About. A Search field above it filters pages, and the toolbar has Hide Sidebar, Back and Forward. General sets the digits (Latin or Devanagari), the month names (Nepali script or English letters), the time zone (Nepal Time or the Mac's), and Open at login. Digits and month names change the General preview and the menu bar at once. *Proven 2026-12-19, except Open at login.*
+The Settings window has a sidebar of pages: General, Menu Bar, Calendar, Family Clocks, Siri & Shortcuts, Updates, Privacy, About. A Search field above it filters pages, and the toolbar has Hide Sidebar, Back and Forward. General sets the digits (Latin or Devanagari), the month names (Nepali script or English letters), the time zone (Nepal Time or the Mac's), and Open at login. Digits and month names change the General preview and the menu bar at once. Menu Bar chooses what the menu bar date shows, and Calendar has the calendar filters and the reminder switches. *Proven 2026-12-24, except Open at login and the reminder switches.*
 
 ## Sub-features
 
@@ -8,6 +8,7 @@ The Settings window has a sidebar of pages: General, Menu Bar, Calendar, Family 
 - `settings-digits` switches between Latin and Devanagari digits everywhere.
 - `settings-month-names` switches between Nepali-script and transliterated month names.
 - `settings-time-zone` follows Nepal Time or the Mac's time zone.
+- `settings-menu-bar` adds the weekday, year or time to the menu bar date, and an icon beside it.
 - `settings-login` turns Open at login on and off.
 - `settings-pages` moves between sidebar pages, by row, by Back and Forward, and by search.
 
@@ -28,6 +29,7 @@ Preconditions:
 - **Month names.** Run `$N ax press AXRadioButton 'पुस'` (the current month in Devanagari), then `'Poush'` to go back. The preview follows, `$N ax statusitem` prints `NepalKit, 4 पुस 2083`, and `$N prefs` shows `monthNameStyle => "nepali"`.
 - **Time zone.** Run `$N ax pick AXPopUpButton 'Time zone' 'My time zone (Nepal Time)' && $N ax wait AXPopUpButton 'My time zone*' 5`. `$N prefs` shows `timeReference => "local"`. Back with `$N ax pick AXPopUpButton 'Time zone' 'Nepal Time' && $N ax wait AXPopUpButton 'Nepal Time' 5` and `timeReference => "nepal"`. The item shows the Mac's zone name, so read it with `$N ax tree settings` on another Mac.
 - **Pages.** Run `$N ax select AXStaticText 'Menu Bar' && $N ax wait AXWindow 'Menu Bar' 5`, then `$N ax press AXButton Back && $N ax wait AXWindow General 5`.
+- **Menu bar format.** On the Menu Bar page, run `$N ax press AXCheckBox Year && $N shot 21-year`. The shot's `-menubar.png` gains the year, and `$N prefs` shows `menuBarShowsYear => true` with the other seven format keys. Press it again to undo. **24-hour** and **Seconds** stay disabled until **Time** is on.
 - **Search.** Run `$N ax set AXTextField Search login`. The sidebar keeps only General. Clear it with `set … ''`.
 - **Close.** Run `$N ax close settings && $N ax gone AXWindow settings 5`.
 - **Open at login** *(unproven, and not to be driven unasked)*. `$N ax press AXCheckBox 'Open at login'` registers a real login item for the copy. Turn it back off before `$N stop`, and ask the user to check System Settings > General > Login Items: `nkv` can't, because `sfltool dumpbtm` can stop to ask for an admin password.
@@ -35,6 +37,7 @@ Preconditions:
 ## Gotchas
 
 - The window's title follows the selected page, so wait on the identifier `settings`, not on "Settings".
+- The Calendar page has two check boxes named "Public holidays": the first is the calendar filter, the second a reminder. A reminder switch turned on can raise the notification prompt, so ask first.
 - Every digits or month change writes both `digitScript` and `monthNameStyle`. Restoring leaves the keys present with Latin values, not removed.
 - Digits apply everywhere, including the popover and the converter. Switch back to Latin before later recipes, or relaunch.
 - `statusitem` prints the spoken title, always with Latin digits. Prove digits with the preview, `prefs` and the `-menubar.png`.

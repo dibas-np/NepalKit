@@ -136,6 +136,7 @@ private struct FestivalDetail: View {
                 Toggle(Strings.followFestivalLabel, isOn: Binding(
                     get: { model.isFollowed(item) }, set: { model.setFollowed($0, item) }
                 ))
+                .accessibilityLabel(Strings.followFestivalLabel)
                 Button(Strings.addToCalendarLabel) {
                     let event = CalendarEvent(
                         title: item.festival.name(style: settings.monthNames),

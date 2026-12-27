@@ -27,8 +27,7 @@ public struct PublicHoliday: Hashable, Sendable {
     public let scope: Scope
     /// The gazette's own wording, in Devanagari.
     public let nepali: String
-    /// An English name, set only for days of a holiday range (Dashain, Tihar)
-    /// that have no festival of their own.
+    /// The name in English. Every bundled holiday has one.
     public let english: String?
 
     public init(scope: Scope, nepali: String, english: String? = nil) {

@@ -39,7 +39,7 @@ extension Strings {
     static let besideNone = "None"
     static let besideAppIcon = "App icon"
     static let besideMoonPhase = "Moon phase"
-    static let labelFootnote = "Time format applies when Time is on. The time is always Nepal Time."
+    static let labelFootnote = "Time format applies when Time is on. The time follows the time zone in General."
     static let tithiAndMoonSection = "Tithi and moon"
     static let changeAtLabel = "Change at"
     static let changeAtDetail = "When the tithi and moon move to the next day"

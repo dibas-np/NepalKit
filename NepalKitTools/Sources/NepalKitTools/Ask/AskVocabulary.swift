@@ -5,20 +5,7 @@ import NepalKitCore
 enum AskVocabulary {
     static let bikramSambatMonths: [String: Int] = table(
         core: { BikramSambatDate.monthName($0, style: $1) }, count: 12,
-        others: [
-            1: ["baishakh", "baisak", "vaishakh", "vaisakh", "बैसाख", "वैशाख"],
-            2: ["jeth", "jesth", "jyeshtha", "ज्येष्ठ"],
-            3: ["asar", "asadh", "ashadh", "आषाढ"],
-            4: ["saun", "sawan", "shravan", "srawan", "श्रावण"],
-            5: ["bhadau", "bhado", "भाद्र"],
-            6: ["asoj", "ashwin", "aswin", "आश्विन"],
-            7: ["kattik", "kartika", "कार्तिक"],
-            8: ["mansir", "manshir", "मङ्सिर", "मार्ग"],
-            9: ["push", "paush", "pus", "पुष", "पौष"],
-            10: ["maagh"],
-            11: ["fagun", "phagun", "phalgun", "फाल्गुन"],
-            12: ["chait", "चैत्र"],
-        ]
+        others: Dictionary(uniqueKeysWithValues: zip(1 ... 12, BikramSambatDate.monthSpellings))
     )
 
     static let gregorianMonths: [String: Int] = {

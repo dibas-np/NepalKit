@@ -102,6 +102,24 @@ NepalKit converts 1975 through 2084 BS, which is 13 April 1918 through 12 April 
 
 The calendar engine is [NepalKitCore](https://github.com/dibas-np/NepalKitCore), an MIT-licensed Swift package mirrored from [NepalKitCore/](NepalKitCore/).
 
+## Other languages
+
+Packages for other languages convert dates with the same calendar table:
+
+- [JavaScript](ports/npm/): `npm install nepalkit`
+- [Python](ports/python/): `pip install nepalkit`
+- [Blood](ports/blood/nepalkit/), which is experimental
+
+The JavaScript and Python packages also read, write and calculate with dates, and list the 2083 festivals and public holidays.
+
+To write a package for another language, read the table in [calendar-v2.json](NepalKitCore/Data/calendar-v2.json) and check your results against [conformance.json](NepalKitCore/Data/conformance.json). The same folder has the [festivals and holidays](NepalKitCore/Data/observances.json) and the [names](NepalKitCore/Data/names.json):
+
+- `months` and `weekdays` are the names to display. `longWeekdays` and `shortWeekdays` are the full and short forms.
+- `monthSpellings` is only for reading input. Never display it.
+- When you read a name, accept every form in the file. Normalize the text to Unicode NFC, ignore letter case, and refuse anything that does not match exactly.
+
+[cases.json](ports/cases.json) lists input that the JavaScript and Python packages must accept or refuse, with the results.
+
 ## Development
 
 See [CONTRIBUTING.md](.github/CONTRIBUTING.md).
@@ -110,4 +128,4 @@ To build under your own Apple team, copy `Config/Signing.local.xcconfig.example`
 
 ## License
 
-NepalKit is [GPL-3.0-or-later](LICENSE), except [NepalKitCore/](NepalKitCore/), which is [MIT](NepalKitCore/LICENSE). The calendar table's base is MIT-licensed, copyright (c) 2023 Ask Buddie. See [its notice](NepalKitCore/Sources/NepalKitCore/Resources/AskBuddie-LICENSE.txt).
+NepalKit is [GPL-3.0-or-later](LICENSE), except [NepalKitCore/](NepalKitCore/), which is [MIT](NepalKitCore/LICENSE), and the packages in [ports/](ports/), which are MIT too. The calendar table's base is MIT-licensed, copyright (c) 2023 Ask Buddie. See [its notice](NepalKitCore/Sources/NepalKitCore/Resources/AskBuddie-LICENSE.txt).

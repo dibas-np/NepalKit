@@ -122,6 +122,7 @@ gazette notice is खण्ड ७५ संख्या ६७, भाग ५, 
   NepalKit leaves them out, except Guru Nanak Jayanti, which takes the
   Panchanga's date.
 - Holidays that a province declares are not in this notice.
+- The notice is in Nepali. The English names are NepalKit's.
 
 The data is in
 [`PublicHolidays2083.swift`](NepalKitCore/Sources/NepalKitCore/PublicHolidays2083.swift).

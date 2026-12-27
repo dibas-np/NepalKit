@@ -6,8 +6,6 @@ nonisolated extension Strings {
     static let clocksLabel = "Clocks"
     static let comingUpLabel = "Coming up"
     static let festivalLabel = "Festival"
-    static let waxing = "waxing"
-    static let waning = "waning"
     static let kathmanduSunriseLabel = "Kathmandu sunrise"
     static let nepalTimeOffset = "UTC+5:45"
     static let copyTodayLabel = "Copy Today's Date"

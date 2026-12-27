@@ -24,6 +24,10 @@
 //   nkv-ax <pid> pick <role> <name> <item>      open a pop-up button and press a menu item
 //   nkv-ax <pid> select <role> <name>           select it, or the row that holds it (sidebars, lists)
 //   nkv-ax <pid> close <window>                 press its close button (title, id, or prefix*)
+//   nkv-ax <pid> menu <menu> <item>             press an app menu item; the app has a menu bar only while a window is open
+//   nkv-ax <pid> clip-save <file>               save every format on the user's clipboard
+//   nkv-ax <pid> clip-restore <file>            put it back and delete the file
+import AppKit
 import ApplicationServices
 import CoreGraphics
 import Foundation
@@ -250,6 +254,39 @@ case "close":
     guard let button = attr(window, kAXCloseButtonAttribute) else { fail("window has no close button") }
     perform(button as! AXUIElement, kAXPressAction)
     print("closed \(title)")
+case "menu":
+    guard rest.count == 2 else { fail("usage: menu <menu> <item>", code: 2) }
+    guard let bar = attr(app, kAXMenuBarAttribute) else { fail("no app menu bar; open a window first") }
+    guard let menu = children(bar as! AXUIElement).first(where: { text($0, kAXTitleAttribute) == rest[0] }) else { fail("no menu \"\(rest[0])\"") }
+    var items: [(AXUIElement, Int)] = []
+    flatten(menu, into: &items)
+    guard let item = items.map(\.0).first(where: { text($0, kAXRoleAttribute) == "AXMenuItem" && text($0, kAXTitleAttribute) == rest[1] }) else {
+        fail("no item \"\(rest[1])\" in \(rest[0])")
+    }
+    perform(item, kAXPressAction)
+    print("pressed \(rest[0]) > \(rest[1])")
+case "clip-save":
+    guard let path = rest.first else { fail("usage: clip-save <file>", code: 2) }
+    let items = (NSPasteboard.general.pasteboardItems ?? []).map { item in
+        Dictionary(uniqueKeysWithValues: item.types.compactMap { type in item.data(forType: type).map { (type.rawValue, $0) } })
+    }
+    guard let data = try? PropertyListEncoder().encode(items),
+          FileManager.default.createFile(atPath: path, contents: data, attributes: [.posixPermissions: 0o600])
+    else { fail("could not save the clipboard to \(path)") }
+    print("saved \(items.count) clipboard item(s)")
+case "clip-restore":
+    guard let path = rest.first, let data = FileManager.default.contents(atPath: path),
+          let saved = try? PropertyListDecoder().decode([[String: Data]].self, from: data)
+    else { fail("no saved clipboard at \(rest.first ?? "")") }
+    let items = saved.map { formats in
+        let item = NSPasteboardItem()
+        for (type, value) in formats { item.setData(value, forType: NSPasteboard.PasteboardType(type)) }
+        return item
+    }
+    NSPasteboard.general.clearContents()
+    guard items.isEmpty || NSPasteboard.general.writeObjects(items) else { fail("could not restore the clipboard from \(path)") }
+    try? FileManager.default.removeItem(atPath: path)
+    print("restored \(items.count) clipboard item(s)")
 default:
     fail("unknown command \(command)", code: 2)
 }

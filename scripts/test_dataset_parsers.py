@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import datetime
 import hashlib
 import importlib.util
 import os
@@ -48,7 +49,10 @@ public struct CalendarDataset {
             1976: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
             1977: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
         ],
-        anchorBikramSambat: BikramSambatDate(year: 1975, month: 1, day: 1)
+        anchorBikramSambat: BikramSambatDate(year: 1975, month: 1, day: 1),
+        anchorGregorian: GregorianDate(year: 1918, month: 4, day: 13),
+        supportedRange: 1975 ... 1977,
+        provisionalYears: [1977]
     )
 }
 """
@@ -96,6 +100,104 @@ class ShippedTableTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(SystemExit, "format changed"):
             self.parse(text)
+
+
+class ShippedDatasetTests(unittest.TestCase):
+    def parse(self, text):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "CalendarDataset.swift"
+            path.write_text(text, encoding="utf-8")
+            return dataset_table.shipped_dataset(path)
+
+    def test_reads_every_field(self):
+        self.assertEqual(self.parse(DATASET_HEADER), {
+            "version": "2.0.0",
+            "months": SHIPPED_ROWS,
+            "anchor_bs": (1975, 1, 1),
+            "anchor_ad": datetime.date(1918, 4, 13),
+            "provisional": [1977],
+        })
+
+    def test_reads_no_provisional_years(self):
+        self.assertEqual(self.parse(DATASET_HEADER.replace("[1977]", "[]"))["provisional"], [])
+
+    def test_exits_on_a_broken_table(self):
+        for old, new, message in (
+            ("1975 ... 1977", "1975 ... 1978", "supported range"),
+            ("1976: [31, 32,", "1976: [31, 33,", "1976 is not twelve"),
+            ("1976: [31, 32,", "1976: [31,", "1976 is not twelve"),
+            ("anchorGregorian:", "anchor:", "format changed"),
+        ):
+            with self.subTest(new=new), self.assertRaisesRegex(SystemExit, message):
+                self.parse(DATASET_HEADER.replace(old, new))
+
+
+class ObservanceTests(unittest.TestCase):
+    CALENDARS = {
+        "Festivals.swift": "FestivalCalendar(years: [2083], entries: festivals2083)",
+        "PublicHolidays.swift": "PublicHolidayCalendar(years: [2083], entries: publicHolidays2083)",
+        "PublicHolidays2083.swift": """\
+    BikramSambatDate(year: 2083, month: 7, day: 1): [
+        PublicHoliday(scope: .nationwide, nepali: "दशैं बिदा", english: "Dashain holiday"), // 2.1
+        PublicHoliday(scope: .kiratCommunity, nepali: "क (ख)", english: "K"),
+    ],
+""",
+        "Festivals2083.swift": """\
+    BikramSambatDate(year: 2083, month: 1, day: 1): [
+        Festival(nepali: "क", english: "A"),
+        Festival(nepali: "ख", english: "B's (C)", kind: .nationalDay, source: .gazette),
+    ],
+    BikramSambatDate(year: 2083, month: 1, day: 18): [
+        Festival(nepali: "ग", english: "D"),
+    ],
+""",
+    }
+
+    def parse(self, old="", new=""):
+        with tempfile.TemporaryDirectory() as directory:
+            for name, text in self.CALENDARS.items():
+                (Path(directory) / name).write_text(text.replace(old, new) if old else text, encoding="utf-8")
+            return dataset_table.shipped_observances(Path(directory))
+
+    def test_reads_every_field(self):
+        self.assertEqual(self.parse(), {
+            "festivalYears": [2083],
+            "festivals": [
+                {"bs": (2083, 1, 1), "ne": "क", "en": "A", "kind": "festival", "source": "panchanga"},
+                {"bs": (2083, 1, 1), "ne": "ख", "en": "B's (C)", "kind": "nationalDay", "source": "gazette"},
+                {"bs": (2083, 1, 18), "ne": "ग", "en": "D", "kind": "festival", "source": "panchanga"},
+            ],
+            "publicHolidayYears": [2083],
+            "publicHolidays": [
+                {"bs": (2083, 7, 1), "scope": "nationwide", "ne": "दशैं बिदा", "en": "Dashain holiday"},
+                {"bs": (2083, 7, 1), "scope": "kiratCommunity", "ne": "क (ख)", "en": "K"},
+            ],
+        })
+
+    def test_exits_unless_every_month_has_names(self):
+        source = (dataset_table.SOURCES / "Formatting.swift").read_text(encoding="utf-8")
+        for old, new, message in (
+            ('    ["maagh", "magha"],\n', "", "not twelve rows"),
+            ('["maagh", "magha"]', "[]", "not twelve rows"),
+            ('"Baisakh", ', "", "not a list of 12"),
+        ):
+            with self.subTest(old=old), tempfile.TemporaryDirectory() as directory:
+                self.assertIn(old, source)
+                (Path(directory) / "Formatting.swift").write_text(source.replace(old, new), encoding="utf-8")
+                with self.assertRaisesRegex(SystemExit, message):
+                    dataset_table.shipped_names(Path(directory))
+
+    def test_exits_instead_of_dropping_an_entry(self):
+        for old, new in (
+            ('english: "A")', 'english: "A \\"quoted\\"")'),
+            ("kind: .nationalDay, source: .gazette", "source: .gazette, kind: .nationalDay"),
+            (', english: "K"', ""),
+            ("year: 2083, month: 7", "year: 2084, month: 7"),
+            ("    ],\n", "  ],\n"),
+            (".gazette),\n    ],\n", ".gazette),\n  ],\n"),
+        ):
+            with self.subTest(new=new), self.assertRaisesRegex(SystemExit, "could not read every entry"):
+                self.parse(old, new)
 
 
 class SourceParserTests(unittest.TestCase):

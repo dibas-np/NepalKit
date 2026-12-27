@@ -20,7 +20,7 @@ $N help
 
 ```sh
 $N build     # ~2-4 min cold; unsigned Debug into build/verify/DerivedData, plus build/verify/bin/nkv-ax
-$N launch    # copies, re-signs, opens; blocks until the status item answers AX and Welcome shows
+$N launch    # copies, re-signs, opens; blocks until the status item answers AX and Welcome shows (not checked with --ref or --keep)
 ```
 
 `launch` prints `ready: run <id>, pid <pid>, menu bar "NepalKit, 4 Poush 2083"` and the evidence folder. Ready means the copy's status item answers over AX for that pid and the **Welcome** window is open (see `features/onboarding.md`), so the copy started with no settings. Launch clears the copy's settings through `defaults` and deletes the container's `Data` first. That order matters: macOS's preferences daemon keeps a deleted plist's values and hands them to the next launch. Launch refuses while an earlier run's pid is alive. It passes `-loginItemConfigured YES -SUEnableAutomaticChecks NO` as launch arguments, so the copy doesn't register a login item or check for updates.
@@ -68,6 +68,7 @@ $N ax pick AXPopUpButton Month Magh                  # pop-up menus, by item tit
 $N ax select AXStaticText 'Menu Bar'                 # sidebar rows (Settings)
 $N ax close converter                                # by identifier, title or prefix*
 $N open-url nepalkit://converter                     # goes to this copy only, never to /Applications/NepalKit.app
+$N ax menu Window Welcome                            # an app menu item, while a NepalKit window is open
 ```
 
 Rules that cost a run when ignored:
@@ -76,6 +77,7 @@ Rules that cost a run when ignored:
 - Window titles change. Settings is titled after its selected page ("General"). Calendar is titled after its month and span ("Magh 2083 – Jan–Feb 2027"). Use the identifiers.
 - Some labels change after first read. The direction buttons read "BS → AD" / "AD → BS" at first, then their spoken labels "Bikram Sambat to Gregorian" / "Gregorian to Bikram Sambat". Use `tree` and match what it shows.
 - Never use a bare `open nepalkit://…`. LaunchServices may hand it to the release app.
+- Copy buttons overwrite the user's clipboard. Ask first, run `$N clip save` before and `$N clip restore` after. They keep every format; `pbpaste` keeps only plain text.
 - `wait` for the result, never `sleep` a guess. A short `sleep 0.4` after a press, before a `tree`, is fine.
 
 For the MCP server, `nkv mcp '<json-rpc>' …` sends `initialize` and then your requests to the copy's `nepalkit-mcp`, and prints one JSON reply per line. Use it as a second view of a date the UI showed.

@@ -43,6 +43,7 @@ nkv open-url <nepalkit://...>  hand a link to the current instance only
 nkv shot <name>                AX tree + a PNG of each on-screen window and the menu bar item
 nkv note <name> <text>         write a text artifact into the evidence dir
 nkv prefs                      print the instance's own settings (both plists)
+nkv clip save | restore        keep every format on the user's clipboard, then put it back
 nkv mcp <json-rpc> [...]       run the copy's nepalkit-mcp with an initialize, then these requests
 nkv paths                      print the run's app, store, settings and evidence paths
 nkv stop [--keep] [run-id]     quit the instance, unregister and delete the copy; evidence stays.
@@ -246,16 +247,18 @@ cmd_doctor() {
     # sfltool dumpbtm can stop to ask for an admin password, so doctor can't check Login Items unattended.
     echo "login    not checked: launch passes -loginItemConfigured YES, so only turning Open at login on registers one"
 
-    local newest built
-    newest="$(newest_source)"
-    built="$(stat -f %m "$BUILT_APP/Contents/MacOS/NepalKit")"
     if [[ -f "$run/ref" ]]; then
         echo "build    $(cat "$run/ref"), built from that tag"
-    elif [[ "${newest%% *}" -gt "$built" ]]; then
-        echo "build    STALE: ${newest#* } is newer than the build; nkv build, then relaunch"
-        ok=0
     else
-        echo "build    current with the sources"
+        local newest built
+        newest="$(newest_source)"
+        built="$(stat -f %m "$BUILT_APP/Contents/MacOS/NepalKit")"
+        if [[ "${newest%% *}" -gt "$built" ]]; then
+            echo "build    STALE: ${newest#* } is newer than the build; nkv build, then relaunch"
+            ok=0
+        else
+            echo "build    current with the sources"
+        fi
     fi
     local others
     others="$(pgrep -fl 'NepalKit.app/Contents/MacOS/NepalKit' | grep -v "^$pid " || true)"
@@ -319,6 +322,14 @@ cmd_prefs() {
         echo "== $(basename "$plist")"; defaults export "${plist%.plist}" - | plutil -p -; shown=1
     done
     if [[ "$shown" == 0 ]]; then echo "no settings written yet"; fi
+}
+
+cmd_clip() {
+    [[ "${1:-}" == save || "${1:-}" == restore ]] || die "usage: nkv clip save | restore"
+    if [[ "$1" == save && -f "$ROOT/clipboard" ]]; then die "a saved clipboard is waiting; run nkv clip restore first"; fi
+    ensure_ax
+    # No run needed: a restore must work after the copy has quit.
+    "$AX" 1 "clip-$1" "$ROOT/clipboard"
 }
 
 cmd_mcp() {
@@ -390,6 +401,7 @@ case "${1:-help}" in
     shot) shift; cmd_shot "$@" ;;
     note) shift; cmd_note "$@" ;;
     prefs) shift; cmd_prefs "$@" ;;
+    clip) shift; cmd_clip "$@" ;;
     mcp) shift; cmd_mcp "$@" ;;
     paths) shift; cmd_paths "$@" ;;
     stop) shift; cmd_stop "$@" ;;

@@ -16,7 +16,7 @@ final class OnboardingModel {
     }
 
     var digits: DigitScript
-    private let initialDigits: DigitScript
+    private var initialDigits: DigitScript
     private(set) var chosenCities: Set<String> = []
     var remindsMe = true
 
@@ -37,6 +37,19 @@ final class OnboardingModel {
         self.reminders = reminders
         digits = settings.digits
         initialDigits = settings.digits
+        showCurrentChoices()
+    }
+
+    /// The Window menu can reopen the welcome after its choices changed in Settings.
+    func showCurrentChoices() {
+        digits = settings.digits
+        initialDigits = settings.digits
+        chosenCities = []
+        remindsMe = reminders.map(Self.sendsAny) ?? true
+    }
+
+    private static func sendsAny(_ reminders: RemindersModel) -> Bool {
+        reminders.remindsHolidays || reminders.remindsFestivals || reminders.remindsBirthdays
     }
 
     /// Whether to welcome someone. Saved settings mean they've used NepalKit
@@ -56,7 +69,11 @@ final class OnboardingModel {
         today.formatted(Self.settings(for: digits), includesYear: false)
     }
 
-    func isChosen(_ city: String) -> Bool { chosenCities.contains(city) }
+    func isInFamily(_ city: String) -> Bool {
+        family?.members.contains { $0.timeZoneIdentifier == city } ?? false
+    }
+
+    func isChosen(_ city: String) -> Bool { chosenCities.contains(city) || isInFamily(city) }
 
     func toggle(_ city: String) {
         if chosenCities.remove(city) == nil { chosenCities.insert(city) }
@@ -68,19 +85,19 @@ final class OnboardingModel {
 
     func finish() async {
         if digits != initialDigits { settings.save(Self.settings(for: digits)) }
-        let known = Set(family?.members.map(\.timeZoneIdentifier) ?? [])
-        for identifier in Self.suggestedCities where chosenCities.contains(identifier) && !known.contains(identifier) {
+        for identifier in Self.suggestedCities where chosenCities.contains(identifier) && !isInFamily(identifier) {
             guard let zone = TimeZone(identifier: identifier) else { continue }
             let city = Self.cityName(identifier)
             family?.add(name: city, city: city, timeZone: zone)
         }
         store?.onboardingCompleted = true
-        if remindsMe {
-            await reminders?.reschedule(asking: true)
+        guard let reminders else { return }
+        if remindsMe, Self.sendsAny(reminders) {
+            await reminders.reschedule(asking: true)
         } else {
-            reminders?.remindsHolidays = false
-            reminders?.remindsFestivals = false
-            reminders?.remindsBirthdays = false
+            reminders.remindsHolidays = remindsMe
+            reminders.remindsFestivals = remindsMe
+            reminders.remindsBirthdays = remindsMe
         }
     }
 
