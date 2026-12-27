@@ -96,6 +96,7 @@ private struct FlowCities: View {
                         .frame(maxWidth: .infinity)
                 }
                 .toggleStyle(.button)
+                .disabled(model.isInFamily(identifier))
             }
         }
     }

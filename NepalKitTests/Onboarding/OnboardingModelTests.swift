@@ -77,12 +77,14 @@ struct OnboardingModelTests {
         let model = OnboardingModel(settings: settings, store: store, family: family, reminders: reminders)
         model.toggle("Asia/Tokyo")
         await model.finish()
+        #expect(model.isInFamily("Asia/Tokyo"))
 
         let mixed = DisplaySettings(digits: .devanagari, monthNames: .transliterated)
         settings.save(mixed)
         family.delete(try #require(family.members.first))
         reminders.remindsHolidays = false
         reminders.remindsBirthdays = false
+        #expect(!model.isInFamily("Asia/Tokyo"))
         model.showCurrentChoices()
         #expect(model.digits == .devanagari && !model.isChosen("Asia/Tokyo") && model.remindsMe)
 

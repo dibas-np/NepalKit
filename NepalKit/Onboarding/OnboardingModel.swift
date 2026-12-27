@@ -44,8 +44,7 @@ final class OnboardingModel {
     func showCurrentChoices() {
         digits = settings.digits
         initialDigits = settings.digits
-        let known = Set(family?.members.map(\.timeZoneIdentifier) ?? [])
-        chosenCities = known.intersection(Self.suggestedCities)
+        chosenCities = []
         remindsMe = reminders.map(Self.sendsAny) ?? true
     }
 
@@ -70,7 +69,11 @@ final class OnboardingModel {
         today.formatted(Self.settings(for: digits), includesYear: false)
     }
 
-    func isChosen(_ city: String) -> Bool { chosenCities.contains(city) }
+    func isInFamily(_ city: String) -> Bool {
+        family?.members.contains { $0.timeZoneIdentifier == city } ?? false
+    }
+
+    func isChosen(_ city: String) -> Bool { chosenCities.contains(city) || isInFamily(city) }
 
     func toggle(_ city: String) {
         if chosenCities.remove(city) == nil { chosenCities.insert(city) }
@@ -82,8 +85,7 @@ final class OnboardingModel {
 
     func finish() async {
         if digits != initialDigits { settings.save(Self.settings(for: digits)) }
-        let known = Set(family?.members.map(\.timeZoneIdentifier) ?? [])
-        for identifier in Self.suggestedCities where chosenCities.contains(identifier) && !known.contains(identifier) {
+        for identifier in Self.suggestedCities where chosenCities.contains(identifier) && !isInFamily(identifier) {
             guard let zone = TimeZone(identifier: identifier) else { continue }
             let city = Self.cityName(identifier)
             family?.add(name: city, city: city, timeZone: zone)
