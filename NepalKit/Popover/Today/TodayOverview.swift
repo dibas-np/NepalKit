@@ -50,9 +50,7 @@ struct TodayOverview {
     }
 
     func tithiDetail(settings: DisplaySettings) -> String? {
-        guard let panchang else { return nil }
-        let phase = panchang.tithi.paksha == .shukla ? Strings.waxing : Strings.waning
-        return "\(panchang.lunarMonth.name(style: settings.monthNames)) \(Strings.weekdaySeparator) \(phase)"
+        panchang?.lunarMonth.name(style: settings.monthNames)
     }
 
     func comingUp(settings: DisplaySettings) -> [ComingUpItem] {
