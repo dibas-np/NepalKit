@@ -6,6 +6,25 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>NepalKit</title>
         <item>
+            <title>2.0.1</title>
+            <pubDate>Sun, 27 Dec 2026 17:20:56 +0545</pubDate>
+            <link>https://github.com/dibas-np/NepalKit/releases/tag/v2.0.1</link>
+            <sparkle:version>14</sparkle:version>
+            <sparkle:shortVersionString>2.0.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.6</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<b>Fixes</b>
+<ul>
+<li>When you reopen Welcome from the Window menu, it now shows your current settings. Before, clicking Done could add back a family clock you had deleted, or leave reminders off with Send reminders on.</li>
+<li>VoiceOver now reads the name of the Follow switch in the Festivals window.</li>
+<li>The note in Settings › Menu Bar now says that the time follows the time zone in General.</li>
+<li>The Tithi tile in Today shows the lunar month without "waxing" or "waning". Shukla and Krishna already say which it is.</li>
+<li>The nepalkit-mcp server now gives every public holiday an English name.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/dibas-np/NepalKit/releases/download/v2.0.1/NepalKit-2.0.1.zip" length="6521801" type="application/octet-stream" sparkle:edSignature="NDDjsH7VuJDNHkk+lhmTGZjE9Ehu0480FaZhCCHiz8BjAYLw6F9qheiIjLXAOSxBXM0M08QPTgIfgxSDT1xKAw=="/>
+        </item>
+        <item>
             <title>2.0.0</title>
             <pubDate>Sun, 20 Dec 2026 23:07:28 +0545</pubDate>
             <link>https://github.com/dibas-np/NepalKit/releases/tag/v2.0.0</link>
@@ -133,32 +152,9 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
 ]]></description>
             <enclosure url="https://github.com/dibas-np/NepalKit/releases/download/v1.7.0/NepalKit-1.7.0.zip" length="3482503" type="application/octet-stream" sparkle:edSignature="RJtarGfDcxbTECmCyW+7QNf8LActOjxiFUFmycKxciPMgGBhr8vNTU53zVnQh+B18z4rK4Bjvd9lohGWoIZXBw=="/>
         </item>
-        <item>
-            <title>1.6.1</title>
-            <pubDate>Sun, 11 Oct 2026 11:40:59 +0545</pubDate>
-            <link>https://github.com/dibas-np/NepalKit/releases/tag/v1.6.1</link>
-            <sparkle:version>9</sparkle:version>
-            <sparkle:shortVersionString>1.6.1</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>26.6</sparkle:minimumSystemVersion>
-            <description><![CDATA[
-<b>Install an update from the menu bar</b>
-<p>When NepalKit finds an update, an Update… button appears in the popover's footer. It stays after you close the update alert, so an update you put off is one click away.</p>
-
-<b>Fixes</b>
-<ul>
-<li>Checking for updates while you are on the latest version now says NepalKit is up to date. It previously reported that the check had failed.</li>
-<li>When a check cannot finish, because there is no network or the update feed cannot be reached or verified, Settings now says so instead of showing the previous result.</li>
-<li>NepalKit no longer asks for read-only access to files you choose. It never used that permission.</li>
-</ul>
-
-<b>Verifiable releases</b>
-<p>This release's tag is signed with the same key as the project's commits. The repository's release verification guide shows how to check a download and its tag.</p>
-]]></description>
-            <enclosure url="https://github.com/dibas-np/NepalKit/releases/download/v1.6.1/NepalKit-1.6.1.zip" length="3231180" type="application/octet-stream" sparkle:edSignature="s9fmkaBYHHKFHY3iG1ri21ckI65bfznTWH+mjFinPiv8IUf44IdO84s60gJc1K2bDG4AMQmZK3UTatwtvqPQCQ=="/>
-        </item>
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: RMuV8Ro8CgfDwmn12QKFfY0+dQFe5edHjfERNwCJxFSW5xQUNI7BGKtZ4DWvXo7l/fAvlIz276g4ADcehm+XAw==
-length: 11989
+edSignature: izZeCRnuwj6uZaYC8naZ0wk7mbzx8Bu0uSLAHXiWP6IbkdwbA9xBWsjyOoX9o4Ne0mwdFG3yM/bEOyFtMHWvBA==
+length: 11743
 -->
