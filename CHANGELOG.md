@@ -4,6 +4,16 @@ Notable changes per released version. The same notes, formatted for the
 update alert, live at `scripts/release-notes/<version>.html` and ship in
 the [appcast](https://dibas-np.github.io/NepalKit/appcast.xml).
 
+## 2.0.1 — unreleased
+
+### Fixes
+
+- When you reopen Welcome from the Window menu, it now shows your current settings. Before, clicking Done could add back a family clock you had deleted, or leave reminders off with Send reminders on.
+- VoiceOver now reads the name of the Follow switch in the Festivals window.
+- The note in Settings › Menu Bar now says that the time follows the time zone in General.
+- The Tithi tile in Today shows the lunar month without "waxing" or "waning". Shukla and Krishna already say which it is.
+- The nepalkit-mcp server now gives every public holiday an English name.
+
 ## 2.0.0 — 2026-12-20
 
 ### A calendar in its own window
