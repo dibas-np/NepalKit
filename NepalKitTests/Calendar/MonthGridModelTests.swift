@@ -79,6 +79,15 @@ struct MonthGridModelTests {
         #expect(days.filter(\.isWeeklyHoliday).allSatisfy { $0.weekday == 7 })
     }
 
+    @Test func sundayJoinsTheHolidayColumnsFromBaisakh2083() throws {
+        let model = try MonthGridModel.baisakh2082()
+        model.show(MonthGridMonth(year: 2082, month: 12))
+        #expect((0 ..< 7).filter(model.isWeeklyHolidayColumn) == [6])
+        #expect(model.shownDays.filter { $0.isWeeklyHoliday && $0.weekday == 1 }.map(\.bikramSambat.day) == [29])
+        model.show(MonthGridMonth(year: 2083, month: 1))
+        #expect((0 ..< 7).filter(model.isWeeklyHolidayColumn) == [0, 6])
+    }
+
     @Test func todayIsMarkedOnce() throws {
         let days = try MonthGridModel.baisakh2082().cells
         #expect(days.filter(\.isToday).map(\.bikramSambat) == [BikramSambatDate(year: 2082, month: 1, day: 1)])

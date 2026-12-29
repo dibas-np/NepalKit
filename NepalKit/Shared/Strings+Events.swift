@@ -6,6 +6,7 @@ import NepalKitStore
 
 nonisolated extension Strings {
     static let newEventLabel = "New Event…"
+    static let newEventOnDayHelp = "Adds an event on this day in the Calendar window"
     static let newEventHelp = "Adds a birthday or other date that repeats by the Bikram Sambat date or the tithi"
     static let quickAddSection = "Quick add"
     static let quickAddPrompt = "Type an event and its date, like Hajurba's birthday Kartik 4"
@@ -13,6 +14,7 @@ nonisolated extension Strings {
         title.isEmpty ? "Understood as \(date)" : "Understood as \(title), \(date)"
     }
     static let eventTitleLabel = "Title"
+    static let eventLocationLabel = "Location or video link"
     static let eventDateLabel = "Date"
     static let gregorianLabel = "Gregorian"
     static let repeatLabel = "Repeat"
@@ -25,7 +27,19 @@ nonisolated extension Strings {
         }
     }
     static let pakshaLabel = "Paksha"
+    static let startsLabel = "Starts"
+    static let endsLabel = "Ends"
+    static let endsNextDayLabel = "Ends the next day"
+    static func timeZoneName(_ zone: TimeZone, now: Date = .now) -> String {
+        zone.secondsFromGMT(for: now) == TimeZone.nepal.secondsFromGMT(for: now)
+            ? nepalTimeLabel : zone.localizedName(for: .generic, locale: Locale(identifier: "en")) ?? zone.identifier
+    }
     static let alertLabel = "Alert"
+    static func timedAlert(_ minutes: Int?) -> String {
+        guard let minutes else { return alertNone }
+        guard minutes > 0 else { return "At the start" }
+        return Duration.seconds(minutes * 60).formatted(.units(allowed: [.days, .hours, .minutes], width: .wide)) + " before"
+    }
     static let alertNone = "None"
     static let alertOnTheDay = "On the day, 9 AM"
     static let alertDayBefore = "1 day before, 9 AM"
@@ -47,6 +61,10 @@ nonisolated extension Strings {
     static let addEventLabel = "Add Event"
     static let yourEventsSection = "Your events"
     static let deleteEventLabel = "Delete"
+    static let editEventLabel = "Edit…"
+    static let saveLabel = "Save"
+    static let deleteAppleEventMessage = "It's deleted from Apple Calendar too, on every device that shows it."
+    static let changeEventFailed = "Apple Calendar didn't save the change."
     static let holidayTomorrowTitle = "Tomorrow is a public holiday"
     static func monthBeginsTitle(_ month: String) -> String { "\(month) begins tomorrow" }
     static func festivalSoonTitle(_ name: String, days: Int) -> String { "\(name) in \(days) days" }
@@ -75,6 +93,8 @@ nonisolated extension Strings {
     }
     // Event details, as a double-click shows them.
     static let eventDetailsHint = "Shows the event's details"
+    static let openEventHelp = "Shows the event's details in the Calendar window"
+    static let todaysEventsLabel = "Today's events"
     static let alsoCalledLabel = "Also called"
     static let holidayLabel = "Holiday"
     static let phoneLabel = "Phone"

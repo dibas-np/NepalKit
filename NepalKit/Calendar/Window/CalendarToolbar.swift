@@ -31,7 +31,7 @@ struct CalendarToolbar: ToolbarContent {
             }
         }
         ToolbarItem(placement: .primaryAction) {
-            Button(Strings.newEventLabel, systemImage: Symbols.add.rawValue) { model.showsNewEventSheet = true }
+            Button(Strings.newEventLabel, systemImage: Symbols.add.rawValue) { model.startEvent() }
                 .help(Strings.newEventHelp)
                 .keyboardShortcut("n")
                 .disabled(model.personalEvents == nil)

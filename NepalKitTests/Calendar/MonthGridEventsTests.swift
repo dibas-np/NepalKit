@@ -27,8 +27,28 @@ struct MonthGridEventsTests {
         #expect(dinner.title == "Dinner" && dinner.time != nil)
         #expect(events[sixth.gregorian]?.map(\.title) == ["Hajurba"])
         #expect(events[sixth.gregorian]?.first?.time == nil)
+        #expect(events[sixth.gregorian]?.first?.item == own.events.first.map(CalendarItem.personal))
         #expect(apple.eventsByDay.isEmpty, "the window's loaded days stay as they were")
         #expect(own.eventsByDay.isEmpty)
+    }
+
+    @Test func todayListsAllDayEventsThenTheRestByTime() throws {
+        let start = try TestDates.utc(2026, 10, 18, 4, 0)
+        let source = FakeCalendarSource()
+        source.storedEvents = [0, 1].map { day in
+            AppleCalendarEvent(id: "\(day)", title: "Call \(day)", calendarID: "home", color: .blue,
+                               start: start.addingTimeInterval(Double(day) * 86_400),
+                               end: start.addingTimeInterval(Double(day) * 86_400 + 3600), isAllDay: false)
+        }
+        let own = PersonalEventsModel(container: try LocalStore.container(inMemory: true))
+        let kartik1 = BikramSambatDate(year: 2083, month: 7, day: 1)
+        own.add(EventDraft(date: kartik1, title: "Puja"))
+        own.add(EventDraft(date: BikramSambatDate(year: 2083, month: 7, day: 2), title: "Exam"))
+
+        let events = MonthGridEvent.events(
+            on: kartik1, GregorianDate(year: 2026, month: 10, day: 18), in: .nepal, apple: AppleCalendarModel(source: source), personal: own
+        )
+        #expect(events.map(\.title) == ["Puja", "Call 0"])
     }
 
     @Test func withoutCalendarsThereAreNoMarks() throws {

@@ -16,8 +16,7 @@ final class FakeCalendarSource: AppleCalendarSource {
     var storedEvents: [AppleCalendarEvent] = []
     var storedDetails: [String: AppleEventDetails] = [:]
     private(set) var requestedIDs: [Set<String>] = []
-    private(set) var added: [CalendarEvent] = []
-    var addFails = false
+    var writeFails = false
     static let changed = Notification.Name("FakeCalendarSourceChanged")
 
     init(access: CalendarAccess = .fullAccess) {
@@ -33,17 +32,27 @@ final class FakeCalendarSource: AppleCalendarSource {
 
     func calendars() -> [AppleCalendarInfo] { stored }
 
-    func add(_ event: CalendarEvent) throws {
-        if addFails { throw CocoaError(.fileWriteUnknown) }
-        added.append(event)
-    }
-
     func events(from start: Date, to end: Date, calendarIDs: Set<String>) -> [AppleCalendarEvent] {
         requestedIDs.append(calendarIDs)
         return storedEvents.filter { calendarIDs.contains($0.calendarID) && $0.end > start && $0.start < end }
     }
 
     func details(of event: AppleCalendarEvent) -> AppleEventDetails? { storedDetails[event.id] }
+
+    var readOnlyCalendars: Set<String> = []
+    private(set) var edits: [AppleEventEdit] = []
+
+    func canChange(_ event: AppleCalendarEvent) -> Bool { !readOnlyCalendars.contains(event.calendarID) }
+
+    func change(_ event: AppleCalendarEvent, to edit: AppleEventEdit) throws {
+        if writeFails { throw CocoaError(.fileWriteUnknown) }
+        edits.append(edit)
+    }
+
+    func remove(_ event: AppleCalendarEvent) throws {
+        if writeFails { throw CocoaError(.fileWriteUnknown) }
+        storedEvents.removeAll { $0.id == event.id }
+    }
 
     var savedCopies: [SavedCopy] = []
     private(set) var copyWrites = 0
@@ -184,39 +193,6 @@ struct AppleCalendarModelTests {
         }
 
         #expect(model.events(on: GregorianDate(year: 2026, month: 12, day: 8)).map(\.title) == ["New"])
-    }
-
-    private let dashami = CalendarEvent(title: "Vijaya Dashami", notes: "4 Kartik 2083", date: GregorianDate(year: 2026, month: 10, day: 21))
-
-    @Test func addingAsksForAccessOnceThenWrites() async {
-        let source = FakeCalendarSource(access: .notDetermined)
-        let model = AppleCalendarModel(source: source)
-        var announced: [String] = []
-
-        #expect(await model.add(dashami) { announced.append($0) } == .added)
-
-        #expect(source.added == [dashami])
-        #expect(model.access == .fullAccess)
-        #expect(announced == [Strings.addedToCalendar])
-    }
-
-    @Test func writeOnlyAccessIsEnoughToAdd() async {
-        let source = FakeCalendarSource(access: .writeOnly)
-        #expect(await AppleCalendarModel(source: source).add(dashami) { _ in } == .added)
-        #expect(source.added.count == 1)
-    }
-
-    @Test func refusedAccessOrAFailedSaveIsReported() async {
-        let refused = FakeCalendarSource(access: .notDetermined)
-        refused.grantsAccess = false
-        var announced: [String] = []
-        #expect(await AppleCalendarModel(source: refused).add(dashami) { announced.append($0) } == .notAllowed)
-        #expect(refused.added.isEmpty)
-
-        let failing = FakeCalendarSource()
-        failing.addFails = true
-        #expect(await AppleCalendarModel(source: failing).add(dashami) { announced.append($0) } == .failed)
-        #expect(announced == [Strings.addToCalendarNotAllowed, Strings.addToCalendarFailed])
     }
 
     @Test func timesReadAsAllDayOrAStartAndEnd() throws {

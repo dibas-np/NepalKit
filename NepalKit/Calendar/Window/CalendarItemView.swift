@@ -9,36 +9,40 @@ struct CalendarItemView<Content: View>: View {
     let item: CalendarItem
     let settings: DisplaySettings
     @ViewBuilder let content: (_ isSelected: Bool) -> Content
-    @State private var showsDetail = false
 
     var body: some View {
         let isSelected = model.selectedItem == item
         content(isSelected)
             .contentShape(.rect)
-            .onTapGesture(count: 2) { open() }
+            .onTapGesture(count: 2) { model.showDetails(of: item, on: day) }
             .simultaneousGesture(TapGesture().onEnded { model.select(item, on: day) })
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-            .accessibilityAction { open() }
+            .accessibilityAction { model.showDetails(of: item, on: day) }
             .accessibilityHint(Strings.eventDetailsHint)
-            .popover(isPresented: $showsDetail, arrowEdge: .trailing) {
+            .popover(isPresented: showsDetails, arrowEdge: .trailing) {
+                let canChange = model.canChange(item)
                 CalendarItemPopover(
                     detail: model.detail(for: item, on: day, settings: settings),
-                    delete: model.canDelete(item) ? { showsDetail = false; model.deleteSelectedEvent() } : nil,
+                    edit: canChange ? { model.hideDetails(); model.itemToEdit = item } : nil,
+                    delete: canChange ? { model.hideDetails(); model.askToDelete(item) } : nil,
                     showsInAppleCalendar: model.appleCalendarSwitch(for: item),
                     showsOnWatch: model.watchSwitch(for: item)
                 )
             }
     }
 
-    private func open() {
-        model.select(item, on: day)
-        showsDetail = true
+    private var showsDetails: Binding<Bool> {
+        Binding(
+            get: { model.showsDetails(of: item, on: day) },
+            set: { if !$0, model.showsDetails(of: item, on: day) { model.hideDetails() } }
+        )
     }
 }
 
 struct CalendarItemPopover: View {
     let detail: CalendarItemDetail
+    var edit: (() -> Void)?
     var delete: (() -> Void)?
     var showsInAppleCalendar: Binding<Bool>?
     var showsOnWatch: Binding<Bool>?
@@ -52,8 +56,12 @@ struct CalendarItemPopover: View {
                 EventHeading(detail: detail)
                 if let location = detail.location {
                     EventSection {
-                        Label(location, systemImage: Symbols.location.rawValue)
-                            .textSelection(.enabled)
+                        Label {
+                            Text(EventNotes.linked(location))
+                        } icon: {
+                            Image(systemName: Symbols.location.rawValue)
+                        }
+                        .textSelection(.enabled)
                     }
                 }
                 if let call = detail.call { EventCall(call: call) }
@@ -90,10 +98,15 @@ struct CalendarItemPopover: View {
                         }
                     }
                 }
-                if let delete {
-                    Button(Strings.deleteEventLabel, systemImage: Symbols.delete.rawValue, role: .destructive, action: delete)
-                        .buttonStyle(.glass)
+                HStack {
+                    if let edit {
+                        Button(Strings.editEventLabel, systemImage: Symbols.edit.rawValue, action: edit)
+                    }
+                    if let delete {
+                        Button(Strings.deleteEventLabel, systemImage: Symbols.delete.rawValue, role: .destructive, action: delete)
+                    }
                 }
+                .buttonStyle(.glass)
             }
             .padding(12)
             .frame(width: Self.width, alignment: .leading)
@@ -227,6 +240,7 @@ private struct EventSection<Content: View>: View {
                 .init(label: Strings.alertLabel, value: Strings.alertDayBefore),
             ]
         ),
+        edit: {},
         delete: {},
         showsInAppleCalendar: .constant(false),
         showsOnWatch: .constant(true)

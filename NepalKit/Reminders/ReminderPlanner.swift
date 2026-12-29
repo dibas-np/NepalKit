@@ -65,7 +65,8 @@ struct ReminderPlanner {
             }
         }
         if remindsBirthdays {
-            requests += birthdayRequests(events: events, today: today, settings: settings)
+            requests += birthdayRequests(events: events.filter { $0.time == nil }, today: today, settings: settings)
+            requests += timedRequests(events: events, today: todayAD, timeZone: timeZone, settings: settings)
         }
         if remindsCallWindow, !familyZones.isEmpty {
             requests += callWindowRequests(days: days.prefix(Self.callWindowDays).map(\.1), timeZone: timeZone)
@@ -92,6 +93,27 @@ struct ReminderPlanner {
                     id: "event-\(CalendarCopies.eventKey(of: event))-\(date.year)-\(date.month)-\(date.day)", title: event.title,
                     body: "\(Strings.countdown(lead, digits: settings.digits)) · \(date.formatted(settings))", fireDate: fire,
                     category: .birthdays, isTimeSensitive: isBirthday && lead == 0, link: AppLink.calendar(date).url
+                )
+            }
+        }
+    }
+
+    private func timedRequests(
+        events: [PersonalEvent], today: GregorianDate, timeZone: TimeZone, settings: DisplaySettings
+    ) -> [ReminderRequest] {
+        // The event's zone can still be on yesterday.
+        guard let from = today.advanced(byDays: -1).flatMap({ BikramSambatDate($0, in: dataset) }) ?? BikramSambatDate(today, in: dataset) else { return [] }
+        return events.flatMap { event -> [ReminderRequest] in
+            guard let time = event.time, let lead = event.alertMinutesBefore else { return [] }
+            return event.nextDates(from: from, count: 4, in: dataset).compactMap { date in
+                guard let span = time.span(startingOn: date, in: dataset),
+                      let day = GregorianDate.today(now: span.start, timeZone: timeZone).flatMap({ BikramSambatDate($0, in: dataset) })
+                else { return nil }
+                return ReminderRequest(
+                    id: "event-\(CalendarCopies.eventKey(of: event))-\(date.year)-\(date.month)-\(date.day)", title: event.title,
+                    body: "\(AppleCalendarModel.timeText(from: span.start, to: span.end, in: timeZone)) · \(day.formatted(settings))",
+                    fireDate: span.start.addingTimeInterval(-Double(lead) * 60), category: .birthdays, isTimeSensitive: true,
+                    link: AppLink.calendar(day).url
                 )
             }
         }

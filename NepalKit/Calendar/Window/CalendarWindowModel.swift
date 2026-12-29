@@ -17,7 +17,11 @@ final class CalendarWindowModel {
     let grid: MonthGridModel
     private(set) var selected: MonthGridDay?
     private(set) var selectedItem: CalendarItem?
-    var eventToConfirmDeleting: PersonalEvent?
+    private var detailedItem: DetailedItem?
+    private(set) var itemToOpen: CalendarItem?
+    var itemToConfirmDeleting: CalendarItem?
+    var itemToEdit: CalendarItem?
+    var changeFailed = false
     var showsFestivals: Bool {
         didSet { store?.calendarShowsFestivals = showsFestivals }
     }
@@ -27,12 +31,18 @@ final class CalendarWindowModel {
     var showsInspector = true
     var viewMode: CalendarViewMode = .month
     var showsNewEventSheet = false
+    var startedEvent: EventDraft?
     let personalEvents: PersonalEventsModel?
     var searchText = ""
     let appleCalendar: AppleCalendarModel?
     let ask: AskModel?
     let paper: PaperImportModel?
     private let store: SettingsStore?
+
+    private struct DetailedItem: Equatable {
+        let item: CalendarItem
+        let day: BikramSambatDate
+    }
 
     static let chipLimit = 3
 
@@ -63,7 +73,7 @@ final class CalendarWindowModel {
         let days = grid.weeks.joined().compactMap { $0 }
         guard let first = days.first, let last = days.last else { return }
         appleCalendar?.load(from: first.gregorian, through: last.gregorian, timeZone: grid.timeZone)
-        personalEvents?.load(from: first.bikramSambat, through: last.bikramSambat)
+        personalEvents?.load(from: first.bikramSambat, through: last.bikramSambat, in: grid.timeZone)
     }
 
     var shownDay: MonthGridDay? { selected ?? Self.todayCell(in: grid) }
@@ -77,16 +87,18 @@ final class CalendarWindowModel {
         guard let target = shownDay?.gregorian.advanced(byDays: days),
               let date = BikramSambatDate(target, in: grid.dataset)
         else { return }
+        selectedItem = nil
         grid.show(MonthGridMonth(year: date.year, month: date.month))
         selected = grid.weeks.joined().compactMap { $0 }.first { $0.isInShownMonth && $0.bikramSambat == date }
     }
 
     func step(_ direction: Int) {
+        hideDetails()
         switch viewMode {
         case .day: move(byDays: direction)
         case .week: move(byDays: 7 * direction)
-        case .month: grid.page(by: direction)
-        case .year: grid.show(MonthGridMonth(year: grid.shown.year + direction, month: grid.shown.month))
+        case .month: show(direction < 0 ? grid.shown.previous : grid.shown.next)
+        case .year: show(MonthGridMonth(year: grid.shown.year + direction, month: grid.shown.month))
         }
     }
 
@@ -114,12 +126,18 @@ final class CalendarWindowModel {
     }
 
     func go(to date: BikramSambatDate) {
+        hideDetails()
+        selectedItem = nil
         grid.show(MonthGridMonth(year: date.year, month: date.month))
         selected = grid.weeks.joined().compactMap { $0 }.first { $0.isInShownMonth && $0.bikramSambat == date } ?? selected
     }
 
     func newEventDraft() -> EventDraft {
-        EventDraft(date: shownDay?.bikramSambat ?? grid.today ?? BikramSambatDate(year: grid.shown.year, month: grid.shown.month, day: 1))
+        if let startedEvent { return startedEvent }
+        let day = shownDay?.bikramSambat ?? grid.today ?? BikramSambatDate(year: grid.shown.year, month: grid.shown.month, day: 1)
+        var draft = EventDraft(date: day)
+        draft.timeZone = grid.timeZone
+        return draft
     }
 
     func addEvents(_ drafts: [EventDraft], settings: DisplaySettings) async {
@@ -128,16 +146,7 @@ final class CalendarWindowModel {
 
     func addEvent(_ draft: EventDraft, settings: DisplaySettings) async {
         personalEvents?.add(draft)
-    }
-
-    func open(_ date: BikramSambatDate) {
-        viewMode = .month
-        go(to: date)
-    }
-
-    func open(_ month: MonthGridMonth) {
-        grid.show(month)
-        viewMode = .month
+        if draft.repeats == .never { go(to: draft.date) }
     }
 
     func title(settings: DisplaySettings) -> String {
@@ -177,6 +186,7 @@ final class CalendarWindowModel {
     func select(_ day: MonthGridDay) {
         selected = day
         selectedItem = nil
+        detailedItem = nil
     }
 
     func select(_ item: CalendarItem, on day: MonthGridDay) {
@@ -184,22 +194,32 @@ final class CalendarWindowModel {
         selectedItem = item
     }
 
-    func canDelete(_ item: CalendarItem) -> Bool {
-        if case .personal = item { personalEvents != nil } else { false }
+    func showDetails(of item: CalendarItem, on day: MonthGridDay) {
+        select(item, on: day)
+        detailedItem = DetailedItem(item: item, day: day.bikramSambat)
     }
 
-    func deleteSelectedEvent() {
-        guard case let .personal(event)? = selectedItem, personalEvents != nil else { return }
-        if event.repeats == .never { delete(event) } else { eventToConfirmDeleting = event }
+    func showItemToOpen() {
+        guard let item = itemToOpen, let selected else { return }
+        itemToOpen = nil
+        showDetails(of: item, on: selected)
     }
 
-    func delete(_ event: PersonalEvent) {
-        personalEvents?.delete(event)
-        if selectedItem == .personal(event) { selectedItem = nil }
-        eventToConfirmDeleting = nil
+    func clear(_ item: CalendarItem) {
+        if selectedItem == item { selectedItem = nil }
+    }
+
+    func showsDetails(of item: CalendarItem, on day: MonthGridDay) -> Bool {
+        detailedItem == DetailedItem(item: item, day: day.bikramSambat)
+    }
+
+    func hideDetails() {
+        detailedItem = nil
     }
 
     func showToday(now: Date) {
+        hideDetails()
+        selectedItem = nil
         grid.showToday(now: now)
         selected = Self.todayCell(in: grid)
     }
@@ -208,18 +228,22 @@ final class CalendarWindowModel {
         selected?.bikramSambat == day.bikramSambat
     }
 
-    func marksAsHoliday(_ day: MonthGridDay) -> Bool {
-        day.isWeeklyHoliday || (showsHolidays && day.isNationwideHoliday)
+    func fillsAsHoliday(_ day: MonthGridDay) -> Bool {
+        showsHolidays && day.isNationwideHoliday
     }
 
     func chips(for day: MonthGridDay, settings: DisplaySettings) -> (shown: [CalendarChip], more: Int) {
         Performance.signposter.emitEvent("Day chips")
-        let chips = observanceChips(for: day, settings: settings) + eventChips(for: day) { _ in true }
+        var chips = observanceChips(for: day, settings: settings) + eventChips(for: day) { _ in true }
+        // The details popover needs its chip on screen to point at.
+        if let index = chips.firstIndex(where: { $0.item.map { showsDetails(of: $0, on: day) } ?? false }), index >= Self.chipLimit {
+            chips.insert(chips.remove(at: index), at: Self.chipLimit - 1)
+        }
         return (Array(chips.prefix(Self.chipLimit)), max(0, chips.count - Self.chipLimit))
     }
 
     func allDayChips(for day: MonthGridDay, settings: DisplaySettings) -> [CalendarChip] {
-        observanceChips(for: day, settings: settings) + eventChips(for: day, where: \.isAllDay)
+        observanceChips(for: day, settings: settings, ownEvents: { $0.time == nil }) + eventChips(for: day, where: \.isAllDay)
     }
 
     private func eventChips(for day: MonthGridDay, where include: (AppleCalendarEvent) -> Bool) -> [CalendarChip] {
@@ -228,7 +252,9 @@ final class CalendarWindowModel {
         }
     }
 
-    private func observanceChips(for day: MonthGridDay, settings: DisplaySettings) -> [CalendarChip] {
+    private func observanceChips(
+        for day: MonthGridDay, settings: DisplaySettings, ownEvents include: (PersonalEvent) -> Bool = { _ in true }
+    ) -> [CalendarChip] {
         var chips: [CalendarChip] = []
         if day.bikramSambat.day == 1 {
             let month = BikramSambatDate.monthName(day.bikramSambat.month, style: settings.monthNames)
@@ -237,12 +263,12 @@ final class CalendarWindowModel {
         if showsFestivals {
             chips += day.festivals.map { CalendarChip(title: $0.name(style: settings.monthNames), kind: .festival, item: .festival($0)) }
         }
-        if showsHolidays, day.isNationwideHoliday {
+        if fillsAsHoliday(day) {
             chips.append(CalendarChip(
                 title: Strings.publicHoliday(.nationwide, monthNames: settings.monthNames), kind: .publicHoliday, item: .publicHoliday
             ))
         }
-        chips += (personalEvents?.events(on: day.bikramSambat) ?? []).map {
+        chips += (personalEvents?.events(on: day.bikramSambat) ?? []).filter(include).map {
             CalendarChip(title: $0.title, kind: .personalEvent, item: .personal($0))
         }
         return chips
@@ -276,5 +302,35 @@ final class CalendarWindowModel {
 
     private static func todayCell(in grid: MonthGridModel) -> MonthGridDay? {
         grid.weeks.joined().compactMap { $0 }.first(where: \.isToday)
+    }
+}
+
+extension CalendarWindowModel {
+    /// The mark on a day in Year view, or nil when the filters hide it.
+    func yearMark(for day: CalendarYearDay) -> ObservanceKind? {
+        if showsHolidays, day.isPublicHoliday { return .publicHoliday }
+        return showsFestivals && day.isFestival ? .festival : nil
+    }
+
+    func open(_ date: BikramSambatDate) {
+        viewMode = .month
+        go(to: date)
+    }
+
+    func open(_ item: CalendarItem, on date: BikramSambatDate) {
+        open(date)
+        itemToOpen = item
+    }
+
+    func open(_ month: MonthGridMonth) {
+        show(month)
+        viewMode = .month
+    }
+
+    /// Shows `month` with the same day selected, or its last day when it is shorter.
+    private func show(_ month: MonthGridMonth) {
+        let day = shownDay?.bikramSambat.day ?? 1
+        grid.show(month)
+        if let target = shownDays.last(where: { $0.bikramSambat.day <= day }) { select(target) }
     }
 }

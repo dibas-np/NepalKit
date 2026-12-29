@@ -89,6 +89,30 @@ struct WatchEventsTests {
         #expect(plan[1].body == "In 2 days · 14 Poush 2083")
     }
 
+    @Test func anEventWithATimeSaysItAndAlertsBeforeItStarts() throws {
+        let call = WatchEvent(
+            key: "7", title: "Call", date: BikramSambatDate(year: 2083, month: 9, day: 5),
+            time: EventTime(startMinute: 19 * 60, durationMinutes: 60, timeZone: .nepal), alertMinutesBefore: 10
+        )
+        let row = try #require(WatchEventRow.upcoming([call], from: today, settings: latin).first)
+        #expect(row.timeText == "19:00" && row.alertText == "Alert 10 minutes before" && row.spoken.hasSuffix("5 Poush, 19:00"))
+        let plan = try WatchReminder.plan(
+            now: utc(6), localTimeZone: #require(TimeZone(identifier: "Australia/Sydney")), settings: latin,
+            remindsMonthsAndHolidays: false, events: [call]
+        )
+        #expect(plan.count == 1 && plan.first?.body == "19:00 · 5 Poush 2083")
+        #expect(plan.first?.fireDate == (try utc(13, day: 20)).addingTimeInterval(5 * 60))
+
+        let losAngeles = try #require(TimeZone(identifier: "America/Los_Angeles"))
+        let poush1 = BikramSambatDate(year: 2083, month: 9, day: 1)
+        let away = WatchEvent(key: "8", title: "Away", date: poush1, time: EventTime(startMinute: 20 * 60, durationMinutes: 60, timeZone: losAngeles))
+        let awayRow = try #require(WatchEventRow.upcoming([away], from: today.advanced(byDays: 1) ?? today, settings: latin).first)
+        let early = WatchEvent(key: "9", title: "Zoom", date: call.date, time: EventTime(startMinute: 60, durationMinutes: 60, timeZone: .nepal))
+        let allDay = WatchEvent(key: "10", title: "Puja", date: call.date)
+        #expect(WatchEventRow.upcoming([call, early, allDay], from: today, settings: latin).map(\.title) == ["Puja", "Zoom", call.title])
+        #expect(awayRow.timeText == "09:45" && awayRow.dateText == "2 Poush" && awayRow.daysAway == 0 && awayRow.alertText == nil)
+    }
+
     @Test func eachSwitchGatesOnlyItsOwnReminders() throws {
         let now = try utc(6)
         let both = WatchReminder.plan(now: now, localTimeZone: .gmt, settings: latin, events: [birthday])

@@ -42,9 +42,7 @@ final class AppleCalendarCopies {
         while !Task.isCancelled {
             let changed = AsyncStream<Void> { continuation in
                 withObservationTracking {
-                    for event in personalEvents.events {
-                        _ = (event.showsInAppleCalendar, event.title, event.date, event.repeatRule, event.tithiNumber)
-                    }
+                    _ = personalEvents.revision
                     _ = settings.settings
                 } onChange: {
                     continuation.yield()

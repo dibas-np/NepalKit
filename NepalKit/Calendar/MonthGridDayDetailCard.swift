@@ -6,9 +6,9 @@ import NepalKitCore
 struct MonthGridDayDetailCard: View {
     let detail: MonthGridDayDetail
     var events: [MonthGridEvent] = []
+    var openEvent: (CalendarItem) -> Void = { _ in }
     let copy: () -> Void
-    let addToCalendar: () -> Void
-    var calendarMessage: String?
+    let newEvent: (() -> Void)?
     let close: () -> Void
 
     var body: some View {
@@ -54,7 +54,7 @@ struct MonthGridDayDetailCard: View {
             if !events.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(events) { event in
-                        DayCardEvent(event: event)
+                        EventRow(event: event) { openEvent(event.item) }
                     }
                 }
             }
@@ -62,14 +62,9 @@ struct MonthGridDayDetailCard: View {
             HStack {
                 Button(Strings.copyDateLabel, action: copy)
                     .accessibilityHint(Strings.copyDateHelp)
-                Button(Strings.addToCalendarLabel, action: addToCalendar)
-                    .accessibilityHint(Strings.addToCalendarHelp)
-            }
-            if let calendarMessage {
-                Text(calendarMessage)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                Button(Strings.newEventLabel) { newEvent?() }
+                    .disabled(newEvent == nil)
+                    .accessibilityHint(Strings.newEventOnDayHelp)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -79,26 +74,12 @@ struct MonthGridDayDetailCard: View {
     }
 }
 
-private struct DayCardEvent: View {
-    let event: MonthGridEvent
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Capsule().fill(event.color).frame(width: 3, height: 12).accessibilityHidden(true)
-            Text(event.title).font(.callout).lineLimit(2)
-            Spacer(minLength: 4)
-            Text(event.time ?? Strings.allDay).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
 #if DEBUG
 #Preview("Day details, festival") {
     let model = MonthGridModel(now: AppData.previewInstant)
     let settings = DisplaySettings(digits: .latin, monthNames: .transliterated)
     if let today = model.weeks.joined().compactMap({ $0 }).first(where: \.isToday) {
-        MonthGridDayDetailCard(detail: model.detail(for: today, settings: settings), copy: {}, addToCalendar: {}, close: {})
+        MonthGridDayDetailCard(detail: model.detail(for: today, settings: settings), copy: {}, newEvent: {}, close: {})
             .padding()
             .frame(width: 340)
     }

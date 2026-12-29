@@ -256,8 +256,8 @@ private struct AddPersonSheet: View {
 
     var body: some View {
         Form {
-            TextField(Strings.personNameLabel, text: $name)
-            TextField(Strings.searchCityPrompt, text: $search)
+            FormTextField(label: Strings.personNameLabel, text: $name)
+            FormTextField(label: Strings.searchCityPrompt, text: $search)
             List(selection: Binding(get: { zone?.identifier }, set: { zone = $0.flatMap(TimeZone.init(identifier:)) })) {
                 ForEach(TimeZoneSearch.matches(search), id: \.self) { identifier in
                     Text(TimeZoneSearch.label(for: identifier)).tag(identifier)

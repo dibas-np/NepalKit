@@ -15,7 +15,6 @@ struct MonthGridYearNotes: View {
             Text(notes[index])
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityLabel(spoken[index])
         }
     }

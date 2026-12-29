@@ -53,6 +53,30 @@ struct CalendarViewModeTests {
         #expect(model.grid.shown == MonthGridMonth(year: 2084, month: 12))
     }
 
+    @Test func pagingAMonthOrAYearMovesTheSelectedDay() throws {
+        let model = try model()
+        model.select(try model.grid.shownDay(10))
+        model.step(1)
+        #expect(model.selected?.bikramSambat == BikramSambatDate(year: 2083, month: 8, day: 10))
+
+        model.viewMode = .year
+        model.step(1)
+        #expect(model.selected?.bikramSambat == BikramSambatDate(year: 2084, month: 8, day: 10))
+        #expect(model.shownWeek.contains { $0.bikramSambat == model.shownDay?.bikramSambat })
+
+        model.open(MonthGridMonth(year: 2083, month: 12))
+        #expect(model.selected?.bikramSambat == BikramSambatDate(year: 2083, month: 12, day: 10))
+    }
+
+    @Test func pagingToAShorterMonthSelectsItsLastDay() throws {
+        let model = try model()
+        model.grid.show(MonthGridMonth(year: 2083, month: 2))
+        let last = try #require(model.shownDays.last)
+        model.select(last)
+        while model.shownDays.count >= last.bikramSambat.day { model.step(1) }
+        #expect(model.selected?.bikramSambat == model.shownDays.last?.bikramSambat)
+    }
+
     @Test func theRangesEdgesStopTheSteps() throws {
         let model = try model()
         model.grid.show(MonthGridMonth(year: 1975, month: 1))
@@ -96,12 +120,28 @@ struct CalendarViewModeTests {
         let kartik = months[6]
         #expect(kartik.leadingBlanks == 0)
         #expect(kartik.days.first?.isToday == true)
-        #expect(kartik.days[3].isMarked)
-        #expect(kartik.days[6].isSaturday && !kartik.days[5].isSaturday)
+        #expect(kartik.days[3].isPublicHoliday)
+        #expect(kartik.days[7].isFestival && !kartik.days[7].isPublicHoliday)
+        #expect(!months[5].days[8].isPublicHoliday)
+        #expect(kartik.days[6].isWeeklyHoliday && kartik.days[7].isWeeklyHoliday && !kartik.days[5].isWeeklyHoliday)
         #expect(kartik.gregorianStart == GregorianDate(year: 2026, month: 10, day: 18))
         #expect(months.allSatisfy { $0.cells.count == 42 })
         #expect(months[1].cells.prefix(months[1].leadingBlanks).allSatisfy { $0 == nil })
         #expect(months[1].cells[months[1].leadingBlanks]?.day == 1)
+    }
+
+    @Test func eachFilterHidesItsOwnMarksInTheYear() throws {
+        let model = CalendarWindowModel(grid: try MonthGridModel.kartik2083())
+        let kartik = model.grid.yearMonths[6].days
+        let (holiday, festival, plain) = (kartik[3], kartik[7], kartik[8])
+        #expect(holiday.isFestival, "a day that is both")
+        #expect([holiday, festival, plain].map(model.yearMark) == [.publicHoliday, .festival, nil])
+        model.showsFestivals = false
+        #expect([holiday, festival, plain].map(model.yearMark) == [.publicHoliday, nil, nil])
+        model.showsHolidays = false
+        #expect([holiday, festival, plain].map(model.yearMark) == [nil, nil, nil])
+        model.showsFestivals = true
+        #expect([holiday, festival, plain].map(model.yearMark) == [.festival, .festival, nil])
     }
 
     @Test func dayOfYearAndDaysToTheNewYear() throws {
@@ -118,20 +158,15 @@ struct CalendarViewModeTests {
     @Test func eventsSitAtTheirTimesAndTheNowLineOnToday() throws {
         let day = GregorianDate(year: 2026, month: 12, day: 16)
         let nine = try TestDates.utc(2026, 12, 16, 9, 0)
-        let event = { (start: Date, end: Date, allDay: Bool) in
-            AppleCalendarEvent(id: "e", title: "e", calendarID: "c", color: .blue, start: start, end: end, isAllDay: allDay)
-        }
-        let place = try #require(CalendarTimeLayout.placement(of: event(nine, nine.addingTimeInterval(5400), false), on: day, in: .gmt))
-        #expect(place.top == 9 * CalendarTimeLayout.hourHeight)
-        #expect(place.height == 1.5 * CalendarTimeLayout.hourHeight)
-        let short = try #require(CalendarTimeLayout.placement(of: event(nine, nine.addingTimeInterval(60), false), on: day, in: .gmt))
+        let place = { (start: Date, end: Date) in CalendarTimeLayout.placement(from: start, to: end, on: day, in: .gmt) }
+        let morning = try #require(place(nine, nine.addingTimeInterval(5400)))
+        #expect(morning.top == 9 * CalendarTimeLayout.hourHeight)
+        #expect(morning.height == 1.5 * CalendarTimeLayout.hourHeight)
+        let short = try #require(place(nine, nine.addingTimeInterval(60)))
         #expect(short.height == CalendarTimeLayout.minimumEventHeight)
-        let overnight = try #require(CalendarTimeLayout.placement(
-            of: event(nine.addingTimeInterval(-12 * 3600), nine.addingTimeInterval(-6 * 3600), false), on: day, in: .gmt
-        ))
+        let overnight = try #require(place(nine.addingTimeInterval(-12 * 3600), nine.addingTimeInterval(-6 * 3600)))
         #expect(overnight.top == 0 && overnight.height == 3 * CalendarTimeLayout.hourHeight)
-        #expect(CalendarTimeLayout.placement(of: event(nine, nine, true), on: day, in: .gmt) == nil)
-        #expect(CalendarTimeLayout.placement(of: event(nine.addingTimeInterval(86_400), nine.addingTimeInterval(90_000), false), on: day, in: .gmt) == nil)
+        #expect(place(nine.addingTimeInterval(86_400), nine.addingTimeInterval(90_000)) == nil)
         #expect(CalendarTimeLayout.nowOffset(nine, on: day, in: .gmt) == 9 * CalendarTimeLayout.hourHeight)
         #expect(CalendarTimeLayout.nowOffset(nine.addingTimeInterval(86_400), on: day, in: .gmt) == nil)
     }

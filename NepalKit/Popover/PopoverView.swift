@@ -5,33 +5,19 @@ import SwiftUI
 import NepalKitCore
 import NepalKitTools
 
-enum PopoverDestination: String, CaseIterable {
-    case today
-    case month
-    case convert
-    case clocks
-
-    var title: String {
-        switch self {
-        case .today: Strings.todayLabel
-        case .month: Strings.monthLabel
-        case .convert: Strings.converterLabel
-        case .clocks: Strings.clocksLabel
-        }
-    }
-}
-
 struct PopoverView: View {
     let settings: DisplaySettingsModel
     let clock: ClockModel
     let converter: ConverterModel
     let monthGrid: MonthGridModel
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openURL) private var openURL
     let dataset: CalendarDataset
     let updates: UpdateCheckModel
     var appleCalendar: AppleCalendarModel?
     var family: FamilyClocksModel?
     var calendarWindow: CalendarWindowModel?
+    var starPrompt: StarPromptModel?
     @State private var destination: PopoverDestination = .today
     let close: () -> Void
 
@@ -42,37 +28,51 @@ struct PopoverView: View {
             DestinationTabs(selection: $destination)
 
             ZStack(alignment: .topLeading) {
-                TodayDestination(
-                    clock: clock, settings: settings.settings, newDayStart: settings.newDayStart, dataset: dataset,
-                    openCalendar: {
-                        close()
-                        openWindow(id: CalendarWindow.id)
-                    },
-                    ask: calendarWindow?.ask,
-                    show: { date in
-                        calendarWindow?.go(to: date)
-                        close()
-                        WindowPresentation.present { openWindow(id: CalendarWindow.id) }
+                VStack(alignment: .leading, spacing: 12) {
+                    TodayDestination(
+                        clock: clock, settings: settings.settings, newDayStart: settings.newDayStart, dataset: dataset,
+                        openCalendar: {
+                            close()
+                            openWindow(id: CalendarWindow.id)
+                        },
+                        ask: calendarWindow?.ask,
+                        show: { date in
+                            calendarWindow?.go(to: date)
+                            showCalendar()
+                        },
+                        isActive: destination == .today, appleCalendar: appleCalendar,
+                        personalEvents: calendarWindow?.personalEvents, openEvent: open
+                    )
+                    if let starPrompt, showsStarPrompt {
+                        StarPromptCard(
+                            star: {
+                                starPrompt.answer()
+                                close()
+                                openURL(AppMetadata.repositoryURL)
+                            },
+                            dismiss: starPrompt.answer
+                        )
                     }
-                )
-                .destinationLayer(isShowing: destination == .today)
+                }
+                .modifier(DestinationLayer(isShowing: destination == .today))
 
                 MonthGridView(
                     model: monthGrid, settings: settings.settings, clock: clock, appleCalendar: appleCalendar,
-                    isActive: destination == .month, personalEvents: calendarWindow?.personalEvents
+                    isActive: destination == .month, personalEvents: calendarWindow?.personalEvents, openEvent: open,
+                    newEvent: newEvent
                 )
-                .destinationLayer(isShowing: destination == .month)
+                .modifier(DestinationLayer(isShowing: destination == .month))
 
                 PopoverConverter(
-                    model: converter, settings: settings.settings, appleCalendar: appleCalendar,
+                    model: converter, settings: settings.settings, newEvent: newEvent,
                     tools: { [settings] in
                         GregorianDate.today(timeZone: settings.timeZone).map { CalendarTools(today: $0, dataset: dataset) }
                     }
                 )
-                .destinationLayer(isShowing: destination == .convert)
+                .modifier(DestinationLayer(isShowing: destination == .convert))
 
                 ClocksDestination(clock: clock, digits: settings.settings.digits, family: family)
-                    .destinationLayer(isShowing: destination == .clocks)
+                    .modifier(DestinationLayer(isShowing: destination == .clocks))
             }
             .animation(.default, value: destination)
         }
@@ -83,11 +83,37 @@ struct PopoverView: View {
 
         PopoverFooter(openSettings: { openWindow(id: SettingsView.id) }, updates: updates)
     }
+
+    /// Never beside an update, an update error or the note that today has no date.
+    private var showsStarPrompt: Bool {
+        starPrompt?.isDue == true && !updates.wantsAttention && clock.todayBSDate(in: dataset) != nil
+    }
+
+    private func open(_ item: CalendarItem, on date: BikramSambatDate) {
+        calendarWindow?.open(item, on: date)
+        showCalendar()
+    }
+
+    private var newEvent: ((BikramSambatDate, String) -> Void)? {
+        guard let calendarWindow, calendarWindow.personalEvents != nil else { return nil }
+        return { date, title in
+            calendarWindow.startEvent(on: date, title: title)
+            showCalendar()
+        }
+    }
+
+    private func showCalendar() {
+        close()
+        WindowPresentation.present { openWindow(id: CalendarWindow.id) }
+    }
 }
 
-extension View {
-    fileprivate func destinationLayer(isShowing: Bool) -> some View {
-        opacity(isShowing ? 1 : 0)
+private struct DestinationLayer: ViewModifier {
+    let isShowing: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(isShowing ? 1 : 0)
             .allowsHitTesting(isShowing)
             .disabled(!isShowing)
             .accessibilityHidden(!isShowing)

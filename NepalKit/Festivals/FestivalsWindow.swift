@@ -8,7 +8,7 @@ struct FestivalsWindow: View {
 
     @Bindable var model: FestivalsModel
     let settings: DisplaySettingsModel
-    var appleCalendar: AppleCalendarModel?
+    var calendar: CalendarWindowModel?
 
     var body: some View {
         NavigationSplitView {
@@ -16,7 +16,7 @@ struct FestivalsWindow: View {
                 .navigationSplitViewColumnWidth(min: 260, ideal: 300, max: 380)
         } detail: {
             if let item = model.selected {
-                FestivalDetail(model: model, item: item, settings: settings.settings, appleCalendar: appleCalendar)
+                FestivalDetail(model: model, item: item, settings: settings.settings, calendar: calendar)
             } else {
                 ContentUnavailableView(Strings.noFestivalsTitle, systemImage: Symbols.calendar.rawValue)
             }
@@ -99,8 +99,8 @@ private struct FestivalDetail: View {
     let model: FestivalsModel
     let item: FestivalItem
     let settings: DisplaySettings
-    let appleCalendar: AppleCalendarModel?
-    @State private var calendarMessage: String?
+    let calendar: CalendarWindowModel?
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         Form {
@@ -137,20 +137,12 @@ private struct FestivalDetail: View {
                     get: { model.isFollowed(item) }, set: { model.setFollowed($0, item) }
                 ))
                 .accessibilityLabel(Strings.followFestivalLabel)
-                Button(Strings.addToCalendarLabel) {
-                    let event = CalendarEvent(
-                        title: item.festival.name(style: settings.monthNames),
-                        notes: "\(item.date.formatted(settings)) · \(item.gregorian.formatted(digits: settings.digits))",
-                        date: item.gregorian
-                    )
-                    Task {
-                        guard let appleCalendar else { return }
-                        calendarMessage = AppleCalendarModel.message(for: await appleCalendar.add(event))
-                    }
+                Button(Strings.newEventLabel) {
+                    calendar?.startEvent(on: item.date, title: item.festival.name(style: settings.monthNames))
+                    openWindow(id: CalendarWindow.id)
                 }
-                if let calendarMessage {
-                    Text(calendarMessage).foregroundStyle(.secondary)
-                }
+                .disabled(calendar?.personalEvents == nil)
+                .help(Strings.newEventOnDayHelp)
             } header: {
                 Text(Strings.yourPlanSection)
             } footer: {
@@ -166,7 +158,6 @@ private struct FestivalDetail: View {
             }
         }
         .formStyle(.grouped)
-        .onChange(of: item) { calendarMessage = nil }
     }
 }
 

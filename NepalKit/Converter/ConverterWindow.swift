@@ -9,7 +9,7 @@ struct ConverterWindow: View {
     let converter: ConverterModel
     let dateMath: DateMathModel
     let settings: DisplaySettingsModel
-    var appleCalendar: AppleCalendarModel?
+    var calendar: CalendarWindowModel?
     @State private var pane = Pane.convert
 
     enum Pane: Hashable {
@@ -26,7 +26,7 @@ struct ConverterWindow: View {
             .pickerStyle(.segmented)
             .labelsHidden()
             switch pane {
-            case .convert: ConvertPane(converter: converter, settings: settings.settings, appleCalendar: appleCalendar)
+            case .convert: ConvertPane(converter: converter, settings: settings.settings, calendar: calendar)
             case .dateMath: DateMathPane(model: dateMath, settings: settings.settings)
             }
         }
@@ -41,8 +41,8 @@ struct ConverterWindow: View {
 private struct ConvertPane: View {
     let converter: ConverterModel
     let settings: DisplaySettings
-    let appleCalendar: AppleCalendarModel?
-    @State private var calendarMessage: String?
+    let calendar: CalendarWindowModel?
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -50,15 +50,15 @@ private struct ConvertPane: View {
             HStack {
                 Button(Strings.copyInEnglish) { converter.copy(nepali: false) }
                 Button(Strings.copyInNepali) { converter.copy(nepali: true) }
-                Button(Strings.addToCalendarLabel) {
-                    guard let event = converter.calendarEvent(settings: settings), let appleCalendar else { return }
-                    Task { calendarMessage = AppleCalendarModel.message(for: await appleCalendar.add(event)) }
+                Button(Strings.newEventLabel) {
+                    guard let date = converter.pair?.bikramSambat else { return }
+                    calendar?.startEvent(on: date)
+                    openWindow(id: CalendarWindow.id)
                 }
+                .disabled(calendar?.personalEvents == nil)
+                .help(Strings.newEventOnDayHelp)
             }
             .disabled(converter.pair == nil)
-            if let calendarMessage {
-                Text(calendarMessage).font(.callout).foregroundStyle(.secondary)
-            }
         }
     }
 }

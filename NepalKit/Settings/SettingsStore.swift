@@ -29,6 +29,10 @@ nonisolated struct SettingsStore {
     static let remindsDailyBriefKey = "remindsDailyBrief"
     static let dailyBriefMinuteKey = "dailyBriefMinute"
     static let onboardingCompletedKey = "onboardingCompleted"
+    static let popoverDayCountKey = "popoverDayCount"
+    static let lastPopoverDayKey = "lastPopoverDay"
+    static let starPromptAnsweredKey = "starPromptAnswered"
+    static let lastLaunchedBuildKey = "lastLaunchedBuild"
     static var sharedDefaults: UserDefaults { AppGroup.defaults }
 
     private static let movedToSharedKey = "settingsMovedToAppGroup"
@@ -177,6 +181,24 @@ nonisolated struct SettingsStore {
     /// from an earlier NepalKit.
     var hasSavedSettings: Bool {
         Self.sharedKeys.contains { $0 != Self.onboardingCompletedKey && defaults.object(forKey: $0) != nil }
+    }
+
+    var popoverDayCount: Int { defaults.integer(forKey: Self.popoverDayCountKey) }
+
+    func countPopoverDay(_ day: String) {
+        guard defaults.string(forKey: Self.lastPopoverDayKey) != day else { return }
+        defaults.set(day, forKey: Self.lastPopoverDayKey)
+        defaults.set(popoverDayCount + 1, forKey: Self.popoverDayCountKey)
+    }
+
+    var starPromptAnswered: Bool {
+        get { defaults.bool(forKey: Self.starPromptAnsweredKey) }
+        nonmutating set { defaults.set(newValue, forKey: Self.starPromptAnsweredKey) }
+    }
+
+    var lastLaunchedBuild: String? {
+        get { defaults.string(forKey: Self.lastLaunchedBuildKey) }
+        nonmutating set { defaults.set(newValue, forKey: Self.lastLaunchedBuildKey) }
     }
 
     var onboardingCompleted: Bool {

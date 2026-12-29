@@ -30,7 +30,7 @@ struct PaperImportSheet: View {
                     ForEach($model.candidates) { $candidate in
                         Toggle(isOn: $candidate.isIncluded) {
                             VStack(alignment: .leading) {
-                                TextField(Strings.eventTitleLabel, text: $candidate.title)
+                                FormTextField(label: Strings.eventTitleLabel, text: $candidate.title)
                                 Text("\(candidate.date.formatted(settings)) · \(candidate.line)")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)

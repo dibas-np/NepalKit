@@ -6,8 +6,9 @@ import NepalKitCore
 struct CalendarYearDay: Hashable {
     let day: Int
     let isToday: Bool
-    let isSaturday: Bool
-    let isMarked: Bool
+    let isWeeklyHoliday: Bool
+    let isFestival: Bool
+    let isPublicHoliday: Bool
 }
 
 struct CalendarYearMonth: Identifiable, Hashable {
@@ -37,8 +38,9 @@ extension MonthGridModel {
                 let date = BikramSambatDate(year: month.year, month: number, day: day)
                 return CalendarYearDay(
                     day: day, isToday: date == today,
-                    isSaturday: (firstWeekday - 1 + day - 1) % 7 + 1 == MonthGridDay.weeklyHolidayWeekday,
-                    isMarked: !festivalCalendar.festivals(on: date).isEmpty || holidayCalendar.scopes(on: date).contains(.nationwide)
+                    isWeeklyHoliday: start.advanced(byDays: day - 1)?.isWeeklyHoliday ?? false,
+                    isFestival: !festivalCalendar.festivals(on: date).isEmpty,
+                    isPublicHoliday: holidayCalendar.isNationwideHoliday(date)
                 )
             }
             return CalendarYearMonth(month: month, leadingBlanks: firstWeekday - 1, days: days, gregorianStart: start)

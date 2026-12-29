@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dibas Sigdel
-import Accessibility
 import Foundation
 import NepalKitCore
 import NepalKitStore
@@ -51,12 +50,6 @@ final class AppleCalendarModel {
         reload()
     }
 
-    enum AddOutcome: Equatable {
-        case added
-        case notAllowed
-        case failed
-    }
-
     @discardableResult
     func syncCopies(_ wanted: [CalendarCopy], marked: [PersonalEvent], today: GregorianDate, timeZone: TimeZone) async -> Int {
         if access == .notDetermined, !wanted.isEmpty {
@@ -78,32 +71,27 @@ final class AppleCalendarModel {
         source.details(of: event)
     }
 
-    func add(
-        _ event: CalendarEvent,
-        announce: (String) -> Void = { AccessibilityNotification.Announcement($0).post() }
-    ) async -> AddOutcome {
-        if access == .notDetermined {
-            _ = await source.requestFullAccess()
-            access = source.access
-        }
-        let outcome: AddOutcome
-        if access == .fullAccess || access == .writeOnly {
-            outcome = (try? source.add(event)) == nil ? .failed : .added
-        } else {
-            outcome = .notAllowed
-        }
-        revision += 1
-        reload()
-        announce(Self.message(for: outcome))
-        return outcome
+    func canChange(_ event: AppleCalendarEvent) -> Bool {
+        canRead && source.canChange(event)
     }
 
-    static func message(for outcome: AddOutcome) -> String {
-        switch outcome {
-        case .added: Strings.addedToCalendar
-        case .notAllowed: Strings.addToCalendarNotAllowed
-        case .failed: Strings.addToCalendarFailed
-        }
+    func change(_ event: AppleCalendarEvent, to edit: AppleEventEdit) -> Bool {
+        write { try source.change(event, to: edit) }
+    }
+
+    func remove(_ event: AppleCalendarEvent) -> Bool {
+        write { try source.remove(event) }
+    }
+
+    private func write(_ work: () throws -> Void) -> Bool {
+        let succeeded = (try? work()) != nil
+        revision += 1
+        reload()
+        return succeeded
+    }
+
+    func firstDay(of event: AppleCalendarEvent, in timeZone: TimeZone) -> GregorianDate? {
+        Self.days(of: event, in: timeZone, macZone: macZone).first
     }
 
     func isShown(_ calendar: AppleCalendarInfo) -> Bool {
@@ -176,8 +164,12 @@ final class AppleCalendarModel {
         // EventKit keeps an all-day event as midnight to midnight on the Mac's
         // clock, so its days are read there, whatever zone the grid shows.
         let timeZone = event.isAllDay ? macZone : timeZone
-        guard let first = GregorianDate.today(now: event.start, timeZone: timeZone) else { return [] }
-        let lastInstant = max(event.start, event.end.addingTimeInterval(-1))
+        return days(from: event.start, to: event.end, in: timeZone)
+    }
+
+    static func days(from start: Date, to end: Date, in timeZone: TimeZone) -> [GregorianDate] {
+        guard let first = GregorianDate.today(now: start, timeZone: timeZone) else { return [] }
+        let lastInstant = max(start, end.addingTimeInterval(-1))
         guard let last = GregorianDate.today(now: lastInstant, timeZone: timeZone) else { return [first] }
         var days = [first]
         while let next = days.last?.advanced(byDays: 1), next <= last, days.count < longestSpan {
@@ -187,8 +179,11 @@ final class AppleCalendarModel {
     }
 
     static func timeText(for event: AppleCalendarEvent, in timeZone: TimeZone) -> String {
-        guard !event.isAllDay else { return Strings.allDay }
+        event.isAllDay ? Strings.allDay : timeText(from: event.start, to: event.end, in: timeZone)
+    }
+
+    static func timeText(from start: Date, to end: Date, in timeZone: TimeZone) -> String {
         let style = Date.FormatStyle(date: .omitted, time: .shortened, timeZone: timeZone)
-        return "\(event.start.formatted(style)) – \(event.end.formatted(style))"
+        return start == end ? start.formatted(style) : "\(start.formatted(style)) – \(end.formatted(style))"
     }
 }

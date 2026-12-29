@@ -29,7 +29,10 @@ struct DailyBrief: Equatable {
         } else if !names.isEmpty {
             lines.append(names)
         }
-        lines += events.filter { $0.nextDates(from: day, count: 1, in: dataset).first == day }.map(\.title)
+        lines += events.filter { $0.time == nil && $0.nextDates(from: day, count: 1, in: dataset).first == day }.map(\.title)
+        lines += events.compactMap { event in event.span(on: day, in: timeZone, dataset: dataset).map { (event.title, $0) } }
+            .sorted { $0.1.start < $1.1.start }
+            .map { "\(AppleCalendarModel.timeText(from: $1.start, to: $1.end, in: timeZone)) \($0)" }
         lines += appleEvents.prefix(Self.appleEventLimit).map { "\(AppleCalendarModel.timeText(for: $0, in: timeZone)) \($0.title)" }
         if appleEvents.count > Self.appleEventLimit {
             lines.append(Strings.briefMoreEvents(appleEvents.count - Self.appleEventLimit, digits: settings.digits))

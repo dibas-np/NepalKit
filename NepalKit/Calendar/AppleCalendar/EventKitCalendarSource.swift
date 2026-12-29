@@ -33,20 +33,6 @@ final class EventKitCalendarSource: AppleCalendarSource {
         }
     }
 
-    func add(_ event: CalendarEvent) throws {
-        guard let calendar = store.defaultCalendarForNewEvents,
-              let day = gregorian.date(from: DateComponents(year: event.date.year, month: event.date.month, day: event.date.day))
-        else { throw CocoaError(.fileWriteUnknown) }
-        let item = EKEvent(eventStore: store)
-        item.calendar = calendar
-        item.title = event.title
-        item.notes = event.notes
-        item.isAllDay = true
-        item.startDate = day
-        item.endDate = day
-        try store.save(item, span: .thisEvent)
-    }
-
     func events(from start: Date, to end: Date, calendarIDs: Set<String>) -> [AppleCalendarEvent] {
         let calendars = store.calendars(for: .event).filter { calendarIDs.contains($0.calendarIdentifier) }
         guard !calendars.isEmpty else { return [] }
@@ -77,6 +63,38 @@ final class EventKitCalendarSource: AppleCalendarSource {
         )
     }
 
+    func canChange(_ event: AppleCalendarEvent) -> Bool {
+        changeableItem(event) != nil
+    }
+
+    func change(_ event: AppleCalendarEvent, to edit: AppleEventEdit) throws {
+        guard let item = changeableItem(event),
+              let start = gregorian.date(byAdding: .day, value: edit.daysMoved, to: item.startDate),
+              let end = gregorian.date(byAdding: .day, value: edit.daysMoved, to: item.endDate)
+        else { throw CocoaError(.fileWriteUnknown) }
+        item.title = edit.title
+        item.notes = edit.notes
+        // Setting the same text again would drop the place's map.
+        if item.location ?? "" != edit.location { item.location = edit.location }
+        item.startDate = start
+        item.endDate = end
+        try store.save(item, span: .thisEvent)
+    }
+
+    func remove(_ event: AppleCalendarEvent) throws {
+        guard let item = changeableItem(event) else { throw CocoaError(.fileWriteUnknown) }
+        try store.remove(item, span: .thisEvent)
+    }
+
+    /// The identifier of a repeating event finds its first date, not the one shown, and
+    /// changing an event with guests writes to them, so both are left to Calendar.
+    private func changeableItem(_ event: AppleCalendarEvent) -> EKEvent? {
+        guard let identifier = event.eventIdentifier, let item = store.event(withIdentifier: identifier),
+              item.calendar.allowsContentModifications, !item.hasRecurrenceRules, !item.isDetached, !item.hasAttendees
+        else { return nil }
+        return item
+    }
+
     private static let calendarIDKey = "nepalKitCalendarID"
 
     func copies(from start: Date, to end: Date) -> [SavedCopy] {
@@ -87,7 +105,9 @@ final class EventKitCalendarSource: AppleCalendarSource {
             let day = gregorian.dateComponents([.year, .month, .day], from: event.startDate)
             guard let year = day.year, let month = day.month, let date = day.day else { return nil }
             return SavedCopy(id: id, copy: CalendarCopy(
-                key: key, title: event.title ?? "", date: GregorianDate(year: year, month: month, day: date), notes: event.notes ?? ""
+                key: key, title: event.title ?? "", date: GregorianDate(year: year, month: month, day: date), notes: event.notes ?? "",
+                location: event.location ?? "",
+                span: event.isAllDay ? nil : DateInterval(start: event.startDate, end: event.endDate)
             ))
         }
     }
@@ -100,10 +120,11 @@ final class EventKitCalendarSource: AppleCalendarSource {
         event.calendar = calendar
         event.title = copy.title
         event.notes = copy.notes
+        event.location = copy.location.isEmpty ? nil : copy.location
         event.url = CalendarCopies.url(for: copy.key)
-        event.isAllDay = true
-        event.startDate = day
-        event.endDate = day
+        event.isAllDay = copy.span == nil
+        event.startDate = copy.span?.start ?? day
+        event.endDate = copy.span?.end ?? day
         try store.save(event, span: .thisEvent)
     }
 

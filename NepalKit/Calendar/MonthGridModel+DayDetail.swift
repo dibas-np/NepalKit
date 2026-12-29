@@ -44,11 +44,4 @@ extension MonthGridModel {
         pasteboard.clearContents()
         pasteboard.setString(detail.bikramSambat, forType: .string)
     }
-
-    func calendarEvent(for day: MonthGridDay, settings: DisplaySettings) -> CalendarEvent {
-        let detail = detail(for: day, settings: settings)
-        let title = detail.festivals.isEmpty ? detail.bikramSambat : detail.festivals.joined(separator: ", ")
-        let notes = ([detail.bikramSambat + " · " + detail.gregorian] + detail.holidays).joined(separator: "\n")
-        return CalendarEvent(title: title, notes: notes, date: day.gregorian)
-    }
 }

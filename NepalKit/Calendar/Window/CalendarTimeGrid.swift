@@ -47,10 +47,7 @@ private struct CalendarTimeGridHeader: View {
                     Text(MonthGridModel.shortWeekdayName(day.weekday, style: settings.monthNames))
                         .font(.caption)
                         .foregroundStyle(day.isWeeklyHoliday ? Color.holiday : .secondary)
-                    Text(model.grid.dayText(day, settings: settings))
-                        .font(.title3)
-                        .bold()
-                        .foregroundStyle(day.isToday ? Color.today : model.marksAsHoliday(day) ? Color.holiday : .primary)
+                    CalendarDayNumber(model: model, day: day, settings: settings)
                     Text(model.gregorianLabel(for: day, settings: settings))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
@@ -118,17 +115,17 @@ private struct CalendarDayColumn: View {
     let settings: DisplaySettings
 
     var body: some View {
-        let events = model.appleCalendar?.events(on: day.gregorian) ?? []
+        let items = model.timedItems(on: day)
         ZStack(alignment: .top) {
             VStack(spacing: 0) {
                 ForEach(0 ..< 24, id: \.self) { _ in
                     Divider().frame(height: CalendarTimeLayout.hourHeight, alignment: .top)
                 }
             }
-            ForEach(events) { event in
-                if let place = CalendarTimeLayout.placement(of: event, on: day.gregorian, in: model.grid.timeZone) {
-                    CalendarItemView(model: model, day: day, item: .apple(event), settings: settings) { isSelected in
-                        CalendarTimedEvent(event: event, timeZone: model.grid.timeZone, isSelected: isSelected)
+            ForEach(items) { item in
+                if let place = CalendarTimeLayout.placement(from: item.start, to: item.end, on: day.gregorian, in: model.grid.timeZone) {
+                    CalendarItemView(model: model, day: day, item: item.item, settings: settings) { isSelected in
+                        CalendarTimedEvent(event: item, timeZone: model.grid.timeZone, isSelected: isSelected)
                     }
                     .frame(height: place.height)
                     .offset(y: place.top)
@@ -152,7 +149,7 @@ private struct CalendarDayColumn: View {
 }
 
 private struct CalendarTimedEvent: View {
-    let event: AppleCalendarEvent
+    let event: CalendarTimedItem
     let timeZone: TimeZone
     let isSelected: Bool
 
@@ -161,7 +158,7 @@ private struct CalendarTimedEvent: View {
             Text(event.title)
                 .font(.caption)
                 .bold()
-            Text(AppleCalendarModel.timeText(for: event, in: timeZone))
+            Text(AppleCalendarModel.timeText(from: event.start, to: event.end, in: timeZone))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }

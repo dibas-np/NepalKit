@@ -24,11 +24,22 @@ struct AboutSettingsView: View {
 
             Section {
                 LabeledContent {
-                    Button(Strings.viewSourceLabel, systemImage: Symbols.repository.rawValue) { openURL(AppMetadata.repositoryURL) }
-                        .accessibilityValue(AppMetadata.repositoryURL.absoluteString)
+                    HStack {
+                        Button(Strings.starLabel, systemImage: Symbols.star.rawValue) { openURL(AppMetadata.repositoryURL) }
+                        Button(Strings.viewSourceLabel, systemImage: Symbols.repository.rawValue) { openURL(AppMetadata.repositoryURL) }
+                            .accessibilityValue(AppMetadata.repositoryURL.absoluteString)
+                    }
                 } label: {
                     Text(Strings.sourceCodeLabel)
                     Text(Strings.sourceLinkDetail)
+                }
+                LabeledContent {
+                    ShareLink(item: AppMetadata.websiteURL) {
+                        Label(Strings.shareLabel, systemImage: Symbols.share.rawValue)
+                    }
+                } label: {
+                    Text(Strings.shareAppLabel)
+                    Text(Strings.shareAppDetail)
                 }
             }
         }

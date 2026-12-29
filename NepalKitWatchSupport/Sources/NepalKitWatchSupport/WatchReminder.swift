@@ -5,7 +5,7 @@ import NepalKitCore
 
 /// A notification the Watch posts on its own: the evening before a new month
 /// or a public holiday, at 6 PM where the wearer is, and an event's alert at
-/// 9 AM where the wearer is.
+/// 9 AM where the wearer is, or before it starts when it has a time.
 public struct WatchReminder: Hashable, Sendable {
     /// The same groups as the Mac's, so each can be muted on its own.
     public enum Category: String, Sendable, CaseIterable {
@@ -65,12 +65,23 @@ public struct WatchReminder: Hashable, Sendable {
         return Array((evenings + alerts).filter { $0.fireDate > now && $0.fireDate < end }.sorted { $0.fireDate < $1.fireDate }.prefix(limit))
     }
 
-    /// Each alert of `events` from `today` on, at 9 AM where the wearer is.
+    /// Each alert of `events` from `today` on.
     private static func eventAlerts(
         _ events: [WatchEvent], today: GregorianDate, localTimeZone: TimeZone, settings: DisplaySettings, dataset: CalendarDataset
     ) -> [WatchReminder] {
         guard let start = BikramSambatDate(today, in: dataset) else { return [] }
         return events.flatMap { event -> [WatchReminder] in
+            if event.time != nil {
+                guard let lead = event.alertMinutesBefore else { return [] }
+                return event.occurrences(from: today, count: 3, in: dataset).compactMap { next in
+                    guard let start = next.start, let clock = next.timeText(digits: settings.digits) else { return nil }
+                    return WatchReminder(
+                        id: "\(idPrefix)event-\(event.key)-\(next.date.year)-\(next.date.month)-\(next.date.day)", title: event.title,
+                        body: "\(clock) · \(next.date.formatted(settings))", category: .birthdays,
+                        fireDate: start.addingTimeInterval(-Double(lead) * 60)
+                    )
+                }
+            }
             guard let lead = event.alertDaysBefore else { return [] }
             return event.nextDates(from: start, count: 3, in: dataset).compactMap { date in
                 guard let gregorian = GregorianDate(date, in: dataset),

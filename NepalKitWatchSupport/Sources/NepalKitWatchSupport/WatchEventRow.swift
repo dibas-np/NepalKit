@@ -14,6 +14,8 @@ public struct WatchEventRow: Hashable, Sendable, Identifiable {
     public let caption: String
     /// "१४ पुस".
     public let dateText: String
+    /// "19:00" in Nepal Time, or nil for an all-day event.
+    public let timeText: String?
     public let gregorian: GregorianDate
     /// "Tue, 29 December 2026".
     public let gregorianText: String
@@ -31,12 +33,11 @@ public struct WatchEventRow: Hashable, Sendable, Identifiable {
         _ events: [WatchEvent], from today: GregorianDate, count: Int = 12, settings: DisplaySettings,
         dataset: CalendarDataset = .bundled
     ) -> [WatchEventRow] {
-        guard let start = BikramSambatDate(today, in: dataset), let todayNoon = today.noonUTC else { return [] }
+        guard let todayNoon = today.noonUTC else { return [] }
         let latin = DisplaySettings(digits: .latin, monthNames: .transliterated)
         let rows = events.compactMap { event -> WatchEventRow? in
-            guard let date = event.nextDates(from: start, count: 1, in: dataset).first, let gregorian = GregorianDate(date, in: dataset),
-                  let noon = gregorian.noonUTC
-            else { return nil }
+            guard let next = event.occurrences(from: today, count: 1, in: dataset).first, let noon = next.gregorian.noonUTC else { return nil }
+            let (date, gregorian) = (next.date, next.gregorian)
             let days = Int((noon.timeIntervalSince(todayNoon) / 86_400).rounded())
             return WatchEventRow(
                 id: "\(event.key)-\(date.year)-\(date.month)-\(date.day)",
@@ -45,6 +46,7 @@ public struct WatchEventRow: Hashable, Sendable, Identifiable {
                 daysText: days == 0 ? WatchDayCopy.relative(0, digits: settings.digits) : WatchDayCopy.daysShort(days, digits: settings.digits),
                 caption: WatchDayCopy.relative(days, digits: settings.digits).uppercased(),
                 dateText: date.formatted(settings, includesYear: false),
+                timeText: next.timeText(digits: settings.digits),
                 gregorian: gregorian,
                 gregorianText: [
                     gregorian.weekday.flatMap { BikramSambatDate.shortWeekdayName($0, style: settings.monthNames) },
@@ -52,11 +54,15 @@ public struct WatchEventRow: Hashable, Sendable, Identifiable {
                 ].compactMap(\.self).joined(separator: ", "),
                 lunarText: lunarText(event, style: settings.monthNames),
                 repeatText: WatchDayCopy.repeats(event.repeats, date: date.formatted(settings, includesYear: false)),
-                alertText: event.alertDaysBefore.map(WatchDayCopy.alert(daysBefore:)),
-                spoken: "\(event.title), \(WatchDayCopy.relative(days, digits: .latin)), \(date.formatted(latin, includesYear: false))"
+                alertText: event.time == nil
+                    ? event.alertDaysBefore.map(WatchDayCopy.alert(daysBefore:)) : event.alertMinutesBefore.map(WatchDayCopy.alert(minutesBefore:)),
+                spoken: [
+                    event.title, WatchDayCopy.relative(days, digits: .latin), date.formatted(latin, includesYear: false),
+                    next.timeText(digits: .latin),
+                ].compactMap(\.self).joined(separator: ", ")
             )
         }
-        return Array(rows.sorted { ($0.daysAway, $0.title) < ($1.daysAway, $1.title) }.prefix(count))
+        return Array(rows.sorted { ($0.daysAway, $0.timeText ?? "", $0.title) < ($1.daysAway, $1.timeText ?? "", $1.title) }.prefix(count))
     }
 
     /// The days from `today` to `window` days ahead with one of `events`, for the complications.
