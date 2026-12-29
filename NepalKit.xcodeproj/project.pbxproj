@@ -18,6 +18,7 @@
 		5E57A0000000000000000002 /* NepalKitStore in Frameworks */ = {isa = PBXBuildFile; productRef = 5E57A0000000000000000021 /* NepalKitStore */; };
 		5E57A0000000000000000032 /* NepalKitCore in Frameworks */ = {isa = PBXBuildFile; productRef = 5E57A0000000000000000031 /* NepalKitCore */; };
 		5E57A0000000000000000034 /* NepalKitStore in Frameworks */ = {isa = PBXBuildFile; productRef = 5E57A0000000000000000033 /* NepalKitStore */; };
+		5E57A0000000000000000036 /* NepalKitStore in Frameworks */ = {isa = PBXBuildFile; productRef = 5E57A0000000000000000035 /* NepalKitStore */; };
 		5EA7C4000000000000000011 /* NepalKitWatchSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 5EA7C4000000000000000021 /* NepalKitWatchSupport */; };
 		5EA7C4000000000000000012 /* NepalKitWatchSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 5EA7C4000000000000000022 /* NepalKitWatchSupport */; };
 		5EA7C4000000000000000013 /* NepalKitWatchSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 5EA7C4000000000000000023 /* NepalKitWatchSupport */; };
@@ -284,6 +285,7 @@
 			files = (
 				CAFEF00D0000000000000001 /* NepalKitCore in Frameworks */,
 				5EA7C4000000000000000011 /* NepalKitWatchSupport in Frameworks */,
+				5E57A0000000000000000036 /* NepalKitStore in Frameworks */,
 			);
 		};
 		CAFEF00D0000000000000012 /* Frameworks */ = {
@@ -484,6 +486,7 @@
 			packageProductDependencies = (
 				CAFEF00D000000000000002E /* NepalKitCore */,
 				5EA7C4000000000000000021 /* NepalKitWatchSupport */,
+				5E57A0000000000000000035 /* NepalKitStore */,
 			);
 			productName = "NepalKitWatch Watch App";
 			productReference = CAFEF00D0000000000000008 /* NepalKitWatch Watch App.app */;
@@ -1525,6 +1528,11 @@
 			productName = NepalKitCore;
 		};
 		5E57A0000000000000000033 /* NepalKitStore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5E57A0000000000000000020 /* XCLocalSwiftPackageReference "NepalKitStore" */;
+			productName = NepalKitStore;
+		};
+		5E57A0000000000000000035 /* NepalKitStore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 5E57A0000000000000000020 /* XCLocalSwiftPackageReference "NepalKitStore" */;
 			productName = NepalKitStore;
