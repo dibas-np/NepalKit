@@ -6,6 +6,30 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>NepalKit</title>
         <item>
+            <title>2.0.2</title>
+            <pubDate>Tue, 29 Dec 2026 16:28:15 +0545</pubDate>
+            <link>https://github.com/dibas-np/NepalKit/releases/tag/v2.0.2</link>
+            <sparkle:version>15</sparkle:version>
+            <sparkle:shortVersionString>2.0.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.6</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<b>New</b>
+<ul>
+<li>Events can have times, a location or video link, and notes. You can also edit and delete them.</li>
+<li>Today shows today's events.</li>
+<li>Public holidays have a red background, and Sundays count as weekend.</li>
+<li>New greeting cards with pictures.</li>
+</ul>
+
+<b>Fixes</b>
+<ul>
+<li>The Festivals and Public holidays switches now work in Year view.</li>
+<li>Changing the time zone updates an open calendar.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/dibas-np/NepalKit/releases/download/v2.0.2/NepalKit-2.0.2.zip" length="6788278" type="application/octet-stream" sparkle:edSignature="87l//o3+9VqtQ2LVojsCV9iYipjXNaLIu4YKEwu1fCck1NHwssUWoXzuCcmRZhYzLRUo5bjOJi3FhwzVJCM7Dg=="/>
+        </item>
+        <item>
             <title>2.0.1</title>
             <pubDate>Sun, 27 Dec 2026 17:20:56 +0545</pubDate>
             <link>https://github.com/dibas-np/NepalKit/releases/tag/v2.0.1</link>
@@ -118,43 +142,9 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
 ]]></description>
             <enclosure url="https://github.com/dibas-np/NepalKit/releases/download/v1.8.0/NepalKit-1.8.0.zip" length="3457573" type="application/octet-stream" sparkle:edSignature="7YQDlBnOZwFSoVj9GMfBtYpndV0xfOt/s+wKfuKzmv9tH8pBDCkBcotPGZILv5ykc+QSxMQq3KKNvPN8Fr18Dg=="/>
         </item>
-        <item>
-            <title>1.7.0</title>
-            <pubDate>Mon, 12 Oct 2026 12:07:50 +0545</pubDate>
-            <link>https://github.com/dibas-np/NepalKit/releases/tag/v1.7.0</link>
-            <sparkle:version>10</sparkle:version>
-            <sparkle:shortVersionString>1.7.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>26.6</sparkle:minimumSystemVersion>
-            <description><![CDATA[
-<b>A month calendar in Today</b>
-<p>Today now shows the whole Bikram Sambat month under today's date, with each day's Gregorian date beneath it and the Gregorian months beside the title. Saturdays are in red. Change months with the arrows, the arrow keys or by scrolling. Click a day to see it in both calendars and how far it is from today, copy it, or add it to your calendar as an all-day event.</p>
-
-<b>Festivals and public holidays</b>
-<p>Festivals and national days for 2083, from Nepal's national Panchanga, are marked in the calendar and named under today's date. Nationwide public holidays from the Nepal Gazette are shown in red, and a day's details name holidays for a community, region or group. Later years are added as their Panchanga and gazette notice are published; until then the calendar says which years are listed.</p>
-
-<b>Shape the menu-bar date</b>
-<p>A new Menu Bar tab in Settings previews the menu-bar date and can add the day of the week, the year and the time, in 12- or 24-hour form, with or without seconds.</p>
-
-<b>Nepal Time or your time zone</b>
-<p>Today follows Nepal Time by default. Set Settings › General › Time zone to My time zone, and today, its midnight, the clocks and Siri's answers follow your Mac instead.</p>
-
-<b>Siri</b>
-<p>Ask Siri for tomorrow's or yesterday's Nepali date as well as today's.</p>
-
-<b>Fixes</b>
-<ul>
-<li>The menu-bar date moves to the new day when midnight passed while your Mac was asleep, or when the system clock is changed.</li>
-<li>In Shortcuts, a date converted to Gregorian and back no longer lands on the following day in time zones far ahead of UTC.</li>
-<li>Settings says when macOS is holding the login item for your approval.</li>
-<li>2084, whose calendar is not yet officially published, is named as a projection in About, the converter, Siri and the calendar.</li>
-<li>The popover uses less processor time while it is open.</li>
-</ul>
-]]></description>
-            <enclosure url="https://github.com/dibas-np/NepalKit/releases/download/v1.7.0/NepalKit-1.7.0.zip" length="3482503" type="application/octet-stream" sparkle:edSignature="RJtarGfDcxbTECmCyW+7QNf8LActOjxiFUFmycKxciPMgGBhr8vNTU53zVnQh+B18z4rK4Bjvd9lohGWoIZXBw=="/>
-        </item>
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: izZeCRnuwj6uZaYC8naZ0wk7mbzx8Bu0uSLAHXiWP6IbkdwbA9xBWsjyOoX9o4Ne0mwdFG3yM/bEOyFtMHWvBA==
-length: 11743
+edSignature: s68+/MTsaxycvwwdC9S1liiPNeafSIcUdKbZO/05jGXvCnV9GmwlkfYC6iGB8Fd7+V/Jm+tR62Hu2COaqY8hBg==
+length: 10267
 -->
