@@ -34,9 +34,11 @@ nonisolated extension Strings {
     static let greetingFromLabel = "From"
     static func greetingFrom(_ name: String) -> String { "From \(name)" }
     static let greetingStyleLabel = "Style"
-    static let greetingStyleClassic = "Classic"
-    static let greetingStyleFestive = "Festive"
-    static let greetingStyleEvening = "Evening"
-    static let greetingStylePlain = "Plain"
+    static let greetingStyleIllustrated = "Illustrated"
+    static let greetingStyleBoldType = "Bold type"
+    static let greetingSizeLabel = "Size"
+    static let greetingSizeCard = "Card 4:5"
+    static let greetingSizeSquare = "Square"
+    static let greetingSizeStory = "Story"
     static let shareGreetingLabel = "Share Greeting"
 }
