@@ -59,6 +59,14 @@ struct CalendarToolsTests {
         #expect(upcoming.first?.isPublicHoliday == true)
     }
 
+    @Test func festivalsAreFoundByTheirGazetteName() throws {
+        #expect(try tools.festival(named: "माघे सङ्क्रान्ति").bikramSambatText == "1 Magh 2083")
+        #expect(try tools.festival(named: "पृथ्वी जयन्ती").bikramSambatText == "27 Poush 2083")
+        #expect(try tools.festival(named: "Tamu Lhosar").bikramSambatText == "15 Poush 2083")
+        let gaura = try #require(tools.lastFestival(named: "गौरा पर्व"))
+        #expect(gaura.observance.english == "Gaura Parva")
+    }
+
     @Test func theTithiIsComputedForAnyDay() throws {
         let today = try tools.tithi(on: poush1)
         #expect(today.tithi == "Shukla Saptami")

@@ -48,6 +48,8 @@ struct CalendarToolCallTests {
     @Test func festivalsAndTithis() throws {
         let maghe = try object(try call("festival_date", #"{"name":"Maghe Sankranti"}"#).text)
         #expect(maghe["gregorianText"] as? String == "15 January 2027")
+        let nepali = try object(try call("festival_date", #"{"name":"माघे सङ्क्रान्ति"}"#).text)
+        #expect(nepali["gregorianText"] as? String == "15 January 2027")
         #expect(try call("festival_date", #"{"name":"Nothing"}"#).isError)
         let upcoming = try #require(JSONSerialization.jsonObject(with: Data(try call("upcoming_festivals", #"{"count":"2"}"#).text.utf8)) as? [Any])
         #expect(upcoming.count == 2)
