@@ -4,6 +4,35 @@ Notable changes per released version. The same notes, formatted for the
 update alert, live at `scripts/release-notes/<version>.html` and ship in
 the [appcast](https://dibas-np.github.io/NepalKit/appcast.xml).
 
+## 2.0.2 — unreleased
+
+### Events with times, places and notes
+
+The New Event sheet now takes a start and end time, a location or video link, and notes. Each event keeps its own time zone, so a 9 PM call in London shows at the right hour in Nepal. Alerts for timed events come at the start, or from 10 minutes to a day before. Double-click an event you added in the calendar to edit or delete it. You can also change or delete one-time Apple Calendar events that have no guests.
+
+### Easier to read at a glance
+
+- Public holidays now have a soft red background, so they stand apart from weekends.
+- Sundays count as weekend from 12 April 2026, when Nepal's two-day weekend began.
+- Today in the popover lists today's events. Click one, there or in Month, to open its details in the calendar.
+- The Converter's text box is easier to see while you type.
+
+### New greeting cards
+
+Greeting cards now have pictures for Maghe Sankranti, Dashain, Tihar, Lhosar and the New Year. Every other festival shows its date. Choose the Illustrated or Bold type style, and a card, square or story size.
+
+### Fixes
+
+- In Year view, the Festivals and Public holidays switches now hide their marks.
+- Changing the time zone in Settings now updates a calendar that is already open.
+- The nepalkit-mcp server also finds festivals by the government gazette's spelling.
+- Links in event details open only web pages, email and phone numbers, and Join always uses a secure connection.
+
+### Good to know
+
+- New Event… replaces Add to Calendar. To put the event in Apple Calendar as well, leave Show in Apple Calendar on.
+- After you've opened NepalKit on seven different days, a small card asks once for a GitHub star. Settings › About has links to star or share NepalKit.
+
 ## 2.0.1 — 2026-12-27
 
 ### Fixes
