@@ -4,13 +4,12 @@ import Testing
 @testable import NepalKitWatchApp
 
 @MainActor
+@Suite(.serialized)
 struct WatchPagerTests {
-    @Test func everyPageLaysOut() async throws {
-        let pages: [WatchNavigation.Page] = [.month, .convert, .festivals, .family, .today]
-        for page in pages {
-            WatchNavigation.shared.page = page
-            try await Task.sleep(for: .seconds(1))
-            #expect(WatchNavigation.shared.page == page)
-        }
+    @Test(arguments: [WatchNavigation.Page.month, .convert, .festivals, .family, .today])
+    func pageLaysOut(_ page: WatchNavigation.Page) async throws {
+        WatchNavigation.shared.page = page
+        try await Task.sleep(for: .seconds(1))
+        #expect(WatchNavigation.shared.page == page)
     }
 }

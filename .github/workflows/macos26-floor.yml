@@ -275,10 +275,10 @@ jobs:
               ARCHS=arm64 CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$1"
           }
           run_suite "$RUNNER_TEMP/watch-1.log" && exit 0
-          if ! grep -qE "Application has termination assertions|test runner hung before establishing connection" "$RUNNER_TEMP/watch-1.log"; then
+          if ! grep -qE "Application has termination assertions|test runner hung before establishing connection|test runner timed out while preparing to run tests" "$RUNNER_TEMP/watch-1.log"; then
             exit 1
           fi
-          echo "::warning::The simulator did not start the Watch test host; resetting it and retrying once."
+          echo "::warning::The simulator could not run the Watch tests; resetting it and retrying once."
           xcrun simctl shutdown "$DEVICE" || true
           xcrun simctl erase "$DEVICE"
           run_suite "$RUNNER_TEMP/watch-2.log"
