@@ -1,6 +1,6 @@
 # Upgrading from an earlier release
 
-An update keeps the app's container, so the new version starts on the data the old one left. 2.0 copies the old settings from the app's own preferences into the App Group's once, and skips the Welcome window for anyone who ran a release before 2.0. Someone on 2.0 or later sees Welcome until they press Done or save a setting. *Proven 2026-12-24, from v1.8.1 and v2.0.0.*
+An update keeps the app's container, so the new version starts on the data the old one left. 2.0 copies the old settings from the app's own preferences into the App Group's once, and skips the Welcome window for anyone who ran a release before 2.0. Someone on 2.0 or later sees Welcome until they press Done or save a setting. *Proven 2026-12-29, from v1.8.1 and v2.0.0.*
 
 ## Sub-features
 
@@ -30,4 +30,4 @@ Preconditions:
 - 1.8.1's Settings window is `'NepalKit Settings'`, its time-zone pop-up and menu-bar check boxes have no names, and its pages are General, Menu Bar and About. Match the pop-up by its value and the check boxes with `after:`.
 - Only `$N stop --keep` keeps the data, and only the next `$N launch --keep` uses it. Any other launch or stop clears it.
 - `launch` passes `-loginItemConfigured YES`, so a run never proves the login item. Both versions keep that key in the app's own preferences, which an update keeps.
-- The test copy has no store, so events and family clocks are not part of this journey. 1.8.1 had neither.
+- The test copy has no store, so it can't prove that events and family clocks survive an update from 2.0. Report that as unverified. 1.8.1 had neither.

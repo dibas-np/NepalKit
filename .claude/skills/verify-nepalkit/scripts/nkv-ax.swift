@@ -165,11 +165,16 @@ case "click-status":
     perform(item, kAXPressAction)
 case "open-popover":
     let isOpen = { find("AXRadioGroup", "Destination") != nil }
-    if !isOpen() {
+    // Just after a window closes, the popover can open and close again, so it must stay open.
+    var staysOpen = isOpen()
+    for _ in 0 ..< 3 where !staysOpen {
         guard let item = statusItems().first else { fail("no status item for pid \(pid)") }
-        perform(item, kAXPressAction)
+        if !isOpen() { perform(item, kAXPressAction) }
+        _ = poll(seconds: 2, until: isOpen)
+        usleep(300_000)
+        staysOpen = isOpen()
     }
-    guard poll(seconds: 5, until: isOpen) else { fail("the popover did not open") }
+    guard staysOpen else { fail("the popover did not open") }
     print("popover open")
 case "windows":
     for window in windows() {

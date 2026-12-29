@@ -5,7 +5,7 @@ This folder is the maintained source for proving NepalKit's user-facing behaviou
 ## Baseline preconditions
 
 - The user has agreed to a launch in this session.
-- `$N build` succeeded and `$N launch` printed `ready: run <id>, pid <pid>`. Ready means the copy is fresh: the Welcome window is open, and `$N prefs` shows only `settingsMovedToAppGroup` and `SUHasLaunchedBefore`. With `--ref` or `--keep`, `ready` means only that the status item answers.
+- `$N build` succeeded and `$N launch` printed `ready: run <id>, pid <pid>`. Ready means the copy is fresh: the Welcome window is open, and `$N prefs` shows only `lastLaunchedBuild`, `settingsMovedToAppGroup` and `SUHasLaunchedBefore`. With `--ref` or `--keep`, `ready` means only that the status item answers.
 - `$N doctor` ends in `doctor: OK`, except for a stale-build line you have recorded with `$N note`.
 - Drive only the run's pid, through `$N ax`. Other NepalKit processes, such as the release app or another session's builds, are never touched.
 
@@ -37,14 +37,14 @@ A recipe marked *unproven* has handles from code and earlier dumps that no run h
 
 ## Features
 
-- [Converter](./converter.md): the popover tab and the Date Converter window, typed and picked dates, both directions, Date Math, the Copy buttons, the `nepalkit://converter` link. *Proven 2026-12-24.*
-- [Onboarding](./onboarding.md): the Welcome window every fresh launch opens. *Proven 2026-12-24.*
-- [Today and the menu bar](./today-popover.md): the status item title, the Today, Month and Clocks tabs, Ask, Copy, the Settings and Quit footer. *Proven 2026-12-24.*
-- [Settings: dates and the menu bar](./settings.md): digits, month names, time zone, the menu bar format, pages and search. *Proven 2026-12-24, except Open at login and the reminder switches.*
-- [Calendar window](./calendar-window.md): Open Calendar and `nepalkit://calendar/<date>`, Previous, Next and Today, views, filters, year notes, Day Details. *Proven 2026-12-24.*
-- [Festivals window](./festivals-window.md): the list, its All, Holidays and Following filters, search and Follow. *Proven 2026-12-24, except the greeting card.*
-- [MCP server](./mcp-server.md): all nine `nepalkit-mcp` tools over stdio. *Proven 2026-12-24.*
-- [Upgrading from an earlier release](./upgrade.md): settings and Welcome after an update from a tagged version, with `build --ref` and `stop --keep`. *Proven 2026-12-24, from v1.8.1 and v2.0.0.*
+- [Converter](./converter.md): the popover tab and the Date Converter window, typed and picked dates, both directions, Date Math, the Copy buttons, the `nepalkit://converter` link. *Proven 2026-12-29.*
+- [Onboarding](./onboarding.md): the Welcome window every fresh launch opens. *Proven 2026-12-29, except locked cities.*
+- [Today and the menu bar](./today-popover.md): the status item title, the Today, Month and Clocks tabs, Ask, Copy, the Settings and Quit footer. *Proven 2026-12-29, except the star prompt and the evening countdown.*
+- [Settings: dates and the menu bar](./settings.md): digits, month names, time zone, the menu bar format, pages and search. *Proven 2026-12-29, except Open at login and the reminder switches.*
+- [Calendar window](./calendar-window.md): Open Calendar and `nepalkit://calendar/<date>`, Previous, Next and Today, views, filters, year notes, event details, Day Details. *Proven 2026-12-29.*
+- [Festivals window](./festivals-window.md): the list, its All, Holidays and Following filters, search, Follow and the greeting card. *Proven 2026-12-29, except Share Greeting.*
+- [MCP server](./mcp-server.md): all nine `nepalkit-mcp` tools over stdio. *Proven 2026-12-29.*
+- [Upgrading from an earlier release](./upgrade.md): settings and Welcome after an update from a tagged version, with `build --ref` and `stop --keep`. *Proven 2026-12-29, from v1.8.1 and v2.0.0.*
 
 Other surfaces are not mapped: the right-click status menu, reminder settings, the Watch app and complications, widgets, Siri and Shortcuts, the Dock tile, Sparkle's own update download and install. Neither are store-backed journeys (personal events, family clocks, paper import, Apple Calendar copies). The copy has no store; SKILL.md explains why.
 
