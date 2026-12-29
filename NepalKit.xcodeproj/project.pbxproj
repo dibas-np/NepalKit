@@ -18,6 +18,7 @@
 		5E57A0000000000000000002 /* NepalKitStore in Frameworks */ = {isa = PBXBuildFile; productRef = 5E57A0000000000000000021 /* NepalKitStore */; };
 		5E57A0000000000000000032 /* NepalKitCore in Frameworks */ = {isa = PBXBuildFile; productRef = 5E57A0000000000000000031 /* NepalKitCore */; };
 		5E57A0000000000000000034 /* NepalKitStore in Frameworks */ = {isa = PBXBuildFile; productRef = 5E57A0000000000000000033 /* NepalKitStore */; };
+		5E57A0000000000000000036 /* NepalKitStore in Frameworks */ = {isa = PBXBuildFile; productRef = 5E57A0000000000000000035 /* NepalKitStore */; };
 		5EA7C4000000000000000011 /* NepalKitWatchSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 5EA7C4000000000000000021 /* NepalKitWatchSupport */; };
 		5EA7C4000000000000000012 /* NepalKitWatchSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 5EA7C4000000000000000022 /* NepalKitWatchSupport */; };
 		5EA7C4000000000000000013 /* NepalKitWatchSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 5EA7C4000000000000000023 /* NepalKitWatchSupport */; };
@@ -284,6 +285,7 @@
 			files = (
 				CAFEF00D0000000000000001 /* NepalKitCore in Frameworks */,
 				5EA7C4000000000000000011 /* NepalKitWatchSupport in Frameworks */,
+				5E57A0000000000000000036 /* NepalKitStore in Frameworks */,
 			);
 		};
 		CAFEF00D0000000000000012 /* Frameworks */ = {
@@ -484,6 +486,7 @@
 			packageProductDependencies = (
 				CAFEF00D000000000000002E /* NepalKitCore */,
 				5EA7C4000000000000000021 /* NepalKitWatchSupport */,
+				5E57A0000000000000000035 /* NepalKitStore */,
 			);
 			productName = "NepalKitWatch Watch App";
 			productReference = CAFEF00D0000000000000008 /* NepalKitWatch Watch App.app */;
@@ -904,7 +907,7 @@
 				CODE_SIGN_ENTITLEMENTS = NepalKit/NepalKit.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				DEAD_CODE_STRIPPING = YES;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -916,7 +919,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.6;
-				MARKETING_VERSION = 2.0.1;
+				MARKETING_VERSION = 2.0.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKit";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -938,7 +941,7 @@
 				CODE_SIGN_ENTITLEMENTS = NepalKit/NepalKit.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				DEAD_CODE_STRIPPING = YES;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -950,7 +953,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.6;
-				MARKETING_VERSION = 2.0.1;
+				MARKETING_VERSION = 2.0.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKit";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -969,7 +972,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = NepalKitWidgets/NepalKitWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -987,7 +990,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.6;
-				MARKETING_VERSION = 2.0.1;
+				MARKETING_VERSION = 2.0.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKit.NepalKitWidgets";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -1008,7 +1011,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = NepalKitWidgets/NepalKitWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1026,7 +1029,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.6;
-				MARKETING_VERSION = 2.0.1;
+				MARKETING_VERSION = 2.0.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKit.NepalKitWidgets";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -1337,14 +1340,14 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				DEAD_CODE_STRIPPING = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright (C) 2026 Dibas Sigdel";
 				INFOPLIST_KEY_NSPrincipalClass = NepalKitDockTilePlugIn;
 				MACOSX_DEPLOYMENT_TARGET = 26.6;
-				MARKETING_VERSION = 2.0.1;
+				MARKETING_VERSION = 2.0.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKit.DockTile";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -1363,14 +1366,14 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				DEAD_CODE_STRIPPING = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright (C) 2026 Dibas Sigdel";
 				INFOPLIST_KEY_NSPrincipalClass = NepalKitDockTilePlugIn;
 				MACOSX_DEPLOYMENT_TARGET = 26.6;
-				MARKETING_VERSION = 2.0.1;
+				MARKETING_VERSION = 2.0.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(NEPALKIT_BUNDLE_ID_PREFIX).NepalKit.DockTile";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -1525,6 +1528,11 @@
 			productName = NepalKitCore;
 		};
 		5E57A0000000000000000033 /* NepalKitStore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5E57A0000000000000000020 /* XCLocalSwiftPackageReference "NepalKitStore" */;
+			productName = NepalKitStore;
+		};
+		5E57A0000000000000000035 /* NepalKitStore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 5E57A0000000000000000020 /* XCLocalSwiftPackageReference "NepalKitStore" */;
 			productName = NepalKitStore;

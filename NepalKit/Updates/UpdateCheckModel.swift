@@ -82,6 +82,14 @@ final class UpdateCheckModel {
 
     var isUpdateAvailable: Bool { outcome == .updateAvailable }
 
+    /// Whether an update or a failed check is asking to be seen.
+    var wantsAttention: Bool {
+        switch outcome {
+        case .updateAvailable, .failed: true
+        case nil, .upToDate: isShowingReminder
+        }
+    }
+
     func summary(lastChecked format: (Date) -> String = { $0.formatted(date: .abbreviated, time: .shortened) }) -> String {
         let checked = lastCheckDate.map { Strings.updateLastChecked(format($0)) }
         guard outcome != nil else { return checked ?? statusText }

@@ -30,6 +30,7 @@ nonisolated extension Strings {
     static func ageDetail(on date: String) -> String { "On \(date)" }
     static let typeAnyDateLabel = "Type any date"
     static let typeAnyDatePrompt = "Magh 1 2083, 15 Jan 2027, tomorrow"
+    static let typeAnyDateHint = "Type a Nepali (BS) or English (AD) date."
     static let unreadableDate = "NepalKit can't read that as one date."
     static let bikramSambatLabel = "Bikram Sambat"
     static let swapDirectionLabel = "Swap Direction"

@@ -135,6 +135,12 @@ public enum WatchDayCopy {
         }
     }
 
+    /// "Alert 10 minutes before".
+    public static func alert(minutesBefore minutes: Int) -> String {
+        guard minutes > 0 else { return "Alert at the start" }
+        return "Alert \(Duration.seconds(minutes * 60).formatted(.units(allowed: [.days, .hours, .minutes], width: .wide))) before"
+    }
+
     /// "Alert 2 days before, 9 AM".
     public static func alert(daysBefore days: Int) -> String {
         switch days {

@@ -14,10 +14,11 @@ struct MonthGridView: View {
     var appleCalendar: AppleCalendarModel?
     var isActive = true
     var personalEvents: PersonalEventsModel?
+    var openEvent: (CalendarItem, BikramSambatDate) -> Void = { _, _ in }
+    var newEvent: ((_ date: BikramSambatDate, _ title: String) -> Void)?
 
     @State private var selected: MonthGridDay?
     @State private var events: [GregorianDate: [MonthGridEvent]] = [:]
-    @State private var calendarMessage: String?
 
     @FocusState private var isFocused: Bool
 
@@ -36,21 +37,16 @@ struct MonthGridView: View {
             MonthGridDays(model: model, settings: settings, events: events, selected: $selected)
             MonthGridLegend()
             MonthGridYearNotes(model: model, settings: settings)
+                .fixedSize(horizontal: false, vertical: true)
 
             if let day = selected {
                 let detail = model.detail(for: day, settings: settings)
                 MonthGridDayDetailCard(
                     detail: detail,
                     events: events[day.gregorian] ?? [],
+                    openEvent: { openEvent($0, day.bikramSambat) },
                     copy: { model.copy(detail) },
-                    addToCalendar: {
-                        let event = model.calendarEvent(for: day, settings: settings)
-                        Task {
-                            guard let appleCalendar else { return }
-                            calendarMessage = AppleCalendarModel.message(for: await appleCalendar.add(event))
-                        }
-                    },
-                    calendarMessage: calendarMessage,
+                    newEvent: newEvent.map { newEvent in { newEvent(day.bikramSambat, detail.festivals.joined(separator: ", ")) } },
                     close: { selected = nil }
                 )
             }
@@ -59,8 +55,8 @@ struct MonthGridView: View {
         .onChange(of: model.shown) { readEvents() }
         .onChange(of: isActive, initial: true) { readEvents() }
         .onChange(of: appleCalendar?.revision) { readEvents() }
-        .onChange(of: personalEvents?.events) { readEvents() }
-        .onChange(of: selected) { calendarMessage = nil }
+        .onChange(of: personalEvents?.revision) { readEvents() }
+        .onChange(of: model.timeZone) { readEvents() }
         .onAppear { model.refreshToday(now: clock.now) }
         .background { TodayFollower(clock: clock, model: model) }
         // `.edit` makes the grid focusable without Full Keyboard Access.
@@ -180,7 +176,11 @@ private struct MonthGridHeader: View {
 private struct MonthGridLegend: View {
     var body: some View {
         HStack(spacing: 12) {
-            Text(Strings.monthGridHolidayLegend).foregroundStyle(.holiday)
+            Text(Strings.publicHoliday(.nationwide, monthNames: .transliterated))
+                .foregroundStyle(.onHolidayFill)
+                .padding(.horizontal, 5)
+                .background { HolidayFill(shape: .capsule) }
+            Text(Strings.monthGridWeekendLegend).foregroundStyle(.holiday)
             Text(Strings.monthGridScrollLegend)
         }
         .font(.caption2)
@@ -283,7 +283,8 @@ private struct MonthGridCell: View {
     private var dayStyle: AnyShapeStyle {
         if !day.isInShownMonth { return AnyShapeStyle(.tertiary) }
         if day.isToday { return AnyShapeStyle(.white) }
-        return day.isMarkedAsHoliday ? AnyShapeStyle(.holiday) : AnyShapeStyle(.primary)
+        if day.isNationwideHoliday { return AnyShapeStyle(.onHolidayFill) }
+        return day.isWeeklyHoliday ? AnyShapeStyle(.holiday) : AnyShapeStyle(.primary)
     }
 
     private var gregorianStyle: AnyShapeStyle {
@@ -313,7 +314,13 @@ private struct MonthGridCell: View {
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity)
         .background {
-            if day.isInShownMonth, !day.isToday { shape.fill(Color(nsColor: .quaternarySystemFill)) }
+            if day.isInShownMonth, !day.isToday {
+                if day.isNationwideHoliday {
+                    HolidayFill(shape: shape)
+                } else {
+                    shape.fill(Color(nsColor: .quaternarySystemFill))
+                }
+            }
         }
         .glassEffect(day.isToday ? .regular.tint(.todayFill) : .identity, in: shape)
         .overlay {

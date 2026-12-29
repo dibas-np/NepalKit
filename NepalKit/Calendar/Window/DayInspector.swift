@@ -8,7 +8,6 @@ import SwiftUI
 struct DayInspector: View {
     let model: CalendarWindowModel
     let settings: DisplaySettings
-    @State private var calendarMessage: String?
 
     var body: some View {
         if let day = model.selected {
@@ -75,6 +74,10 @@ struct DayInspector: View {
                                         .foregroundStyle(ObservanceKind.personalEvent.color)
                                 }
                                 Spacer()
+                                if let span = event.span(on: day.bikramSambat, in: model.grid.timeZone, dataset: model.grid.dataset) {
+                                    Text(AppleCalendarModel.timeText(from: span.start, to: span.end, in: model.grid.timeZone))
+                                        .foregroundStyle(.secondary)
+                                }
                                 Button(Strings.deleteEventLabel, systemImage: Symbols.delete.rawValue) {
                                     personalEvents.delete(event)
                                 }
@@ -104,25 +107,16 @@ struct DayInspector: View {
                     HStack {
                         Button(Strings.copyDateLabel) { model.grid.copy(detail) }
                             .accessibilityHint(Strings.copyDateHelp)
-                        Button(Strings.addToCalendarLabel) {
-                            let event = model.grid.calendarEvent(for: day, settings: settings)
-                            Task {
-                                guard let appleCalendar = model.appleCalendar else { return }
-                                calendarMessage = AppleCalendarModel.message(for: await appleCalendar.add(event))
-                            }
-                        }
-                        .accessibilityHint(Strings.addToCalendarHelp)
+                        Button(Strings.newEventLabel) { model.startEvent(on: day.bikramSambat, title: detail.festivals.joined(separator: ", ")) }
+                            .disabled(model.personalEvents == nil)
+                            .accessibilityHint(Strings.newEventOnDayHelp)
                     }
                     ShareLink(item: DaySharePicture(detail: detail, tithi: dayFacts?.tithi), preview: SharePreview(detail.bikramSambat)) {
                         Label(Strings.shareDayLabel, systemImage: Symbols.share.rawValue)
                     }
-                    if let calendarMessage {
-                        Text(calendarMessage).foregroundStyle(.secondary)
-                    }
                 }
             }
             .formStyle(.grouped)
-            .onChange(of: day) { calendarMessage = nil }
         } else {
             ContentUnavailableView(Strings.dayDetailsLabel, systemImage: Symbols.calendar.rawValue, description: Text(Strings.selectADay))
         }

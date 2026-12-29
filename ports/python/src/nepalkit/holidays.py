@@ -87,7 +87,7 @@ def public_holidays_on(date: BikramSambatDate) -> list[PublicHoliday]:
 
 
 def is_nationwide_holiday(date: BikramSambatDate) -> bool:
-    """Whether a day is a public holiday for everyone. Saturdays, the weekly holiday, are not counted."""
+    """Whether a day is a public holiday for everyone. Weekends are not counted."""
     return any(holiday.scope == "nationwide" for holiday in public_holidays_on(date))
 
 

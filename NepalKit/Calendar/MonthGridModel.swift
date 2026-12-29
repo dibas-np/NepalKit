@@ -30,13 +30,9 @@ struct MonthGridDay: Hashable {
     let festivals: [Festival]
     let holidayScopes: [PublicHoliday.Scope]
 
-    static let weeklyHolidayWeekday = 7
-
-    var isWeeklyHoliday: Bool { weekday == Self.weeklyHolidayWeekday }
+    var isWeeklyHoliday: Bool { gregorian.isWeeklyHoliday }
 
     var isNationwideHoliday: Bool { holidayScopes.contains(.nationwide) }
-
-    var isMarkedAsHoliday: Bool { isWeeklyHoliday || isNationwideHoliday }
 
     var showsFestivalMark: Bool { isInShownMonth && !festivals.isEmpty }
 }
@@ -236,7 +232,8 @@ final class MonthGridModel {
     }
 
     func isWeeklyHolidayColumn(_ column: Int) -> Bool {
-        column + 1 == MonthGridDay.weeklyHolidayWeekday
+        guard let first = gregorianBounds()?.0, let weekday = first.weekday else { return false }
+        return first.advanced(byDays: (column + 8 - weekday) % 7)?.isWeeklyHoliday ?? false
     }
 
     static func shortWeekdayName(_ weekday: Int, style: MonthNameStyle) -> String {

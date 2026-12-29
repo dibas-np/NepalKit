@@ -60,7 +60,7 @@ public struct CalendarTools: Sendable {
     public func festival(named name: String) throws(ToolFailure) -> DayFacts {
         let query = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty, let start = BikramSambatDate(today, in: dataset) else { throw ToolFailure("Which festival?") }
-        if let date = observanceDays().filter({ $0 >= start }).sorted().first(where: { observes($0, query) }) { return try facts(date) }
+        if let found = find(query, in: observanceDays().filter { $0 >= start }.sorted()) { return try facts(found.day) }
         throw ToolFailure("NepalKit has no date ahead for \(query); its festival data runs through \(festivals.years.max() ?? 0) BS.")
     }
 
@@ -69,20 +69,28 @@ public struct CalendarTools: Sendable {
     public func lastFestival(named name: String) -> (observance: DayFacts.Observance, day: DayFacts)? {
         let query = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty, let start = BikramSambatDate(today, in: dataset),
-              let date = observanceDays().filter({ $0 < start }).sorted(by: >).first(where: { observes($0, query) }),
-              let day = try? facts(date),
-              let observance = day.observances.first(where: { Self.name($0.english, matches: query) || Self.name($0.nepali, matches: query) })
+              let found = find(query, in: observanceDays().filter { $0 < start }.sorted(by: >)),
+              let day = try? facts(found.day)
         else { return nil }
-        return (observance, day)
+        return (DayFacts.Observance(english: found.observance.english, nepali: found.observance.nepali), day)
     }
 
     private func observanceDays() -> Set<BikramSambatDate> {
         Set(festivals.allEntries.map(\.day)).union(holidays.allEntries.map(\.day))
     }
 
-    private func observes(_ date: BikramSambatDate, _ query: String) -> Bool {
-        holidays.observances(on: date, festivals: festivals)
-            .contains { Self.name($0.english, matches: query) || Self.name($0.nepali, matches: query) }
+    /// The first of `days` with a match for `query`. The gazette can spell a
+    /// festival differently, so its own names are tried when no festival matches.
+    private func find(_ query: String, in days: [BikramSambatDate]) -> (day: BikramSambatDate, observance: Festival)? {
+        for names in [festivals, FestivalCalendar(years: [], entries: [:])] {
+            for day in days {
+                let observances = holidays.observances(on: day, festivals: names)
+                if let match = observances.first(where: { Self.name($0.english, matches: query) || Self.name($0.nepali, matches: query) }) {
+                    return (day, match)
+                }
+            }
+        }
+        return nil
     }
 
     /// The English names of the festivals and holidays from today on, once

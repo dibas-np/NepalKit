@@ -7,24 +7,24 @@ import SwiftUI
 struct PopoverConverter: View {
     let model: ConverterModel
     let settings: DisplaySettings
-    var appleCalendar: AppleCalendarModel?
+    var newEvent: ((_ date: BikramSambatDate, _ title: String) -> Void)?
     let tools: () -> CalendarTools?
 
     @State private var text = ""
     @State private var isUnreadable = false
-    @State private var calendarMessage: String?
 
     var body: some View {
         let facts = tools().flatMap { model.facts(tools: $0) }
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 TextField(Strings.typeAnyDateLabel, text: $text, prompt: Text(Strings.typeAnyDatePrompt))
-                    .textFieldStyle(.roundedBorder)
+                    .glassField()
                     .accessibilityLabel(Strings.typeAnyDateLabel)
                     .onChange(of: text) { read() }
-                if isUnreadable {
-                    Text(Strings.unreadableDate).font(.caption).foregroundStyle(.secondary)
-                }
+                Text(isUnreadable ? Strings.unreadableDate : Strings.typeAnyDateHint)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 12)
             }
 
             if let pair = model.pair {
@@ -32,10 +32,10 @@ struct PopoverConverter: View {
                 ConvertedChips(model: model, facts: facts, settings: settings)
                 GlassEffectContainer(spacing: 8) {
                     HStack(spacing: 8) {
-                        Button { add() } label: { Text(Strings.addToCalendarLabel).frame(maxWidth: .infinity) }
+                        Button { newEvent?(pair.bikramSambat, "") } label: { Text(Strings.newEventLabel).frame(maxWidth: .infinity) }
                             .buttonStyle(.glassProminent)
-                            .disabled(appleCalendar == nil)
-                            .help(Strings.addToCalendarHelp)
+                            .disabled(newEvent == nil)
+                            .help(Strings.newEventOnDayHelp)
                         Button { model.copy(nepali: settings.digits == .devanagari) } label: {
                             Text(Strings.copyBothLabel).frame(maxWidth: .infinity)
                         }
@@ -43,14 +43,10 @@ struct PopoverConverter: View {
                     }
                     .controlSize(.large)
                 }
-                if let calendarMessage {
-                    Text(calendarMessage).font(.callout).foregroundStyle(.secondary)
-                }
             } else {
                 Text(Strings.converterOutOfRange).foregroundStyle(.secondary)
             }
         }
-        .onChange(of: model.pair?.bikramSambat) { calendarMessage = nil }
     }
 
     private func read() {
@@ -65,11 +61,6 @@ struct PopoverConverter: View {
     private func swap() {
         model.toggleDirection()
         if !text.isEmpty, let typed = model.typedInput { text = typed }
-    }
-
-    private func add() {
-        guard let event = model.calendarEvent(settings: settings), let appleCalendar else { return }
-        Task { calendarMessage = AppleCalendarModel.message(for: await appleCalendar.add(event)) }
     }
 }
 

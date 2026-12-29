@@ -18,6 +18,7 @@ final class StatusItemController: NSObject {
     private let appleCalendar: AppleCalendarModel
     private let calendarWindow: CalendarWindowModel
     private let family: FamilyClocksModel?
+    private let starPrompt: StarPromptModel
     private var statusItem: NSStatusItem?
     private let popover = NSPopover()
     private lazy var menu = NSHostingMenu(rootView: StatusMenu(
@@ -27,7 +28,7 @@ final class StatusItemController: NSObject {
     init(
         menuBar: MenuBarModel, settings: DisplaySettingsModel, updates: UpdateCheckModel,
         clock: ClockModel, converter: ConverterModel, monthGrid: MonthGridModel, appleCalendar: AppleCalendarModel,
-        calendarWindow: CalendarWindowModel, family: FamilyClocksModel?
+        calendarWindow: CalendarWindowModel, family: FamilyClocksModel?, starPrompt: StarPromptModel
     ) {
         self.menuBar = menuBar
         self.settings = settings
@@ -38,6 +39,7 @@ final class StatusItemController: NSObject {
         self.appleCalendar = appleCalendar
         self.calendarWindow = calendarWindow
         self.family = family
+        self.starPrompt = starPrompt
         super.init()
     }
 
@@ -53,7 +55,7 @@ final class StatusItemController: NSObject {
         popover.contentViewController = NSHostingController(rootView: PopoverView(
             settings: settings, clock: clock, converter: converter, monthGrid: monthGrid,
             dataset: AppData.dataset, updates: updates, appleCalendar: appleCalendar, family: family,
-            calendarWindow: calendarWindow,
+            calendarWindow: calendarWindow, starPrompt: starPrompt,
             close: { [weak self] in self?.popover.performClose(nil) }
         ))
         updateLabel()
@@ -75,6 +77,7 @@ final class StatusItemController: NSObject {
     private func showPopover() {
         guard let button = statusItem?.button else { return }
         Performance.signposter.emitEvent("Show popover")
+        starPrompt.popoverOpened()
         WindowPresentation.present(open: { [popover] in
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey()

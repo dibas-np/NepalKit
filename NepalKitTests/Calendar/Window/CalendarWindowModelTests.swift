@@ -59,14 +59,14 @@ struct CalendarWindowModelTests {
     @Test func theSidebarFiltersHideChipsAndTheHolidayColour() throws {
         let model = try model()
         let holiday = try model.grid.shownDay(4)
-        #expect(model.marksAsHoliday(holiday))
+        #expect(model.fillsAsHoliday(holiday))
 
         model.showsFestivals = false
         #expect(model.chips(for: holiday, settings: latin).shown.map(\.kind) == [.publicHoliday])
 
         model.showsHolidays = false
         #expect(model.chips(for: holiday, settings: latin).shown.isEmpty)
-        #expect(!model.marksAsHoliday(holiday))
+        #expect(!model.fillsAsHoliday(holiday))
     }
 
     @Test func theFirstOfAMonthSaysTheMonthBegins() throws {
@@ -84,11 +84,10 @@ struct CalendarWindowModelTests {
         #expect(ObservanceKind.publicHoliday.color == .red)
     }
 
-    @Test func saturdaysStayRedWhateverTheFilter() throws {
+    @Test func weekendsHaveNoFill() throws {
         let model = try model()
-        model.showsHolidays = false
-        let saturday = try #require(model.grid.shownDays.first { $0.isWeeklyHoliday })
-        #expect(model.marksAsHoliday(saturday))
+        let weekend = try #require(model.grid.shownDays.first { $0.isWeeklyHoliday && !$0.isNationwideHoliday })
+        #expect(!model.fillsAsHoliday(weekend))
     }
 
     @Test func theFiltersAreRememberedWithAStore() throws {

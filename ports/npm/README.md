@@ -103,7 +103,7 @@ publicHolidays(2083)[0];
 
 The package has 2083 only, as `PUBLIC_HOLIDAY_YEARS` and `FESTIVAL_YEARS` say. Any other year throws an error, so a missing year never looks like a year without holidays. The list leaves out:
 
-- the weekly Saturday holiday
+- weekends: Saturday, and Sunday since 12 April 2026
 - holidays that a province declares
 - holidays that the Nepal Gazette lists without a date, such as both Eids, except Guru Nanak Jayanti
 

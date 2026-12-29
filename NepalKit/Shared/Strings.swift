@@ -46,7 +46,7 @@ nonisolated enum Strings {
     static let nextMonthLabel = "Next Month"
     static let showTodayHelp = "Shows the month containing today"
     static let monthGridDaysLabel = "Days"
-    static let monthGridHolidayLegend = "Saturdays are holidays"
+    static let monthGridWeekendLegend = "Weekend"
     static let monthGridScrollLegend = "Scroll to change month"
     static let tomorrowLabel = "Tomorrow"
     static let yesterdayLabel = "Yesterday"

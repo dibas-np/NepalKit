@@ -4,6 +4,20 @@ Notable changes per released version. The same notes, formatted for the
 update alert, live at `scripts/release-notes/<version>.html` and ship in
 the [appcast](https://dibas-np.github.io/NepalKit/appcast.xml).
 
+## 2.0.2 — unreleased
+
+### New
+
+- Events can have times, a location or video link, and notes. You can also edit and delete them.
+- Today shows today's events.
+- Public holidays have a red background, and Sundays count as weekend.
+- New greeting cards with pictures.
+
+### Fixes
+
+- The Festivals and Public holidays switches now work in Year view.
+- Changing the time zone updates an open calendar.
+
 ## 2.0.1 — 2026-12-27
 
 ### Fixes

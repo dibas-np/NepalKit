@@ -35,14 +35,14 @@ struct NepalKitApp: App {
         .restorationBehavior(.disabled)
         Window(Strings.converterWindowTitle, id: ConverterWindow.id) {
             ConverterWindow(converter: models.converterWindow, dateMath: models.dateMath, settings: models.settings,
-                            appleCalendar: models.appleCalendar)
+                            calendar: models.calendarWindow)
         }
         .handlesExternalEvents(matching: [AppLink.converterHost])
         .windowResizability(.contentSize)
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)
         Window(Strings.festivalsWindowTitle, id: FestivalsWindow.id) {
-            FestivalsWindow(model: models.festivals, settings: models.settings, appleCalendar: models.appleCalendar)
+            FestivalsWindow(model: models.festivals, settings: models.settings, calendar: models.calendarWindow)
         }
         .defaultSize(width: 900, height: 600)
         .defaultLaunchBehavior(.suppressed)

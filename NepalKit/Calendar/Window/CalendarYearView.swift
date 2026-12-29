@@ -11,7 +11,7 @@ struct CalendarYearView: View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 16)], spacing: 16) {
                 ForEach(model.grid.yearMonths) { month in
-                    CalendarMiniMonth(month: month, settings: settings) { model.open(month.month) }
+                    CalendarMiniMonth(month: month, settings: settings, mark: model.yearMark) { model.open(month.month) }
                 }
             }
             .padding()
@@ -33,6 +33,7 @@ struct CalendarYearView: View {
 private struct CalendarMiniMonth: View {
     let month: CalendarYearMonth
     let settings: DisplaySettings
+    let mark: (CalendarYearDay) -> ObservanceKind?
     let open: () -> Void
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 7)
@@ -50,7 +51,7 @@ private struct CalendarMiniMonth: View {
                 }
                 LazyVGrid(columns: columns, spacing: 2) {
                     ForEach(month.cells.enumerated(), id: \.offset) { _, day in
-                        CalendarMiniDay(day: day, settings: settings)
+                        CalendarMiniDay(day: day, settings: settings, mark: day.flatMap(mark))
                     }
                 }
             }
@@ -67,18 +68,27 @@ private struct CalendarMiniMonth: View {
 private struct CalendarMiniDay: View {
     let day: CalendarYearDay?
     let settings: DisplaySettings
+    let mark: ObservanceKind?
+
+    private func color(of day: CalendarYearDay) -> Color {
+        if day.isToday { return .white }
+        if mark == .publicHoliday { return .onHolidayFill }
+        return day.isWeeklyHoliday && mark == nil ? .holiday : .primary
+    }
 
     var body: some View {
         if let day {
             Text(settings.digits.format(day.day))
                 .font(.caption2)
                 .monospacedDigit()
-                .foregroundStyle(day.isToday ? Color.white : day.isSaturday && !day.isMarked ? Color.holiday : .primary)
+                .foregroundStyle(color(of: day))
                 .frame(maxWidth: .infinity, minHeight: 18)
                 .background {
                     if day.isToday {
                         Circle().fill(Color.todayFill)
-                    } else if day.isMarked {
+                    } else if mark == .publicHoliday {
+                        HolidayFill(shape: .circle)
+                    } else if mark == .festival {
                         Circle().fill(ObservanceKind.festival.color.opacity(0.25))
                     }
                 }

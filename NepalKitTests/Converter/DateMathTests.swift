@@ -69,6 +69,5 @@ struct DateMathTests {
         let board = NSPasteboard.withUniqueName()
         model.copy(nepali: false, to: board)
         #expect(board.string(forType: .string) == "1 Magh 2083 · 15 January 2027")
-        #expect(model.calendarEvent(settings: latin)?.date == GregorianDate(year: 2027, month: 1, day: 15))
     }
 }

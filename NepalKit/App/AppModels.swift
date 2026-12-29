@@ -68,6 +68,7 @@ final class AppModels {
         loginItem.ensureDefaultOn()
         updates.start()
         Task { await reminders.keepScheduled() }
+        Task { await appleCalendar.watchChanges() }
         if let personal = calendarWindow.personalEvents {
             let copies = AppleCalendarCopies(appleCalendar: appleCalendar, personalEvents: personal, settings: settings)
             Task { await copies.keepSynced() }
@@ -78,7 +79,8 @@ final class AppModels {
         startSettingsSync()
         AppDelegate.statusItem = StatusItemController(
             menuBar: menuBar, settings: settings, updates: updates, clock: clock, converter: converter, monthGrid: monthGrid,
-            appleCalendar: appleCalendar, calendarWindow: calendarWindow, family: family
+            appleCalendar: appleCalendar, calendarWindow: calendarWindow, family: family,
+            starPrompt: StarPromptModel(store: SettingsStore(), build: AppMetadata().buildNumber)
         )
     }
 

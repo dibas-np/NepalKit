@@ -115,8 +115,8 @@ These differ from the signed release. Report journeys that depend on them as unv
 - **No iCloud, App Group or widgets.** Settings stay in the copy's container. The widget extension is removed, because it would register under the release ID.
 - **Privacy prompts are the user's.** Calendar and notification access for `com.dibas.NepalKit.verify` raise real system prompts on the user's screen, so don't trigger them without asking.
 - **No updates.** Sparkle's automatic checks are off.
-- **Unsandboxed MCP helper.** The unsigned build's `nepalkit-mcp` carries no sandbox entitlement. Its answers match the release's; its sandbox can't be proven here.
-- **Other surfaces aren't covered.** That includes the Apple Watch app and complications, Siri and Shortcuts intents, the Dock tile, widgets, and the right-click status menu (`nkv ax` has no right-click).
+- **Unsandboxed MCP helper.** The copy's `nepalkit-mcp` carries no sandbox entitlement. Its answers match the release's; its sandbox can't be proven here.
+- **Other surfaces aren't covered.** That includes the Apple Watch app and complications, Siri and Shortcuts intents, the Dock tile, widgets, and the right-click status menu (macOS gives it no accessibility action and ignores events posted to the pid, so only a real click opens it).
 
 ## Helpers
 

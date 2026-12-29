@@ -62,7 +62,7 @@
 	</array>
 
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>NepalKit shows your Apple Calendar events on the Bikram Sambat calendar and adds the dates you choose. Your events stay on this Mac.</string>
+	<string>NepalKit shows your Apple Calendar events on the Bikram Sambat calendar, adds the events you choose, and changes or deletes one when you ask. Your events stay on this Mac.</string>
 
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright (C) 2026 Dibas Sigdel</string>

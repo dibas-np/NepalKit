@@ -44,6 +44,9 @@ APP_ONLY = (APP,)
 
 
 class ViewOnlyTests(unittest.TestCase):
+    def test_a_view_modifier_is_a_view(self):
+        self.assertTrue(mc.is_view_only("import SwiftUI\n\nprivate struct Layer: ViewModifier {\n}\n"))
+
     def test_a_file_of_view_structs_and_previews_is_view_only(self):
         source = """// SPDX
 import SwiftUI
@@ -101,7 +104,7 @@ struct CalendarToolbar: ToolbarContent {
         self.assertTrue(mc.view_only_file("NepalKit/Calendar/Window/CalendarSidebar.swift"))
         self.assertTrue(mc.view_only_file("NepalKit/Calendar/Window/CalendarToolbar.swift"))
         self.assertFalse(mc.view_only_file("NepalKit/Calendar/Window/CalendarWindowModel.swift"))
-        self.assertFalse(mc.view_only_file("NepalKit/Popover/PopoverView.swift"))
+        self.assertFalse(mc.view_only_file("NepalKit/Calendar/MonthGridView.swift"))
         self.assertTrue(mc.view_only_file("NepalKit/Popover/Today/TodayDestination.swift"))
         self.assertFalse(mc.view_only_file("NepalKit/Popover/Today/TodayOverview.swift"))
         self.assertFalse(mc.view_only_file("NepalKit/does-not-exist.swift"))

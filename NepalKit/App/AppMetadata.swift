@@ -4,6 +4,7 @@ import AppKit
 
 struct AppMetadata: Equatable {
     static let repositoryURL = URL(string: "https://github.com/dibas-np/NepalKit")!
+    static let websiteURL = URL(string: "https://dibas-np.github.io/NepalKit/")!
 
     let name: String
     let shortVersion: String

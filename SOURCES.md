@@ -122,6 +122,8 @@ gazette notice is खण्ड ७५ संख्या ६७, भाग ५, 
   NepalKit leaves them out, except Guru Nanak Jayanti, which takes the
   Panchanga's date.
 - Holidays that a province declares are not in this notice.
+- Sunday is not in it either. The cabinet made it a weekly holiday from 6 April
+  2026, so 12 April was the first ([Kathmandu Post](https://kathmandupost.com/national/2026/04/05/government-announces-two-day-weekend-amid-fuel-crisis)).
 - The notice is in Nepali. The English names are NepalKit's.
 
 The data is in

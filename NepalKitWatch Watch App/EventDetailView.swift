@@ -19,6 +19,9 @@ struct EventDetailView: View {
                     Text(lunar)
                 }
                 Text(row.dateText)
+                if let time = row.timeText {
+                    Text(time)
+                }
                 Text(row.gregorianText)
                     .font(.footnote)
                     .foregroundStyle(.secondary)

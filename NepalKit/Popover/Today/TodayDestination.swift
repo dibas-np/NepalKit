@@ -11,6 +11,10 @@ struct TodayDestination: View {
     let openCalendar: () -> Void
     var ask: AskModel?
     var show: (BikramSambatDate) -> Void = { _ in }
+    var isActive = true
+    var appleCalendar: AppleCalendarModel?
+    var personalEvents: PersonalEventsModel?
+    var openEvent: (CalendarItem, BikramSambatDate) -> Void = { _, _ in }
 
     var body: some View {
         TimelineView(SunriseSchedule()) { context in
@@ -22,7 +26,8 @@ struct TodayDestination: View {
                 GlassEffectContainer(spacing: 2) {
                     TodayOverviewContent(
                         clock: clock, overview: overview, settings: settings, dataset: dataset, openCalendar: openCalendar,
-                        ask: ask, show: show
+                        ask: ask, show: show, isActive: isActive, appleCalendar: appleCalendar,
+                        personalEvents: personalEvents, openEvent: openEvent
                     )
                 }
             } else {
@@ -40,6 +45,11 @@ private struct TodayOverviewContent: View {
     let openCalendar: () -> Void
     let ask: AskModel?
     let show: (BikramSambatDate) -> Void
+    let isActive: Bool
+    let appleCalendar: AppleCalendarModel?
+    let personalEvents: PersonalEventsModel?
+    let openEvent: (CalendarItem, BikramSambatDate) -> Void
+    @State private var events: [MonthGridEvent] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -58,6 +68,10 @@ private struct TodayOverviewContent: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(overview.spokenSunTimes(monthNames: settings.monthNames) ?? "")
             }
+            TodayEventList(
+                events: events, settings: settings,
+                open: { openEvent($0, overview.date) }, openDay: { show(overview.date) }
+            )
             ComingUpList(items: overview.comingUp(settings: settings), settings: settings)
             if let ask {
                 AskSection(ask: ask, settings: settings, show: show)
@@ -72,6 +86,47 @@ private struct TodayOverviewContent: View {
                     .labelStyle(.iconOnly)
                     .buttonStyle(.glass)
                     .help(Strings.copyTodayHelp)
+            }
+        }
+        .onChange(of: isActive, initial: true) { readEvents() }
+        .onChange(of: overview.date) { readEvents() }
+        .onChange(of: clock.timeZone) { readEvents() }
+        .onChange(of: appleCalendar?.revision) { readEvents() }
+        .onChange(of: personalEvents?.revision) { readEvents() }
+    }
+
+    private func readEvents() {
+        guard isActive else { return }
+        events = MonthGridEvent.events(
+            on: overview.date, overview.gregorian, in: clock.timeZone, apple: appleCalendar, personal: personalEvents
+        )
+    }
+}
+
+private struct TodayEventList: View {
+    let events: [MonthGridEvent]
+    let settings: DisplaySettings
+    let open: (CalendarItem) -> Void
+    let openDay: () -> Void
+
+    private static let limit = 4
+
+    var body: some View {
+        if !events.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(Strings.todaysEventsLabel)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(events.prefix(Self.limit)) { event in
+                    EventRow(event: event) { open(event.item) }
+                }
+                if events.count > Self.limit {
+                    Button(Strings.moreChips(events.count - Self.limit, digits: settings.digits), action: openDay)
+                        .buttonStyle(.link)
+                        .font(.caption)
+                        .help(Strings.openCalendarHelp)
+                }
             }
         }
     }

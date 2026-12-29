@@ -21,10 +21,7 @@ struct AskSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             TextField(Strings.askLabel, text: $question, prompt: Text(Strings.askPrompt))
-                .textFieldStyle(.plain)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .glassEffect(in: .capsule)
+                .glassField()
                 .accessibilityLabel(Strings.askLabel)
                 .onSubmit { ask.submit(question) }
             if let note = ask.note(for: question, settings: settings) {

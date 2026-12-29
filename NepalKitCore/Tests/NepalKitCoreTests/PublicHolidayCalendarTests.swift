@@ -63,6 +63,13 @@ struct PublicHolidayCalendarTests {
         #expect(!calendar.isNationwideHoliday(day(7, 27)))
     }
 
+    @Test func sundayJoinsTheWeekendOn12April2026() {
+        let isOff = { GregorianDate(year: 2026, month: $0, day: $1).isWeeklyHoliday }
+        #expect(isOff(4, 4) && !isOff(4, 5) && !isOff(4, 10))
+        #expect(isOff(4, 11) && isOff(4, 12) && !isOff(4, 13))
+        #expect(isOff(4, 18) && isOff(4, 19))
+    }
+
     @Test func theTableIsTheGazetteAndNotTheWeek() throws {
         let dataset = CalendarDataset.v2
         var saturdaysOff = 0

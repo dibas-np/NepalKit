@@ -38,6 +38,54 @@ struct CalendarItemTests {
         #expect(model.selectedItem == nil && model.isSelected(fifth))
     }
 
+    @Test func anEventFromThePopoverOpensWithItsDetailsOnAChipThatShows() throws {
+        let (model, events) = try model()
+        let fourth = try model.grid.shownDay(4)
+        for title in ["One", "Two", "Three"] { events.add(EventDraft(date: fourth.bikramSambat, title: title)) }
+        let third = CalendarItem.personal(try #require(events.events.last))
+        #expect(!model.chips(for: fourth, settings: latin).shown.contains { $0.item == third })
+
+        model.viewMode = .year
+        model.grid.showPreviousMonth()
+        model.open(third, on: fourth.bikramSambat)
+        #expect(model.viewMode == .month && model.grid.shown.month == 7)
+        #expect(model.itemToOpen == third)
+        model.hideDetails()
+        model.showItemToOpen()
+        #expect(model.itemToOpen == nil)
+        #expect(model.selectedItem == third && model.showsDetails(of: third, on: fourth))
+        #expect(try !model.showsDetails(of: third, on: model.grid.shownDay(5)))
+        let chips = model.chips(for: fourth, settings: latin)
+        #expect(chips.shown.last?.item == third && chips.shown.count == 3 && chips.more == 2)
+
+        model.step(1)
+        model.step(-1)
+        #expect(!model.showsDetails(of: third, on: fourth), "coming back to the month doesn't open them again")
+    }
+
+    @Test func deleteLeavesAnEventAloneOnceTheDayChanges() throws {
+        let (model, events) = try model()
+        let fourth = try model.grid.shownDay(4)
+        events.add(EventDraft(date: fourth.bikramSambat, title: "One"))
+        let item = CalendarItem.personal(try #require(events.events.first))
+        let moves: [(CalendarWindowModel) -> Void] = [
+            { $0.viewMode = .day; $0.step(1) },
+            { $0.viewMode = .week; $0.step(1) },
+            { $0.viewMode = .month; $0.step(1) },
+            { $0.showToday(now: AppData.previewInstant) },
+            { $0.go(to: BikramSambatDate(year: 2083, month: 7, day: 9)) },
+        ]
+        for move in moves {
+            model.open(fourth.bikramSambat)
+            model.select(item, on: fourth)
+            move(model)
+            model.deleteSelectedEvent()
+            #expect(model.selectedItem == nil)
+        }
+        model.open(fourth.bikramSambat)
+        #expect(events.events.count == 1)
+    }
+
     @Test func aFestivalAndAHolidaySayWhatNepalKitKnows() throws {
         let (model, _) = try model()
         let fourth = try model.grid.shownDay(4)
@@ -47,7 +95,7 @@ struct CalendarItemTests {
         #expect(festival.facts.first?.value == "क")
         let holiday = model.detail(for: .publicHoliday, on: fourth, settings: latin)
         #expect(holiday.kind == .publicHoliday && !holiday.facts.isEmpty)
-        #expect(!model.canDelete(.publicHoliday))
+        #expect(!model.canChange(.publicHoliday))
     }
 
     @Test func anOwnEventShowsHowItRepeatsAndAlerts() throws {
@@ -64,7 +112,7 @@ struct CalendarItemTests {
             .init(label: Strings.repeatLabel, value: "Every year on 6 Kartik"),
             .init(label: Strings.alertLabel, value: Strings.alertWeekBefore),
         ])
-        #expect(model.canDelete(.personal(event)))
+        #expect(model.canChange(.personal(event)))
 
         let onWatch = try #require(model.watchSwitch(for: .personal(event)))
         #expect(onWatch.wrappedValue)
@@ -94,7 +142,7 @@ struct CalendarItemTests {
         #expect(detail.call == URL(string: "https://meet.google.com/abc-defg-hij"))
         #expect(detail.people.map(\.name) == ["Asha", "Bikash"])
         #expect(detail.notes == "Join with Google Meet: https://meet.google.com/abc-defg-hij")
-        #expect(!model.canDelete(.apple(catchUp)))
+        #expect(model.canChange(.apple(catchUp)))
     }
 
     @Test func deleteRemovesAnOwnEventAtOnceOrAsksFirstWhenItRepeats() throws {
@@ -106,18 +154,117 @@ struct CalendarItemTests {
         model.select(.personal(exam), on: sixth)
         model.deleteSelectedEvent()
         #expect(events.events(on: sixth.bikramSambat).map(\.title) == ["Birthday"])
-        #expect(model.selectedItem == nil && model.eventToConfirmDeleting == nil)
+        #expect(model.selectedItem == nil && model.itemToConfirmDeleting == nil)
 
         model.select(.personal(birthday), on: sixth)
         model.deleteSelectedEvent()
-        #expect(model.eventToConfirmDeleting === birthday)
+        #expect(model.itemToConfirmDeleting == .personal(birthday))
         #expect(events.events(on: sixth.bikramSambat).count == 1)
-        model.delete(birthday)
-        #expect(events.events(on: sixth.bikramSambat).isEmpty && model.eventToConfirmDeleting == nil && model.selectedItem == nil)
+        model.delete(.personal(birthday))
+        #expect(events.events(on: sixth.bikramSambat).isEmpty && model.itemToConfirmDeleting == nil && model.selectedItem == nil)
 
         model.select(.publicHoliday, on: try model.grid.shownDay(4))
         model.deleteSelectedEvent()
-        #expect(model.eventToConfirmDeleting == nil)
+        #expect(model.itemToConfirmDeleting == nil)
+    }
+
+    @Test func anEventStartedElsewhereOpensTheSheetOnThatDay() async throws {
+        let (model, events) = try model()
+        model.viewMode = .year
+        let day = BikramSambatDate(year: 2083, month: 9, day: 14)
+        model.startEvent(on: day, title: "Tamu Lhosar")
+        #expect(model.showsNewEventSheet && model.viewMode == .month && model.selected?.bikramSambat == day)
+        var draft = model.newEventDraft()
+        #expect(draft.title == "Tamu Lhosar" && draft.date == day && draft.addsToAppleCalendar)
+
+        draft.date = BikramSambatDate(year: 2083, month: 10, day: 2)
+        await model.addEvent(draft, settings: latin)
+        #expect(events.events.count == 1 && model.selected?.bikramSambat == draft.date, "the calendar shows where it went")
+
+        model.startEvent(on: Self.kartik4, title: "Second")
+        #expect(model.newEventDraft().title == "Tamu Lhosar", "an open sheet keeps what is in it")
+
+        model.startedEvent = nil
+        #expect(model.newEventDraft().title.isEmpty && !model.newEventDraft().addsToAppleCalendar)
+    }
+
+    @Test func anOwnEventHasAPlaceOrACallAndNotes() throws {
+        let (model, events) = try model()
+        let day = try model.grid.shownDay(6)
+        var draft = EventDraft(date: day.bikramSambat, title: "Puja")
+        draft.location = " Patan Durbar Square "
+        draft.notes = "Bring marigolds\n"
+        let puja = events.add(draft)
+        #expect(EventDraft(puja).location == "Patan Durbar Square")
+        let place = model.detail(for: .personal(puja), on: day, settings: latin)
+        #expect(place.location == "Patan Durbar Square" && place.call == nil && place.notes == "Bring marigolds")
+
+        draft.location = "https://meet.google.com/abc-defg-hij"
+        model.change(puja, to: draft)
+        let call = model.detail(for: .personal(puja), on: day, settings: latin)
+        #expect(call.call == URL(string: "https://meet.google.com/abc-defg-hij") && call.location == nil)
+
+        draft.location = ""
+        draft.notes = ""
+        model.change(puja, to: draft)
+        let plain = model.detail(for: .personal(puja), on: day, settings: latin)
+        #expect(plain.location == nil && plain.call == nil && plain.notes == nil)
+    }
+
+    @Test func quickAddKeepsWhatWasAlreadyFilledIn() {
+        var draft = EventDraft(date: Self.kartik4)
+        draft.location = "Patan"
+        draft.addsToAppleCalendar = true
+        draft.take(EventDraft(date: BikramSambatDate(year: 2083, month: 9, day: 1), title: "Puja", repeats: .yearlyOnTithi))
+        #expect(draft.title == "Puja" && draft.repeats == .yearlyOnTithi && draft.date.month == 9)
+        #expect(draft.location == "Patan" && draft.addsToAppleCalendar)
+    }
+
+    @Test func anOwnEventIsEditedInPlace() throws {
+        let (model, events) = try model()
+        var draft = EventDraft(date: Self.kartik4, title: "Exam", repeats: .yearlyOnTithi)
+        draft.tithiDay = 11
+        draft.alert = .weekBefore
+        let event = events.add(draft)
+        #expect(EventDraft(event) == draft, "the sheet opens with what was saved")
+
+        var edited = EventDraft(event)
+        edited.title = "Final exam"
+        edited.repeats = .never
+        edited.date = BikramSambatDate(year: 2083, month: 8, day: 2)
+        model.change(event, to: edited)
+        #expect(events.events.count == 1 && event.title == "Final exam" && event.lunarDay == nil)
+        #expect(model.grid.shown.month == 8 && model.selected?.bikramSambat == edited.date)
+    }
+
+    @Test func anAppleCalendarEventIsEditedAndDeletedAfterAsking() throws {
+        let start = try TestDates.utc(2026, 10, 21, 4, 0)
+        let event = AppleCalendarEvent(id: "puja", title: "Puja", calendarID: "home", color: .blue, start: start,
+                                       end: start.addingTimeInterval(3600), isAllDay: false)
+        let source = FakeCalendarSource()
+        source.storedEvents = [event]
+        let model = CalendarWindowModel(grid: try MonthGridModel.kartik2083(), appleCalendar: AppleCalendarModel(source: source))
+        model.loadEvents()
+        #expect(model.firstDay(of: event) == Self.kartik4)
+
+        model.change(event, to: AppleEventForm(title: " Tika ", location: "Patan", notes: "", date: BikramSambatDate(year: 2083, month: 7, day: 2)))
+        #expect(source.edits == [AppleEventEdit(title: "Tika", location: "Patan", notes: "", daysMoved: -2)])
+        #expect(!model.changeFailed && model.selected?.bikramSambat.day == 2)
+
+        model.select(.apple(event), on: try model.grid.shownDay(4))
+        model.deleteSelectedEvent()
+        #expect(model.itemToConfirmDeleting == .apple(event) && source.storedEvents.count == 1)
+        source.writeFails = true
+        model.delete(.apple(event))
+        #expect(model.changeFailed && source.storedEvents.count == 1)
+        source.writeFails = false
+        model.delete(.apple(event))
+        #expect(!model.changeFailed && source.storedEvents.isEmpty && model.selectedItem == nil)
+
+        source.readOnlyCalendars = ["home"]
+        model.select(.apple(event), on: try model.grid.shownDay(4))
+        model.deleteSelectedEvent()
+        #expect(!model.canChange(.apple(event)) && model.itemToConfirmDeleting == nil)
     }
 
     @Test func aDayIsSharedAsAPictureDrawnOnlyWhenShared() async throws {

@@ -19,7 +19,7 @@ struct StatusMenu: View {
                 }
                 .keyboardShortcut("o")
                 Button(Strings.newEventLabel) {
-                    calendarWindow.showsNewEventSheet = true
+                    calendarWindow.startEvent()
                     WindowPresentation.present(open: { openWindow(id: CalendarWindow.id) })
                 }
                 .keyboardShortcut("n")

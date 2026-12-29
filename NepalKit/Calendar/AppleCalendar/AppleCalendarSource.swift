@@ -36,6 +36,13 @@ struct AppleEventDetails: Hashable {
     var attendees: [EventAttendee] = []
 }
 
+struct AppleEventEdit: Equatable {
+    var title: String
+    var location: String
+    var notes: String
+    var daysMoved = 0
+}
+
 struct EventRecurrence: Hashable {
     enum Frequency { case daily, weekly, monthly, yearly }
     let frequency: Frequency
@@ -58,5 +65,7 @@ protocol AppleCalendarSource: AnyObject {
     func copies(from start: Date, to end: Date) -> [SavedCopy]
     func save(_ copy: CalendarCopy) throws
     func removeCopy(_ id: String) throws
-    func add(_ event: CalendarEvent) throws
+    func canChange(_ event: AppleCalendarEvent) -> Bool
+    func change(_ event: AppleCalendarEvent, to edit: AppleEventEdit) throws
+    func remove(_ event: AppleCalendarEvent) throws
 }

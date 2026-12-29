@@ -118,7 +118,7 @@ final class RemindersModel {
             if changedLastTime { try? await Task.sleep(for: settle) }
             let changed = AsyncStream<Void> { continuation in
                 withObservationTracking {
-                    _ = personalEvents?.events
+                    _ = personalEvents?.revision
                     _ = festivals?.followed
                     _ = family?.members
                     _ = appleCalendar?.revision

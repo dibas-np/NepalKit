@@ -19,7 +19,7 @@ struct WatchMonthGrid: View {
                     if index < month.weekdays.count {
                         Text(month.weekdays[index])
                             .font(.caption2)
-                            .foregroundStyle(index == 6 ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
+                            .foregroundStyle(month.isWeeklyHolidayColumn(index) ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
                             .accessibilityHidden(true)
                     } else if let day = month.cells[index - month.weekdays.count] {
                         WatchMonthDay(day: day)
@@ -41,7 +41,7 @@ private struct WatchMonthDay: View {
         Text(day.text)
             .font(.caption2)
             .monospacedDigit()
-            .foregroundStyle(day.isSaturday || day.isHoliday ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
+            .foregroundStyle(day.isWeeklyHoliday || day.isHoliday ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
             .frame(maxWidth: .infinity)
             .overlay {
                 if day.isToday {

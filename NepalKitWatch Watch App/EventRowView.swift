@@ -11,7 +11,7 @@ struct EventRowView: View {
             VStack(alignment: .leading) {
                 Text(row.title)
                     .font(.body)
-                Text(row.dateText)
+                Text([row.dateText, row.timeText].compactMap(\.self).joined(separator: " · "))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

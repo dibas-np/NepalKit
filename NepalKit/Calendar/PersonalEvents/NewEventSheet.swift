@@ -8,32 +8,43 @@ struct NewEventSheet: View {
     @State var draft: EventDraft
     let today: BikramSambatDate
     let settings: DisplaySettings
+    var isEditing = false
     let add: (EventDraft) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var quickText = ""
+    @FocusState private var titleIsFocused: Bool
 
     var body: some View {
         Form {
-            Section(Strings.quickAddSection) {
-                TextField(Strings.quickAddSection, text: $quickText, prompt: Text(Strings.quickAddPrompt))
-                    .labelsHidden()
-                    .onSubmit {
-                        if let parsed = QuickAdd.parse(quickText, today: today) {
-                            draft = parsed
+            if !isEditing {
+                Section(Strings.quickAddSection) {
+                    TextField(Strings.quickAddSection, text: $quickText, prompt: Text(Strings.quickAddPrompt))
+                        .labelsHidden()
+                        .onSubmit {
+                            if let parsed = QuickAdd.parse(quickText, today: today) {
+                                draft.take(parsed)
+                            }
                         }
+                    if let parsed = QuickAdd.parse(quickText, today: today) {
+                        Text(Strings.understoodAs(parsed.trimmedTitle, parsed.date.formatted(settings)))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
-                if let parsed = QuickAdd.parse(quickText, today: today) {
-                    Text(Strings.understoodAs(parsed.trimmedTitle, parsed.date.formatted(settings)))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                 }
             }
             Section {
-                TextField(Strings.eventTitleLabel, text: $draft.title)
+                FormTextField(label: Strings.eventTitleLabel, text: $draft.title)
+                    .focused($titleIsFocused)
                 BikramSambatDatePicker(title: Strings.eventDateLabel, date: $draft.date, settings: settings)
                 if let gregorian = GregorianDate(draft.date, in: AppData.dataset) {
                     LabeledContent(Strings.gregorianLabel, value: gregorian.formatted(digits: settings.digits))
                 }
+            }
+            EventTimeSection(draft: $draft)
+            Section {
+                FormTextField(label: Strings.eventLocationLabel, text: $draft.location)
+                FormTextField(label: Strings.notesLabel, text: $draft.notes, axis: .vertical)
+                    .lineLimit(2 ... 8)
             }
             Section(Strings.repeatLabel) {
                 Picker(Strings.repeatLabel, selection: $draft.repeats) {
@@ -48,8 +59,14 @@ struct NewEventSheet: View {
                 }
             }
             Section {
-                Picker(Strings.alertLabel, selection: $draft.alert) {
-                    ForEach(EventAlert.allCases) { Text($0.title).tag($0) }
+                if draft.isAllDay {
+                    Picker(Strings.alertLabel, selection: $draft.alert) {
+                        ForEach(EventAlert.allCases) { Text($0.title).tag($0) }
+                    }
+                } else {
+                    Picker(Strings.alertLabel, selection: $draft.alertMinutesBefore) {
+                        ForEach([nil, 0, 10, 30, 60, 24 * 60], id: \.self) { Text(Strings.timedAlert($0)).tag($0) }
+                    }
                 }
                 Toggle(Strings.addToAppleCalendarLabel, isOn: $draft.addsToAppleCalendar)
                 Toggle(Strings.showOnWatchLabel, isOn: $draft.showsOnWatch)
@@ -73,13 +90,14 @@ struct NewEventSheet: View {
             }
         }
         .formStyle(.grouped)
+        .onAppear { titleIsFocused = true }
         .frame(minWidth: 460, minHeight: 560)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(Strings.cancelLabel) { dismiss() }
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button(Strings.addEventLabel) {
+                Button(isEditing ? Strings.saveLabel : Strings.addEventLabel) {
                     add(draft)
                     dismiss()
                 }

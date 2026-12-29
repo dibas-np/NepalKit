@@ -31,6 +31,8 @@ enum Symbols: String, CaseIterable {
     case paper = "text.viewfinder"
     case family = "person.2"
     case delete = "trash"
+    case edit = "pencil"
+    case star = "star"
     case location = "mappin.and.ellipse"
     case videoCall = "video"
     case accepted = "checkmark.circle"

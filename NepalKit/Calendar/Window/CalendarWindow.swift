@@ -43,13 +43,15 @@ struct CalendarWindow: View {
             model.refreshToday(now: .now)
         }
         .task(id: model.grid.shown) { model.loadEvents() }
-        .sheet(isPresented: $model.showsNewEventSheet) {
+        .onChange(of: model.grid.timeZone) { model.loadEvents() }
+        .task(id: model.itemToOpen) { await showItemToOpen() }
+        .sheet(isPresented: $model.showsNewEventSheet, onDismiss: { model.startedEvent = nil }, content: {
             NewEventSheet(
                 draft: model.newEventDraft(), today: model.grid.today ?? model.newEventDraft().date,
                 settings: settings.settings,
                 add: { draft in Task { await model.addEvent(draft, settings: settings.settings) } }
             )
-        }
+        })
         .sheet(isPresented: Binding(get: { model.paper?.isShowing == true }, set: { if !$0 { model.paper?.dismiss() } })) {
             if let paper = model.paper {
                 PaperImportSheet(
@@ -58,15 +60,7 @@ struct CalendarWindow: View {
                 )
             }
         }
-        .confirmationDialog(
-            Strings.deleteRepeatingTitle(model.eventToConfirmDeleting?.title ?? ""),
-            isPresented: Binding(get: { model.eventToConfirmDeleting != nil }, set: { if !$0 { model.eventToConfirmDeleting = nil } }),
-            presenting: model.eventToConfirmDeleting
-        ) { event in
-            Button(Strings.deleteEventLabel, role: .destructive) { model.delete(event) }
-        } message: { _ in
-            Text(Strings.deleteRepeatingMessage)
-        }
+        .modifier(EventChanges(model: model, settings: settings.settings))
         .dropDestination(for: PaperPicture.self) { pictures, _ in
             guard let paper = model.paper, model.personalEvents != nil, let picture = pictures.first else { return false }
             Task { await paper.read(picture) }
@@ -78,11 +72,24 @@ struct CalendarWindow: View {
             guard let paper = model.paper, model.personalEvents != nil, let picture = pictures.first else { return }
             Task { await paper.read(picture) }
         }
-        .task { await model.appleCalendar?.watchChanges() }
         .onOpenURL { url in
             if case .calendar(let date) = AppLink(url) { model.open(date) }
         }
-        .onDisappear { DockPresence.shared.windowClosed() }
+        .onDisappear {
+            model.hideDetails()
+            DockPresence.shared.windowClosed()
+        }
+    }
+
+    /// A reopened window gets its toolbar just after it appears, and AppKit closes the
+    /// window's popovers when it does, so the details wait for the toolbar.
+    private func showItemToOpen() async {
+        guard model.itemToOpen != nil else { return }
+        for _ in 0 ..< 100 {
+            if let window = NSApp.keyWindow, window.identifier?.rawValue.hasPrefix(Self.id) == true, window.toolbar?.isVisible == true { break }
+            guard (try? await Task.sleep(for: .milliseconds(20))) != nil else { return }
+        }
+        model.showItemToOpen()
     }
 }
 
@@ -105,7 +112,9 @@ final class PreviewCalendarSource: AppleCalendarSource {
     var access: CalendarAccess = .fullAccess
     var changeNotification: Notification.Name { Notification.Name("PreviewCalendarSourceChanged") }
     func requestFullAccess() async -> Bool { true }
-    func add(_ event: CalendarEvent) throws {}
+    func canChange(_ event: AppleCalendarEvent) -> Bool { true }
+    func change(_ event: AppleCalendarEvent, to edit: AppleEventEdit) throws {}
+    func remove(_ event: AppleCalendarEvent) throws {}
 
     func calendars() -> [AppleCalendarInfo] {
         [AppleCalendarInfo(id: "home", title: "Home", color: .blue), AppleCalendarInfo(id: "work", title: "Work", color: .green)]

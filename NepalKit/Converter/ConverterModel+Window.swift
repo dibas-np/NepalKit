@@ -22,10 +22,4 @@ extension ConverterModel {
         pasteboard.clearContents()
         pasteboard.setString(text, forType: .string)
     }
-
-    func calendarEvent(settings: DisplaySettings) -> CalendarEvent? {
-        guard let pair else { return nil }
-        return CalendarEvent(title: pair.bikramSambat.formatted(settings), notes: pair.gregorian.formatted(digits: settings.digits),
-                             date: pair.gregorian)
-    }
 }

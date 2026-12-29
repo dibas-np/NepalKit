@@ -7,7 +7,7 @@ public struct WatchMonth: Hashable, Sendable, Identifiable {
     public struct Day: Hashable, Sendable {
         public let day: Int
         public let text: String
-        public let isSaturday: Bool
+        public let isWeeklyHoliday: Bool
         public let isToday: Bool
         public let isHoliday: Bool
         public let hasFestival: Bool
@@ -34,7 +34,8 @@ public struct WatchMonth: Hashable, Sendable, Identifiable {
         festivals: FestivalCalendar = .panchanga, holidays: PublicHolidayCalendar = .gazette
     ) {
         guard let lengths = dataset.monthLengths(for: year), lengths.indices.contains(month - 1),
-              let firstWeekday = BikramSambatDate(year: year, month: month, day: 1).weekday(in: dataset)
+              let start = GregorianDate(BikramSambatDate(year: year, month: month, day: 1), in: dataset),
+              let firstWeekday = start.weekday
         else { return nil }
         let spoken = DisplaySettings(digits: .latin, monthNames: .transliterated)
         self.year = year
@@ -54,11 +55,16 @@ public struct WatchMonth: Hashable, Sendable, Identifiable {
                 date == today ? WatchDayCopy.todayLabel.lowercased() : nil,
             ].compactMap(\.self)
             return Day(
-                day: day, text: settings.digits.format(day), isSaturday: weekday == 7, isToday: date == today,
-                isHoliday: isHoliday, hasFestival: hasFestival,
+                day: day, text: settings.digits.format(day), isWeeklyHoliday: start.advanced(byDays: day - 1)?.isWeeklyHoliday ?? false,
+                isToday: date == today, isHoliday: isHoliday, hasFestival: hasFestival,
                 spoken: ([date.formatted(spoken, includesYear: false)] + marks).joined(separator: ", ")
             )
         }
+    }
+
+    /// Whether a weekday column, 0 for Sunday, is in the month's weekend.
+    public func isWeeklyHolidayColumn(_ column: Int) -> Bool {
+        (cells[column] ?? cells[column + 7])?.isWeeklyHoliday ?? false
     }
 
     /// The months from `before` months ahead of `today`'s to `after` months past it,

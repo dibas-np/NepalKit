@@ -81,10 +81,7 @@ private struct CalendarDayCellContent: View {
         let chips = model.chips(for: day, settings: settings)
         VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .firstTextBaseline) {
-                CalendarDayNumber(
-                    text: model.grid.dayText(day, settings: settings),
-                    isToday: day.isToday, isHoliday: model.marksAsHoliday(day)
-                )
+                CalendarDayNumber(model: model, day: day, settings: settings)
                 Spacer(minLength: 4)
                 Text(model.gregorianLabel(for: day, settings: settings))
                     .font(.caption)
@@ -110,21 +107,6 @@ private struct CalendarDayCellContent: View {
             }
         }
         .padding(6)
-    }
-}
-
-private struct CalendarDayNumber: View {
-    let text: String
-    let isToday: Bool
-    let isHoliday: Bool
-
-    var body: some View {
-        Text(text)
-            .font(.title3.weight(.semibold))
-            .monospacedDigit()
-            .foregroundStyle(isToday ? AnyShapeStyle(.white) : isHoliday ? AnyShapeStyle(.holiday) : AnyShapeStyle(.primary))
-            .padding(.horizontal, isToday ? 7 : 0)
-            .glassEffect(isToday ? .regular.tint(.todayFill) : .identity, in: .capsule)
     }
 }
 

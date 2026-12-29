@@ -4,6 +4,9 @@ import NepalKitCore
 
 nonisolated extension Strings {
     static let clocksLabel = "Clocks"
+    static let starPrompt = "Enjoying NepalKit? It's free and open source. A GitHub star helps other people find it."
+    static let starLabel = "Star on GitHub"
+    static let notNowLabel = "Not now"
     static let comingUpLabel = "Coming up"
     static let festivalLabel = "Festival"
     static let kathmanduSunriseLabel = "Kathmandu sunrise"

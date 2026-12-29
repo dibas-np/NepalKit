@@ -14,11 +14,11 @@ enum CalendarTimeLayout {
         return calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day))
     }
 
-    static func placement(of event: AppleCalendarEvent, on day: GregorianDate, in timeZone: TimeZone) -> (top: Double, height: Double)? {
-        guard !event.isAllDay, let start = midnight(day, in: timeZone) else { return nil }
-        let top = offset(of: event.start, from: start)
-        let bottom = offset(of: event.end, from: start)
-        guard bottom > 0, top < dayHeight else { return nil }
+    static func placement(from start: Date, to end: Date, on day: GregorianDate, in timeZone: TimeZone) -> (top: Double, height: Double)? {
+        guard let midnight = midnight(day, in: timeZone) else { return nil }
+        let top = offset(of: start, from: midnight)
+        let bottom = offset(of: end, from: midnight)
+        guard bottom >= 0, top < dayHeight else { return nil }
         let clippedTop = max(0, top)
         return (clippedTop, max(minimumEventHeight, min(dayHeight, bottom) - clippedTop))
     }

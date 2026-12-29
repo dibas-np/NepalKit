@@ -26,6 +26,16 @@ struct PaletteTests {
         #expect(Self.contrast(.today, .dark, against: 0.0368) >= 4.5)
     }
 
+    @Test(arguments: [(ColorScheme.light, 0.94), (.dark, 0.21)])
+    func holidayNumbersReadOnTheirFill(_ scheme: ColorScheme, backgroundGray: Double) {
+        var environment = EnvironmentValues()
+        environment.colorScheme = scheme
+        let fill = Color.holidayFill.resolve(in: environment)
+        let over = { (channel: Float) in Double(channel * fill.opacity) + backgroundGray * Double(1 - fill.opacity) }
+        let background = Color(red: over(fill.red), green: over(fill.green), blue: over(fill.blue)).resolve(in: environment)
+        #expect(Self.contrast(.onHolidayFill, scheme, against: background.luminance) >= 4.5)
+    }
+
     @Test func chipsDarkenTheirTintOnlyInDarkMode() {
         #expect(ObservanceKind.festival.tint(for: .light) == .orange)
         #expect(Self.contrastWithWhite(ObservanceKind.festival.tint(for: .dark), .dark) >= 4.5)

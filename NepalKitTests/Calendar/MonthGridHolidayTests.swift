@@ -14,35 +14,36 @@ struct MonthGridHolidayTests {
         let day = try model.shownDay(2)
         #expect(day.weekday == 2)
         #expect(day.holidayScopes == [.nationwide])
-        #expect(day.isNationwideHoliday && day.isMarkedAsHoliday)
+        #expect(day.isNationwideHoliday && !day.isWeeklyHoliday)
         #expect(day.showsFestivalMark)
         let dashami = try model.shownDay(4)
-        #expect(dashami.isMarkedAsHoliday && dashami.showsFestivalMark)
+        #expect(dashami.isNationwideHoliday && dashami.showsFestivalMark)
     }
 
-    @Test func aWorkingDayIsNotRedAndASaturdayStillIs() throws {
+    @Test func aWorkingDayIsNotRedAndTheWeekendIs() throws {
         let model = try MonthGridModel.kartik2083()
         let kojagrat = try model.shownDay(8)
         #expect(kojagrat.holidayScopes.isEmpty)
-        #expect(!kojagrat.isMarkedAsHoliday && kojagrat.showsFestivalMark)
+        #expect(kojagrat.isWeeklyHoliday && !kojagrat.isNationwideHoliday && kojagrat.showsFestivalMark)
+        let monday = try model.shownDay(9)
+        #expect(!monday.isWeeklyHoliday && !monday.isNationwideHoliday)
         let saturday = try model.shownDay(14)
         #expect(saturday.isWeeklyHoliday && saturday.holidayScopes.isEmpty)
-        #expect(saturday.isMarkedAsHoliday)
     }
 
     @Test func aLimitedHolidayIsNotRed() throws {
         let model = try MonthGridModel.kartik2083()
         model.showPreviousMonth()
         let indraJatra = try model.shownDay(9)
-        #expect(indraJatra.weekday != MonthGridDay.weeklyHolidayWeekday)
+        #expect(!indraJatra.isWeeklyHoliday)
         #expect(indraJatra.holidayScopes == [.kathmanduValley])
-        #expect(!indraJatra.isNationwideHoliday && !indraJatra.isMarkedAsHoliday)
+        #expect(!indraJatra.isNationwideHoliday)
     }
 
-    @Test func noGazetteMeansOnlySaturdaysAreRed() throws {
+    @Test func noGazetteMeansNoPublicHolidays() throws {
         let model = try MonthGridModel.kartik2083(holidays: PublicHolidayCalendar(years: [], entries: [:]))
         let days = model.weeks.flatMap { $0 }.compactMap { $0 }
-        #expect(days.allSatisfy { $0.holidayScopes.isEmpty && $0.isMarkedAsHoliday == $0.isWeeklyHoliday })
+        #expect(days.allSatisfy { $0.holidayScopes.isEmpty && !$0.isNationwideHoliday })
     }
 
     @Test func aHolidayCellSaysWhoItIsFor() throws {

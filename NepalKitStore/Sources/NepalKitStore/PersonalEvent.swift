@@ -29,6 +29,15 @@ public final class PersonalEvent {
     /// Unused since the NepalKit calendar keeps the copies; kept so synced stores stay readable.
     public var calendarEventIdentifier: String?
     public var phoneNumber: String = ""
+    /// A place, or the link to a video call.
+    public var location: String = ""
+    public var notes: String = ""
+    /// Minutes after midnight in `timeZoneIdentifier`, or nil for an all-day event.
+    public var startMinute: Int?
+    public var durationMinutes: Int = 60
+    public var timeZoneIdentifier: String = ""
+    /// Minutes before the start to alert, or nil for no alert. All-day events use `alertDaysBefore`.
+    public var alertMinutesBefore: Int?
     public var createdAt: Date = Date.now
 
     public init(
@@ -53,6 +62,23 @@ public final class PersonalEvent {
             year = newValue.year
             month = newValue.month
             day = newValue.day
+        }
+    }
+
+    /// Nil for an all-day event.
+    public var time: EventTime? {
+        get {
+            startMinute.map {
+                EventTime(
+                    startMinute: $0, durationMinutes: durationMinutes, timeZone: TimeZone(identifier: timeZoneIdentifier) ?? .nepal
+                )
+            }
+        }
+        set {
+            startMinute = newValue?.startMinute
+            guard let newValue else { return }
+            durationMinutes = newValue.durationMinutes
+            timeZoneIdentifier = newValue.timeZone.identifier
         }
     }
 

@@ -12,6 +12,10 @@ enum CalendarItem: Hashable {
     case apple(AppleCalendarEvent)
 }
 
+extension CalendarItem: Identifiable {
+    var id: Self { self }
+}
+
 struct CalendarItemDetail: Equatable {
     struct Fact: Hashable {
         let label: String
@@ -67,11 +71,20 @@ extension CalendarWindowModel {
         case let .personal(event):
             var facts = [
                 Fact(label: Strings.repeatLabel, value: Strings.repeatTitle(event.repeats, date: event.date, settings: settings)),
-                Fact(label: Strings.alertLabel, value: EventAlert(daysBefore: event.alertDaysBefore).title),
+                Fact(
+                    label: Strings.alertLabel,
+                    value: event.time == nil ? EventAlert(daysBefore: event.alertDaysBefore).title : Strings.timedAlert(event.alertMinutesBefore)
+                ),
             ]
             if !event.phoneNumber.isEmpty { facts.append(Fact(label: Strings.phoneLabel, value: event.phoneNumber)) }
             if event.showsInAppleCalendar { facts.append(Fact(label: Strings.appleCalendarLabel, value: Strings.shownValue)) }
-            return CalendarItemDetail(title: event.title, kind: .personalEvent, date: date, facts: facts)
+            let call = EventNotes.conferenceLink(in: [event.location, event.notes])
+            let span = event.span(on: day.bikramSambat, in: grid.timeZone, dataset: grid.dataset)
+            return CalendarItemDetail(
+                title: event.title, kind: .personalEvent, date: date, facts: facts, notes: event.notes.isEmpty ? nil : event.notes,
+                schedule: span.map { [AppleCalendarModel.timeText(from: $0.start, to: $0.end, in: grid.timeZone)] } ?? [],
+                location: event.location.isEmpty || event.location == call?.absoluteString ? nil : event.location, call: call
+            )
         case let .apple(event):
             let more = appleCalendar?.details(of: event)
             let location = event.location.flatMap { $0.isEmpty ? nil : $0 }

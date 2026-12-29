@@ -31,9 +31,10 @@ enum EventNotes {
         var result = AttributedString(text)
         for match in matches(in: text) {
             guard let range = Range(match.range, in: text), let attributed = Range(range, in: result) else { continue }
-            if let url = match.url {
+            if let url = match.url, ["https", "http", "mailto", "tel"].contains(url.scheme?.lowercased()) {
                 result[attributed].link = url
-            } else if let number = match.phoneNumber {
+            } else if let number = match.phoneNumber?.prefix(while: { $0 != ";" }) {
+                // An extension follows the semicolon.
                 result[attributed].link = URL(string: "tel:\(number.filter { $0.isNumber || $0 == "+" })")
             }
         }
@@ -43,8 +44,13 @@ enum EventNotes {
     static func conferenceLink(in texts: [String?]) -> URL? {
         for text in texts.compactMap(\.self) {
             for match in matches(in: text) {
-                guard let url = match.url, let host = url.host()?.lowercased() else { continue }
-                if conferenceHosts.contains(where: { host == $0 || host.hasSuffix(".\($0)") }) { return url }
+                guard let url = match.url, ["https", "http"].contains(url.scheme?.lowercased()), let host = url.host()?.lowercased(),
+                      conferenceHosts.contains(where: { host == $0 || host.hasSuffix(".\($0)") }),
+                      var secure = URLComponents(url: url, resolvingAgainstBaseURL: false)
+                else { continue }
+                // A link typed without a scheme is read as http.
+                secure.scheme = "https"
+                return secure.url
             }
         }
         return nil

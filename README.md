@@ -5,6 +5,8 @@
 
 <p align="center">
   <a href="https://github.com/dibas-np/NepalKit/releases/latest"><img src="https://img.shields.io/github/v/release/dibas-np/NepalKit?label=version&style=flat-square" alt="Latest release"></a>
+  <a href="https://www.npmjs.com/package/nepalkit"><img src="https://img.shields.io/npm/v/nepalkit?label=npm&style=flat-square" alt="Latest npm version"></a>
+  <a href="https://pypi.org/project/nepalkit/"><img src="https://img.shields.io/pypi/v/nepalkit?label=PyPI&style=flat-square" alt="Latest PyPI version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL_v3-blue.svg?style=flat-square" alt="GPL version 3 or later"></a>
 </p>
 
@@ -17,7 +19,7 @@
 - Today's Bikram Sambat date in the menu bar, with an optional weekday, year, and time.
 - A month calendar with Gregorian dates in the popover, and a calendar window with day, week, month and year views, search, and your Apple Calendar events on their Bikram Sambat dates.
 - The festivals and public holidays of 2083, a Festivals window, and greeting cards to share.
-- Your own events and birthdays, repeating on their Bikram Sambat date or their tithi. Add the dates from a picture of an invitation; NepalKit reads it on your Mac.
+- Your own events and birthdays, repeating on their Bikram Sambat date or their tithi, with times, a place or video link, and notes. Add the dates from a picture of an invitation; NepalKit reads it on your Mac.
 - Reminders before public holidays, new months, the festivals you follow, and your events.
 - Each day's tithi, nakshatra, and Kathmandu sunrise and sunset, computed from the positions of the Sun and the Moon.
 - Ask NepalKit: type "next Purnima", "in 10 days" or "दशैं कहिले" and get the answer from NepalKit's own calendar, with no AI model and no network.
@@ -41,12 +43,14 @@ brew install --cask dibas-np/tap/nepalkit
 
 Each release is signed and notarized. NepalKit updates itself through Sparkle.
 
+If you like NepalKit, [star it on GitHub](https://github.com/dibas-np/NepalKit). It helps other people find it.
+
 ## Usage
 
 Click the date in the menu bar to open NepalKit.
 
 - **Today** shows today's date, Nepal Time, the tithi, Kathmandu sunrise and sunset, and what's coming up.
-- **Month** shows the month calendar. Click a day to see its details, then click **Copy** or **Add to Calendar**.
+- **Month** shows the month calendar. Click a day to see its details, then click **Copy** or **New Event…**.
 - **Converter** converts a date in either direction.
 - **Clocks** shows Nepal Time beside your Mac's time, and the clocks you add in Family Clocks.
 - **Open Calendar** opens the calendar in its own window, with each day's tithi and sun times beside the month.
