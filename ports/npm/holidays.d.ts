@@ -42,7 +42,7 @@ export const FESTIVAL_YEARS: readonly number[];
 export function publicHolidays(year: number): PublicHoliday[];
 /** A day's public holidays. */
 export function publicHolidaysOn(date: BikramSambatDate): PublicHoliday[];
-/** Whether a day is a public holiday for everyone. Saturdays, the weekly holiday, are not counted. */
+/** Whether a day is a public holiday for everyone. Weekends are not counted. */
 export function isNationwideHoliday(date: BikramSambatDate): boolean;
 /** A year's festivals and national days, in date order. */
 export function festivals(year: number): Festival[];

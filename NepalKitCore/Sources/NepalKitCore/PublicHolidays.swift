@@ -87,3 +87,10 @@ public struct PublicHolidayCalendar: Sendable {
     /// The bundled calendar: every gazette notice read so far.
     public static let gazette = PublicHolidayCalendar(years: [2083], entries: publicHolidays2083)
 }
+
+extension GregorianDate {
+    /// Whether the day is in Nepal's weekend: Saturday, and Sunday from 12 April 2026.
+    public var isWeeklyHoliday: Bool {
+        weekday == 7 || (weekday == 1 && self >= GregorianDate(year: 2026, month: 4, day: 12))
+    }
+}
